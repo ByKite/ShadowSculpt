@@ -1,0 +1,253 @@
+package com.bykite.shadowsculpt.shadowcore
+
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+/**
+ * 2D binary silhouette mask used as an orthogonal shadow target.
+ *
+ * Coordinate convention:
+ * - u in [0, size): horizontal axis, left to right
+ * - v in [0, size): vertical axis, bottom (0) to top (size - 1)
+ *   For UI canvases (top-down row), use [getScreenPixel] / [withScreenPixel].
+ */
+data class SilhouetteGrid(
+    val size: Int = DEFAULT_GRID_SIZE,
+    private val bits: BooleanArray
+) {
+    init {
+        require(size in 4..64) { "Grid size must be in 4..64, got $size" }
+        require(bits.size == size * size) { "Expected ${size * size} bits, got ${bits.size}" }
+    }
+
+    fun get(u: Int, v: Int): Boolean {
+        if (u !in 0 until size || v !in 0 until size) return false
+        return bits[v * size + u]
+    }
+
+    fun getScreenPixel(col: Int, rowTopDown: Int): Boolean =
+        get(col, size - 1 - rowTopDown)
+
+    fun withPixel(u: Int, v: Int, filled: Boolean): SilhouetteGrid {
+        if (u !in 0 until size || v !in 0 until size) return this
+        val copy = bits.copyOf()
+        copy[v * size + u] = filled
+        return SilhouetteGrid(size, copy)
+    }
+
+    fun withScreenPixel(col: Int, rowTopDown: Int, filled: Boolean): SilhouetteGrid =
+        withPixel(col, size - 1 - rowTopDown, filled)
+
+    fun withBrush(col: Int, rowTopDown: Int, radius: Int, filled: Boolean): SilhouetteGrid {
+        val copy = bits.copyOf()
+        val vCenter = size - 1 - rowTopDown
+        val r2 = radius * radius
+        for (dv in -radius..radius) {
+            for (du in -radius..radius) {
+                if (du * du + dv * dv <= r2) {
+                    val u = col + du
+                    val v = vCenter + dv
+                    if (u in 0 until size && v in 0 until size) {
+                        copy[v * size + u] = filled
+                    }
+                }
+            }
+        }
+        return SilhouetteGrid(size, copy)
+    }
+
+    fun filledCount(): Int {
+        var c = 0
+        for (b in bits) if (b) c++
+        return c
+    }
+
+    fun isEmpty(): Boolean = filledCount() == 0
+
+    fun hasRow(v: Int): Boolean {
+        if (v !in 0 until size) return false
+        val base = v * size
+        for (u in 0 until size) {
+            if (bits[base + u]) return true
+        }
+        return false
+    }
+
+    fun hasCol(u: Int): Boolean {
+        if (u !in 0 until size) return false
+        for (v in 0 until size) {
+            if (bits[v * size + u]) return true
+        }
+        return false
+    }
+
+    fun activeRowRange(): IntRange? {
+        var minV = size
+        var maxV = -1
+        for (v in 0 until size) {
+            if (hasRow(v)) {
+                minV = min(minV, v)
+                maxV = max(maxV, v)
+            }
+        }
+        return if (maxV >= minV) minV..maxV else null
+    }
+
+    fun activeColRange(): IntRange? {
+        var minU = size
+        var maxU = -1
+        for (u in 0 until size) {
+            if (hasCol(u)) {
+                minU = min(minU, u)
+                maxU = max(maxU, u)
+            }
+        }
+        return if (maxU >= minU) minU..maxU else null
+    }
+
+    fun flippedHorizontal(): SilhouetteGrid {
+        val out = BooleanArray(size * size)
+        for (v in 0 until size) {
+            for (u in 0 until size) {
+                out[v * size + (size - 1 - u)] = get(u, v)
+            }
+        }
+        return SilhouetteGrid(size, out)
+    }
+
+    fun rawBitsCopy(): BooleanArray = bits.copyOf()
+
+    /**
+     * Serializes as top-down ASCII rows (`#` = filled, `.` = empty).
+     */
+    fun toAsciiRows(): List<String> = List(size) { rowTopDown ->
+        val v = size - 1 - rowTopDown
+        buildString(size) {
+            for (u in 0 until size) {
+                append(if (get(u, v)) '#' else '.')
+            }
+        }
+    }
+
+    fun iouWith(other: SilhouetteGrid): Float {
+        require(size == other.size) { "Grid sizes differ: $size vs ${other.size}" }
+        var inter = 0
+        var union = 0
+        for (i in bits.indices) {
+            val a = bits[i]
+            val b = other.bits[i]
+            if (a && b) inter++
+            if (a || b) union++
+        }
+        return if (union == 0) 1f else inter.toFloat() / union.toFloat()
+    }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is SilhouetteGrid) return false
+        return size == other.size && bits.contentEquals(other.bits)
+    }
+
+    override fun hashCode(): Int = 31 * size + bits.contentHashCode()
+
+    companion object {
+        const val DEFAULT_GRID_SIZE = 24
+
+        fun empty(size: Int = DEFAULT_GRID_SIZE): SilhouetteGrid =
+            SilhouetteGrid(size, BooleanArray(size * size))
+
+        fun filled(size: Int = DEFAULT_GRID_SIZE): SilhouetteGrid =
+            SilhouetteGrid(size, BooleanArray(size * size) { true })
+
+        fun fromFunction(size: Int = DEFAULT_GRID_SIZE, predicate: (u: Int, v: Int) -> Boolean): SilhouetteGrid {
+            val arr = BooleanArray(size * size)
+            for (v in 0 until size) {
+                for (u in 0 until size) {
+                    arr[v * size + u] = predicate(u, v)
+                }
+            }
+            return SilhouetteGrid(size, arr)
+        }
+
+        /**
+         * Parses top-down ASCII rows (`#`, `X`, `1`, `@` treated as filled).
+         * Resamples cleanly if row count or column count differs from [targetSize].
+         */
+        fun fromAscii(rows: List<String>, targetSize: Int = DEFAULT_GRID_SIZE): SilhouetteGrid {
+            require(rows.isNotEmpty()) { "ASCII silhouette cannot be empty" }
+            val srcH = rows.size
+            val srcW = rows.maxOf { it.length }.coerceAtLeast(1)
+            val arr = BooleanArray(targetSize * targetSize)
+            for (v in 0 until targetSize) {
+                val rowTopDown = targetSize - 1 - v
+                val srcRowIdx = if (srcH == targetSize) {
+                    rowTopDown
+                } else {
+                    ((rowTopDown + 0.5f) * srcH / targetSize).toInt().coerceIn(0, srcH - 1)
+                }
+                val line = rows[srcRowIdx]
+                for (u in 0 until targetSize) {
+                    val srcColIdx = if (srcW == targetSize) {
+                        u
+                    } else {
+                        ((u + 0.5f) * srcW / targetSize).toInt().coerceIn(0, srcW - 1)
+                    }
+                    val ch = if (srcColIdx < line.length) line[srcColIdx] else '.'
+                    arr[v * targetSize + u] = (ch == '#' || ch == 'X' || ch == '1' || ch == '@')
+                }
+            }
+            return SilhouetteGrid(targetSize, arr)
+        }
+
+        /**
+         * Resamples vertical rows from [srcRange] onto [dstRange] while preserving horizontal positions.
+         */
+        fun remapVerticalSpan(
+            grid: SilhouetteGrid,
+            srcRange: IntRange,
+            dstRange: IntRange
+        ): SilhouetteGrid {
+            val n = grid.size
+            val out = BooleanArray(n * n)
+            val srcSpan = (srcRange.last - srcRange.first).coerceAtLeast(1)
+            val dstSpan = (dstRange.last - dstRange.first).coerceAtLeast(1)
+            for (v in dstRange) {
+                val t = (v - dstRange.first).toFloat() / dstSpan.toFloat()
+                val srcV = (srcRange.first + t * srcSpan).roundToInt().coerceIn(srcRange.first, srcRange.last)
+                for (u in 0 until n) {
+                    out[v * n + u] = grid.get(u, srcV)
+                }
+            }
+            return SilhouetteGrid(n, out)
+        }
+
+        /**
+         * Resamples both horizontal and vertical active ranges into [dstURange] x [dstVRange].
+         */
+        fun remapBox(
+            grid: SilhouetteGrid,
+            dstURange: IntRange,
+            dstVRange: IntRange
+        ): SilhouetteGrid {
+            val srcU = grid.activeColRange() ?: return grid
+            val srcV = grid.activeRowRange() ?: return grid
+            val n = grid.size
+            val out = BooleanArray(n * n)
+            val srcUSpan = (srcU.last - srcU.first).coerceAtLeast(1)
+            val srcVSpan = (srcV.last - srcV.first).coerceAtLeast(1)
+            val dstUSpan = (dstURange.last - dstURange.first).coerceAtLeast(1)
+            val dstVSpan = (dstVRange.last - dstVRange.first).coerceAtLeast(1)
+            for (v in dstVRange) {
+                val tv = (v - dstVRange.first).toFloat() / dstVSpan.toFloat()
+                val sv = (srcV.first + tv * srcVSpan).roundToInt().coerceIn(srcV.first, srcV.last)
+                for (u in dstURange) {
+                    val tu = (u - dstURange.first).toFloat() / dstUSpan.toFloat()
+                    val su = (srcU.first + tu * srcUSpan).roundToInt().coerceIn(srcU.first, srcU.last)
+                    out[v * n + u] = grid.get(su, sv)
+                }
+            }
+            return SilhouetteGrid(n, out)
+        }
+    }
+}
