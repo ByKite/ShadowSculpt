@@ -1,0 +1,1130 @@
+--------- beginning of main
+12-14 12:49:25.619 13300 13300 E ShadowSculpt: ShadowSculptApplication onCreate: booting PICO Spatial app pid=13300
+12-14 12:49:26.236 13300 13300 E ShadowSculpt: InitStore level=bird_fish vox=1187 tris=922 red=66.4% solveMs=299.86
+12-14 12:49:33.256 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=38.14 uploadMs=186.16 totalMs=224.30
+12-14 12:49:33.256 13300 13300 E ShadowSculpt: SpatialView initial gallery scene ready
+12-14 12:49:33.406 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.65 uploadMs=137.32 totalMs=143.98
+12-14 12:49:33.517 13300 13300 E ShadowSculpt: Opened companion planar windows: shadow_left_panel, shadow_right_panel
+12-14 12:49:33.671 13300 13300 E ShadowSculpt: InitStore level=bird_fish vox=1187 tris=922 red=66.4% solveMs=27.49
+12-14 12:49:33.671 13300 13300 E ShadowSculpt: Action resetAllProgress completed
+12-14 12:49:33.671 13300 13300 E ShadowSculpt: PROBE_STATE cmd=reset_progress pid=13300 heapMb=6.3 mode=PUZZLE level=bird_fish unlocked=1 rev=2 yaw=0.0 pitch=0.0 morph=none mat=PLASTER carve=SCULPTED canUndo=false canRedo=false matchA=100% matchB=100% swap90=50% locked=true vox=1187 comp=1 nmE=0 nmV=0 manifold=true tris=922 red=66.4%
+12-14 12:49:35.218 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=10.52 uploadMs=76.72 totalMs=87.24
+12-14 12:49:38.374 13300 13300 E ShadowSculpt: PROBE_STATE cmd=mode pid=13300 heapMb=10.4 mode=PUZZLE level=bird_fish unlocked=1 rev=2 yaw=0.0 pitch=0.0 morph=none mat=PLASTER carve=SCULPTED canUndo=false canRedo=false matchA=100% matchB=100% swap90=50% locked=true vox=1187 comp=1 nmE=0 nmV=0 manifold=true tris=922 red=66.4%
+12-14 12:49:38.534 13300 13300 E ShadowSculpt: Action selectLevel idx=0 id=bird_fish scrambled=true vox=1187 tris=922 match=59%
+12-14 12:49:38.540 13300 13300 E ShadowSculpt: PROBE_STATE cmd=level pid=13300 heapMb=7.7 mode=PUZZLE level=bird_fish unlocked=1 rev=3 yaw=42.0 pitch=20.0 morph=none mat=PLASTER carve=SCULPTED canUndo=false canRedo=false matchA=57% matchB=61% swap90=62% locked=false vox=1187 comp=1 nmE=0 nmV=0 manifold=true tris=922 red=66.4%
+12-14 12:49:38.988 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=8.87 uploadMs=145.60 totalMs=154.46
+12-14 12:49:39.285 13300 13300 E ShadowSculpt: PROBE_STATE cmd=drag_solve pid=13300 heapMb=8.8 mode=PUZZLE level=bird_fish unlocked=1 rev=3 yaw=0.0 pitch=0.0 morph=none mat=PLASTER carve=SCULPTED canUndo=false canRedo=false matchA=100% matchB=100% swap90=50% locked=true vox=1187 comp=1 nmE=0 nmV=0 manifold=true tris=922 red=66.4%
+12-14 12:49:39.507 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=9.2 mode=PUZZLE level=bird_fish unlocked=1 rev=3 yaw=0.0 pitch=0.0 morph=none mat=PLASTER carve=SCULPTED canUndo=false canRedo=false matchA=100% matchB=100% swap90=50% locked=true vox=1187 comp=1 nmE=0 nmV=0 manifold=true tris=922 red=66.4%
+12-14 12:49:39.674 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.26 uploadMs=120.04 totalMs=126.30
+12-14 12:50:09.898 13300 13300 E ShadowSculpt: Action magicMorph90 fromYaw=0.0 toYaw=90.0
+12-14 12:50:09.898 13300 13300 E ShadowSculpt: PROBE_STATE cmd=morph90 pid=13300 heapMb=9.5 mode=PUZZLE level=bird_fish unlocked=1 rev=3 yaw=0.0 pitch=0.0 morph=90 mat=PLASTER carve=SCULPTED canUndo=false canRedo=false matchA=100% matchB=100% swap90=50% locked=true vox=1187 comp=1 nmE=0 nmV=0 manifold=true tris=922 red=66.4%
+12-14 12:50:10.596 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.44 uploadMs=60.31 totalMs=64.75
+12-14 12:50:10.863 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.36 uploadMs=58.04 totalMs=64.40
+12-14 12:50:11.162 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.93 uploadMs=61.27 totalMs=65.20
+12-14 12:50:11.339 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=13.08 uploadMs=65.57 totalMs=78.65
+12-14 12:50:11.489 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=11.5 mode=PUZZLE level=bird_fish unlocked=1 rev=3 yaw=90.0 pitch=0.0 morph=none mat=PLASTER carve=SCULPTED canUndo=false canRedo=false matchA=50% matchB=47% swap90=100% locked=false vox=1187 comp=1 nmE=0 nmV=0 manifold=true tris=922 red=66.4%
+12-14 12:50:41.766 13300 13300 E ShadowSculpt: Action setMaterial=CELADON_JADE
+12-14 12:50:41.767 13300 13300 E ShadowSculpt: PROBE_STATE cmd=material pid=13300 heapMb=9.5 mode=PUZZLE level=bird_fish unlocked=1 rev=3 yaw=90.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=false canRedo=false matchA=50% matchB=47% swap90=100% locked=false vox=1187 comp=1 nmE=0 nmV=0 manifold=true tris=922 red=66.4%
+12-14 12:50:41.888 13300 13300 E ShadowSculpt: PROBE_STATE cmd=angles pid=13300 heapMb=10.0 mode=PUZZLE level=bird_fish unlocked=1 rev=3 yaw=45.0 pitch=15.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=false canRedo=false matchA=59% matchB=58% swap90=63% locked=false vox=1187 comp=1 nmE=0 nmV=0 manifold=true tris=922 red=66.4%
+12-14 12:50:42.056 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=10.3 mode=PUZZLE level=bird_fish unlocked=1 rev=3 yaw=45.0 pitch=15.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=false canRedo=false matchA=59% matchB=58% swap90=63% locked=false vox=1187 comp=1 nmE=0 nmV=0 manifold=true tris=922 red=66.4%
+12-14 12:50:42.190 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.33 uploadMs=61.63 totalMs=66.96
+12-14 12:51:12.349 13300 13300 E ShadowSculpt: PROBE_STATE cmd=carving pid=13300 heapMb=9.5 mode=PUZZLE level=bird_fish unlocked=1 rev=3 yaw=45.0 pitch=15.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=false canRedo=false matchA=59% matchB=58% swap90=63% locked=false vox=1187 comp=1 nmE=0 nmV=0 manifold=true tris=922 red=66.4%
+12-14 12:51:12.428 13300 13300 E ShadowSculpt: PROBE_STATE cmd=align pid=13300 heapMb=9.5 mode=PUZZLE level=bird_fish unlocked=1 rev=3 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=false canRedo=false matchA=100% matchB=100% swap90=50% locked=true vox=1187 comp=1 nmE=0 nmV=0 manifold=true tris=922 red=66.4%
+12-14 12:51:12.578 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=9.9 mode=PUZZLE level=bird_fish unlocked=1 rev=3 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=false canRedo=false matchA=100% matchB=100% swap90=50% locked=true vox=1187 comp=1 nmE=0 nmV=0 manifold=true tris=922 red=66.4%
+12-14 12:51:12.730 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=9.59 uploadMs=76.46 totalMs=86.05
+12-14 12:51:42.854 13300 13300 E ShadowSculpt: Action autoTurntable=true
+12-14 12:51:42.855 13300 13300 E ShadowSculpt: PROBE_STATE cmd=turntable pid=13300 heapMb=9.6 mode=PUZZLE level=bird_fish unlocked=1 rev=3 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=false canRedo=false matchA=100% matchB=100% swap90=50% locked=true vox=1187 comp=1 nmE=0 nmV=0 manifold=true tris=922 red=66.4%
+12-14 12:51:42.964 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=10.0 mode=PUZZLE level=bird_fish unlocked=1 rev=3 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=false canRedo=false matchA=100% matchB=100% swap90=50% locked=true vox=1187 comp=1 nmE=0 nmV=0 manifold=true tris=922 red=66.4%
+12-14 12:51:43.468 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.84 uploadMs=71.25 totalMs=77.09
+12-14 12:51:43.923 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.08 uploadMs=56.23 totalMs=58.32
+12-14 12:51:44.202 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.73 uploadMs=106.77 totalMs=109.51
+12-14 12:51:44.735 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.28 uploadMs=54.75 totalMs=57.03
+12-14 12:51:45.696 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.15 uploadMs=50.72 totalMs=52.86
+12-14 12:51:45.939 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.41 uploadMs=78.70 totalMs=81.11
+12-14 12:51:46.243 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.07 uploadMs=146.77 totalMs=152.83
+12-14 12:51:46.479 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.98 uploadMs=62.55 totalMs=65.53
+12-14 12:51:46.703 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.38 uploadMs=52.55 totalMs=54.93
+12-14 12:51:46.929 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.30 uploadMs=62.74 totalMs=65.04
+12-14 12:51:47.174 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=7.09 uploadMs=68.01 totalMs=75.10
+12-14 12:51:47.496 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.53 uploadMs=61.32 totalMs=63.85
+12-14 12:51:47.846 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.60 uploadMs=62.17 totalMs=64.77
+12-14 12:51:48.356 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.79 uploadMs=86.30 totalMs=89.09
+12-14 12:51:48.618 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=11.08 uploadMs=58.36 totalMs=69.44
+12-14 12:51:48.920 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.85 uploadMs=58.21 totalMs=63.06
+12-14 12:51:49.242 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.78 uploadMs=67.99 totalMs=70.78
+12-14 12:51:49.622 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.57 uploadMs=71.02 totalMs=73.59
+12-14 12:51:50.179 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.02 uploadMs=56.68 totalMs=59.70
+12-14 12:51:50.706 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.98 uploadMs=71.45 totalMs=74.43
+12-14 12:51:51.000 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.15 uploadMs=44.16 totalMs=48.31
+12-14 12:51:51.279 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=20.27 uploadMs=78.08 totalMs=98.35
+12-14 12:51:51.487 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.60 uploadMs=46.70 totalMs=49.30
+12-14 12:51:51.906 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.80 uploadMs=59.72 totalMs=63.52
+12-14 12:51:52.096 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.78 uploadMs=40.73 totalMs=44.51
+12-14 12:51:52.367 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=12.67 uploadMs=70.06 totalMs=82.73
+12-14 12:51:52.596 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.92 uploadMs=62.70 totalMs=65.62
+12-14 12:51:52.845 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=11.25 uploadMs=66.03 totalMs=77.28
+12-14 12:51:53.056 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=12.69 uploadMs=59.18 totalMs=71.86
+12-14 12:51:53.384 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.23 uploadMs=46.69 totalMs=48.91
+12-14 12:51:53.805 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.94 uploadMs=83.90 totalMs=86.84
+12-14 12:51:54.049 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=8.41 uploadMs=76.62 totalMs=85.03
+12-14 12:51:54.351 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=15.01 uploadMs=42.93 totalMs=57.94
+12-14 12:51:54.713 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=12.25 uploadMs=88.02 totalMs=100.27
+12-14 12:51:55.234 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=15.45 uploadMs=67.06 totalMs=82.51
+12-14 12:51:55.428 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.43 uploadMs=39.50 totalMs=41.93
+12-14 12:51:55.939 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.86 uploadMs=77.97 totalMs=80.83
+12-14 12:51:56.430 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.59 uploadMs=63.09 totalMs=65.68
+12-14 12:51:56.655 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.69 uploadMs=56.00 totalMs=58.69
+12-14 12:51:57.012 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.67 uploadMs=45.60 totalMs=48.27
+12-14 12:51:57.488 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.55 uploadMs=47.62 totalMs=51.16
+12-14 12:51:57.688 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.56 uploadMs=51.44 totalMs=53.99
+12-14 12:51:57.867 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.56 uploadMs=44.06 totalMs=47.61
+12-14 12:51:58.580 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.32 uploadMs=58.26 totalMs=61.58
+12-14 12:51:59.006 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.65 uploadMs=66.63 totalMs=69.28
+12-14 12:51:59.262 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=13.04 uploadMs=68.06 totalMs=81.10
+12-14 12:51:59.485 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.61 uploadMs=73.90 totalMs=76.51
+12-14 12:51:59.717 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.51 uploadMs=70.20 totalMs=72.72
+12-14 12:52:00.227 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=7.33 uploadMs=56.65 totalMs=63.98
+12-14 12:52:00.639 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.23 uploadMs=86.74 totalMs=89.98
+12-14 12:52:01.184 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.17 uploadMs=83.47 totalMs=86.64
+12-14 12:52:01.668 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.10 uploadMs=59.50 totalMs=65.60
+12-14 12:52:02.358 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.00 uploadMs=54.31 totalMs=57.31
+12-14 12:52:03.023 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.43 uploadMs=51.48 totalMs=53.91
+12-14 12:52:03.723 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.44 uploadMs=68.33 totalMs=70.77
+12-14 12:52:03.941 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.97 uploadMs=73.85 totalMs=76.82
+12-14 12:52:04.150 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.60 uploadMs=50.66 totalMs=53.26
+12-14 12:52:04.367 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.80 uploadMs=48.56 totalMs=52.36
+12-14 12:52:04.795 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.53 uploadMs=60.57 totalMs=63.11
+12-14 12:52:05.049 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.75 uploadMs=65.02 totalMs=68.77
+12-14 12:52:05.286 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.11 uploadMs=62.47 totalMs=65.57
+12-14 12:52:05.532 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=9.82 uploadMs=65.60 totalMs=75.42
+12-14 12:52:06.301 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.25 uploadMs=49.33 totalMs=53.58
+12-14 12:52:06.685 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.40 uploadMs=83.51 totalMs=85.91
+12-14 12:52:06.945 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.89 uploadMs=65.93 totalMs=69.82
+12-14 12:52:07.251 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.17 uploadMs=62.48 totalMs=67.65
+12-14 12:52:07.634 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.84 uploadMs=71.59 totalMs=77.43
+12-14 12:52:07.872 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.55 uploadMs=55.26 totalMs=58.81
+12-14 12:52:08.056 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.56 uploadMs=39.29 totalMs=41.86
+12-14 12:52:08.629 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.50 uploadMs=62.59 totalMs=65.10
+12-14 12:52:09.120 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.64 uploadMs=51.67 totalMs=56.31
+12-14 12:52:09.483 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.54 uploadMs=51.21 totalMs=53.74
+12-14 12:52:09.862 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.73 uploadMs=58.79 totalMs=62.52
+12-14 12:52:10.095 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.80 uploadMs=60.47 totalMs=63.26
+12-14 12:52:10.349 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=8.55 uploadMs=69.62 totalMs=78.17
+12-14 12:52:10.828 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=14.65 uploadMs=83.39 totalMs=98.05
+12-14 12:52:11.053 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.66 uploadMs=65.50 totalMs=68.17
+12-14 12:52:11.567 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.71 uploadMs=73.54 totalMs=76.26
+12-14 12:52:11.812 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=9.75 uploadMs=70.81 totalMs=80.56
+12-14 12:52:12.357 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.43 uploadMs=68.07 totalMs=70.50
+12-14 12:52:12.617 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.62 uploadMs=67.22 totalMs=70.84
+12-14 12:52:12.864 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.50 uploadMs=92.97 totalMs=95.47
+12-14 12:52:13.178 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.59 uploadMs=94.13 totalMs=96.72
+12-14 12:52:13.400 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.68 uploadMs=66.47 totalMs=69.16
+12-14 12:52:13.498 13300 13300 E ShadowSculpt: Action setMode=WORKSHOP
+12-14 12:52:13.498 13300 13300 E ShadowSculpt: PROBE_STATE cmd=mode pid=13300 heapMb=11.1 mode=WORKSHOP level=bird_fish unlocked=1 rev=3 yaw=50.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=false canRedo=false matchA=58% matchB=64% swap90=64% locked=false vox=1187 comp=1 nmE=0 nmV=0 manifold=true tris=922 red=66.4%
+12-14 12:52:13.734 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.22 uploadMs=65.79 totalMs=69.02
+12-14 12:52:13.761 13300 13300 E ShadowSculpt: Rebuild reason=stamp(A,闪电) vox=712 comp=1 tris=834 red=59.0% ms=6.36
+12-14 12:52:13.763 13300 13300 E ShadowSculpt: PROBE_STATE cmd=stamp pid=13300 heapMb=13.3 mode=WORKSHOP level=bird_fish unlocked=1 rev=4 yaw=50.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=51% matchB=59% swap90=68% locked=false vox=712 comp=1 nmE=0 nmV=0 manifold=true tris=834 red=59.0%
+12-14 12:52:13.896 13300 13300 E ShadowSculpt: Rebuild reason=stamp(B,火箭) vox=541 comp=1 tris=772 red=56.9% ms=4.40
+12-14 12:52:13.896 13300 13300 E ShadowSculpt: PROBE_STATE cmd=stamp pid=13300 heapMb=14.5 mode=WORKSHOP level=bird_fish unlocked=1 rev=5 yaw=50.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=51% matchB=62% swap90=69% locked=false vox=541 comp=1 nmE=0 nmV=0 manifold=true tris=772 red=56.9%
+12-14 12:52:14.013 13300 13300 E ShadowSculpt: Rebuild reason=paint(A,12,0) vox=541 comp=1 tris=772 red=56.9% ms=5.51
+12-14 12:52:14.015 13300 13300 E ShadowSculpt: PROBE_STATE cmd=paint pid=13300 heapMb=8.6 mode=WORKSHOP level=bird_fish unlocked=1 rev=6 yaw=50.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=50% matchB=62% swap90=69% locked=false vox=541 comp=1 nmE=0 nmV=0 manifold=true tris=772 red=56.9%
+12-14 12:52:14.214 13300 13300 E ShadowSculpt: Rebuild reason=autoAlignEnvelopes vox=608 comp=1 tris=912 red=55.6% ms=12.37
+12-14 12:52:14.217 13300 13300 E ShadowSculpt: PROBE_STATE cmd=auto_align pid=13300 heapMb=10.3 mode=WORKSHOP level=bird_fish unlocked=1 rev=7 yaw=50.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=48% matchB=59% swap90=67% locked=false vox=608 comp=1 nmE=0 nmV=0 manifold=true tris=912 red=55.6%
+12-14 12:52:14.341 13300 13300 E ShadowSculpt: Rebuild reason=undoWorkshop vox=541 comp=1 tris=772 red=56.9% ms=4.68
+12-14 12:52:14.345 13300 13300 E ShadowSculpt: PROBE_STATE cmd=undo pid=13300 heapMb=11.4 mode=WORKSHOP level=bird_fish unlocked=1 rev=8 yaw=50.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=true matchA=50% matchB=62% swap90=69% locked=false vox=541 comp=1 nmE=0 nmV=0 manifold=true tris=772 red=56.9%
+12-14 12:52:14.500 13300 13300 E ShadowSculpt: Rebuild reason=redoWorkshop vox=608 comp=1 tris=912 red=55.6% ms=15.90
+12-14 12:52:14.503 13300 13300 E ShadowSculpt: PROBE_STATE cmd=redo pid=13300 heapMb=13.1 mode=WORKSHOP level=bird_fish unlocked=1 rev=9 yaw=50.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=48% matchB=59% swap90=67% locked=false vox=608 comp=1 nmE=0 nmV=0 manifold=true tris=912 red=55.6%
+12-14 12:52:14.639 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=13.7 mode=WORKSHOP level=bird_fish unlocked=1 rev=9 yaw=50.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=48% matchB=59% swap90=67% locked=false vox=608 comp=1 nmE=0 nmV=0 manifold=true tris=912 red=55.6%
+12-14 12:52:14.775 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=15.47 uploadMs=53.43 totalMs=68.90
+12-14 12:52:44.963 13300 13300 E ShadowSculpt: Action setMode=PUZZLE
+12-14 12:52:44.984 13300 13300 E ShadowSculpt: Rebuild reason=mode->PUZZLE vox=1187 comp=1 tris=922 red=66.4% ms=15.70
+12-14 12:52:44.989 13300 13300 E ShadowSculpt: PROBE_STATE cmd=mode pid=13300 heapMb=10.1 mode=PUZZLE level=bird_fish unlocked=1 rev=10 yaw=50.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=58% matchB=64% swap90=64% locked=false vox=1187 comp=1 nmE=0 nmV=0 manifold=true tris=922 red=66.4%
+12-14 12:52:45.285 13300 13300 E ShadowSculpt: Action selectLevel idx=11 id=geb_trinity scrambled=false vox=1393 tris=986 match=100%
+12-14 12:52:45.289 13300 13300 E ShadowSculpt: PROBE_STATE cmd=level pid=13300 heapMb=12.5 mode=PUZZLE level=geb_trinity unlocked=2 rev=11 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 12:52:45.623 13300 13300 E ShadowSculpt: Action setMaterial=CELADON_JADE
+12-14 12:52:45.625 13300 13300 E ShadowSculpt: PROBE_STATE cmd=material pid=13300 heapMb=13.5 mode=PUZZLE level=geb_trinity unlocked=2 rev=11 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 12:52:45.839 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=11.53 uploadMs=137.06 totalMs=148.59
+12-14 12:52:45.850 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=7.8 mode=PUZZLE level=geb_trinity unlocked=2 rev=11 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 12:53:16.186 13300 13300 E ShadowSculpt: ExportSTL valid=true manifold=true openEdges=0 nonManifoldEdges=0 volMm3=51592.6 tris=986 bytes=49384 path=/storage/emulated/0/Android/data/com.bykite.shadowsculpt/files/exports/stl/shadowsculpt_geb_trinity_20261214_125316.stl
+12-14 12:53:16.187 13300 13300 E ShadowSculpt: PROBE_STATE cmd=export_stl pid=13300 heapMb=10.3 mode=PUZZLE level=geb_trinity unlocked=2 rev=11 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 12:53:16.303 13300 13300 E ShadowSculpt: ExportJSON ok=true bytes=2620 path=/storage/emulated/0/Android/data/com.bykite.shadowsculpt/files/exports/blueprints/geb_trinity_20261214_125316.shadow.json
+12-14 12:53:16.303 13300 13300 E ShadowSculpt: PROBE_STATE cmd=export_json pid=13300 heapMb=10.8 mode=PUZZLE level=geb_trinity unlocked=2 rev=11 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 12:53:16.451 13300 13300 E ShadowSculpt: Rebuild reason=importBlueprint(geb_trinity_20261214_125316.shadow.json) vox=1393 comp=1 tris=986 red=74.5% ms=7.63
+12-14 12:53:16.456 13300 13300 E ShadowSculpt: ImportJSON ok=true source=geb_trinity_20261214_125316.shadow.json vox=1393
+12-14 12:53:16.456 13300 13300 E ShadowSculpt: PROBE_STATE cmd=import_json pid=13300 heapMb=11.9 mode=WORKSHOP level=geb_trinity unlocked=2 rev=12 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 12:53:16.671 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=13.5 mode=WORKSHOP level=geb_trinity unlocked=2 rev=12 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 12:53:16.870 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=7.22 uploadMs=126.08 totalMs=133.30
+12-14 12:53:46.944 13300 13300 E ShadowSculpt: Action setMode=PUZZLE
+12-14 12:53:46.955 13300 13300 E ShadowSculpt: Rebuild reason=mode->PUZZLE vox=1393 comp=1 tris=986 red=74.5% ms=8.64
+12-14 12:53:46.961 13300 13300 E ShadowSculpt: PROBE_STATE cmd=mode pid=13300 heapMb=10.6 mode=PUZZLE level=geb_trinity unlocked=2 rev=13 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 12:53:47.204 13300 13300 E ShadowSculpt: Action selectLevel idx=1 id=kong_jian scrambled=true vox=937 tris=1684 match=39%
+12-14 12:53:47.208 13300 13300 E ShadowSculpt: PROBE_STATE cmd=level pid=13300 heapMb=13.3 mode=PUZZLE level=kong_jian unlocked=2 rev=14 yaw=-48.0 pitch=18.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=42% matchB=36% swap90=41% locked=false vox=937 comp=1 nmE=0 nmV=0 manifold=true tris=1684 red=60.2%
+12-14 12:53:47.491 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.56 uploadMs=64.91 totalMs=70.48
+12-14 12:53:47.899 13300 13300 E ShadowSculpt: LevelUnlocked id=kong_jian score=100%
+12-14 12:53:47.899 13300 13300 E ShadowSculpt: PROBE_STATE cmd=drag_solve pid=13300 heapMb=7.9 mode=PUZZLE level=kong_jian unlocked=3 rev=14 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=35% locked=true vox=937 comp=1 nmE=0 nmV=0 manifold=true tris=1684 red=60.2%
+12-14 12:53:48.068 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=8.3 mode=PUZZLE level=kong_jian unlocked=3 rev=14 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=35% locked=true vox=937 comp=1 nmE=0 nmV=0 manifold=true tris=1684 red=60.2%
+12-14 12:53:48.229 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=11.70 uploadMs=82.65 totalMs=94.35
+12-14 12:54:18.379 13300 13300 E ShadowSculpt: Action magicMorph90 fromYaw=0.0 toYaw=90.0
+12-14 12:54:18.379 13300 13300 E ShadowSculpt: PROBE_STATE cmd=morph90 pid=13300 heapMb=9.8 mode=PUZZLE level=kong_jian unlocked=3 rev=14 yaw=0.0 pitch=0.0 morph=90 mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=35% locked=true vox=937 comp=1 nmE=0 nmV=0 manifold=true tris=1684 red=60.2%
+12-14 12:54:18.934 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.42 uploadMs=64.04 totalMs=67.45
+12-14 12:54:19.214 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.93 uploadMs=93.37 totalMs=96.30
+12-14 12:54:19.435 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.29 uploadMs=57.03 totalMs=63.32
+12-14 12:54:19.971 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=11.6 mode=PUZZLE level=kong_jian unlocked=3 rev=14 yaw=90.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=35% matchB=35% swap90=100% locked=false vox=937 comp=1 nmE=0 nmV=0 manifold=true tris=1684 red=60.2%
+12-14 12:54:50.224 13300 13300 E ShadowSculpt: Action setMaterial=CELADON_JADE
+12-14 12:54:50.226 13300 13300 E ShadowSculpt: PROBE_STATE cmd=material pid=13300 heapMb=9.8 mode=PUZZLE level=kong_jian unlocked=3 rev=14 yaw=90.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=35% matchB=35% swap90=100% locked=false vox=937 comp=1 nmE=0 nmV=0 manifold=true tris=1684 red=60.2%
+12-14 12:54:50.296 13300 13300 E ShadowSculpt: PROBE_STATE cmd=angles pid=13300 heapMb=9.8 mode=PUZZLE level=kong_jian unlocked=3 rev=14 yaw=45.0 pitch=15.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=43% matchB=42% swap90=40% locked=false vox=937 comp=1 nmE=0 nmV=0 manifold=true tris=1684 red=60.2%
+12-14 12:54:50.380 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=10.2 mode=PUZZLE level=kong_jian unlocked=3 rev=14 yaw=45.0 pitch=15.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=43% matchB=42% swap90=40% locked=false vox=937 comp=1 nmE=0 nmV=0 manifold=true tris=1684 red=60.2%
+12-14 12:54:50.509 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.57 uploadMs=59.54 totalMs=64.11
+12-14 12:55:20.646 13300 13300 E ShadowSculpt: Rebuild reason=carvingMode=FULL_HULL vox=1954 comp=1 tris=1156 red=81.7% ms=4.18
+12-14 12:55:20.651 13300 13300 E ShadowSculpt: PROBE_STATE cmd=carving pid=13300 heapMb=10.4 mode=PUZZLE level=kong_jian unlocked=3 rev=15 yaw=45.0 pitch=15.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=39% matchB=42% swap90=43% locked=false vox=1954 comp=1 nmE=0 nmV=0 manifold=true tris=1156 red=81.7%
+12-14 12:55:20.783 13300 13300 E ShadowSculpt: PROBE_STATE cmd=align pid=13300 heapMb=11.2 mode=PUZZLE level=kong_jian unlocked=3 rev=15 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=100% matchB=100% swap90=35% locked=true vox=1954 comp=1 nmE=0 nmV=0 manifold=true tris=1156 red=81.7%
+12-14 12:55:20.922 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=11.7 mode=PUZZLE level=kong_jian unlocked=3 rev=15 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=100% matchB=100% swap90=35% locked=true vox=1954 comp=1 nmE=0 nmV=0 manifold=true tris=1156 red=81.7%
+12-14 12:55:21.053 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.24 uploadMs=84.14 totalMs=88.38
+12-14 12:55:51.222 13300 13300 E ShadowSculpt: Action autoTurntable=true
+12-14 12:55:51.222 13300 13300 E ShadowSculpt: PROBE_STATE cmd=turntable pid=13300 heapMb=9.9 mode=PUZZLE level=kong_jian unlocked=3 rev=15 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=100% matchB=100% swap90=35% locked=true vox=1954 comp=1 nmE=0 nmV=0 manifold=true tris=1156 red=81.7%
+12-14 12:55:51.338 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=10.3 mode=PUZZLE level=kong_jian unlocked=3 rev=15 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=100% matchB=100% swap90=35% locked=true vox=1954 comp=1 nmE=0 nmV=0 manifold=true tris=1156 red=81.7%
+12-14 12:55:52.048 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.62 uploadMs=60.92 totalMs=65.53
+12-14 12:55:52.281 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.78 uploadMs=59.87 totalMs=62.64
+12-14 12:55:52.497 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.60 uploadMs=55.92 totalMs=59.52
+12-14 12:55:52.746 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.12 uploadMs=60.48 totalMs=64.60
+12-14 12:55:52.980 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.11 uploadMs=59.81 totalMs=63.91
+12-14 12:55:53.267 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.71 uploadMs=50.00 totalMs=52.71
+12-14 12:55:53.647 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.92 uploadMs=57.75 totalMs=61.67
+12-14 12:55:53.879 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.07 uploadMs=59.10 totalMs=62.16
+12-14 12:55:54.118 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.90 uploadMs=72.53 totalMs=75.44
+12-14 12:55:54.493 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.88 uploadMs=74.87 totalMs=77.75
+12-14 12:55:54.730 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.15 uploadMs=58.54 totalMs=61.69
+12-14 12:55:55.400 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.45 uploadMs=66.15 totalMs=69.60
+12-14 12:55:55.679 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.04 uploadMs=73.05 totalMs=77.09
+12-14 12:55:55.922 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.31 uploadMs=57.88 totalMs=62.19
+12-14 12:55:56.171 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=8.28 uploadMs=76.93 totalMs=85.22
+12-14 12:55:56.445 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.20 uploadMs=61.36 totalMs=64.55
+12-14 12:55:56.718 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.83 uploadMs=64.97 totalMs=69.80
+12-14 12:55:56.963 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.56 uploadMs=73.69 totalMs=77.25
+12-14 12:55:57.234 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=14.74 uploadMs=61.43 totalMs=76.17
+12-14 12:55:57.546 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=13.09 uploadMs=98.66 totalMs=111.75
+12-14 12:55:57.823 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.80 uploadMs=61.26 totalMs=66.06
+12-14 12:55:58.179 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.32 uploadMs=58.05 totalMs=61.37
+12-14 12:55:58.412 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.17 uploadMs=61.38 totalMs=64.55
+12-14 12:55:58.665 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.23 uploadMs=63.50 totalMs=66.73
+12-14 12:55:58.867 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.29 uploadMs=42.28 totalMs=48.57
+12-14 12:55:59.073 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.93 uploadMs=64.42 totalMs=69.35
+12-14 12:55:59.349 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=25.84 uploadMs=74.87 totalMs=100.71
+12-14 12:55:59.591 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.49 uploadMs=73.34 totalMs=76.83
+12-14 12:55:59.817 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.89 uploadMs=54.82 totalMs=60.72
+12-14 12:56:00.000 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.69 uploadMs=45.71 totalMs=48.39
+12-14 12:56:00.202 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.26 uploadMs=58.93 totalMs=63.19
+12-14 12:56:00.450 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.69 uploadMs=64.99 totalMs=68.68
+12-14 12:56:00.736 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.07 uploadMs=50.47 totalMs=54.55
+12-14 12:56:01.102 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.39 uploadMs=83.69 totalMs=87.08
+12-14 12:56:01.418 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.74 uploadMs=75.93 totalMs=79.66
+12-14 12:56:01.790 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.12 uploadMs=62.98 totalMs=67.11
+12-14 12:56:02.199 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.89 uploadMs=96.47 totalMs=102.35
+12-14 12:56:02.484 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.45 uploadMs=80.06 totalMs=84.51
+12-14 12:56:02.889 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.09 uploadMs=63.13 totalMs=66.23
+12-14 12:56:03.256 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.15 uploadMs=97.68 totalMs=101.83
+12-14 12:56:03.481 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.41 uploadMs=60.41 totalMs=65.82
+12-14 12:56:03.751 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.78 uploadMs=80.69 totalMs=85.47
+12-14 12:56:04.096 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.63 uploadMs=61.83 totalMs=65.46
+12-14 12:56:04.365 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.54 uploadMs=58.94 totalMs=63.48
+12-14 12:56:04.781 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.35 uploadMs=61.74 totalMs=65.09
+12-14 12:56:05.015 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.27 uploadMs=57.77 totalMs=63.05
+12-14 12:56:05.246 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.84 uploadMs=59.38 totalMs=63.21
+12-14 12:56:05.496 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.17 uploadMs=60.60 totalMs=63.77
+12-14 12:56:05.765 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.59 uploadMs=61.49 totalMs=65.08
+12-14 12:56:05.998 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.13 uploadMs=61.62 totalMs=64.75
+12-14 12:56:06.775 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.08 uploadMs=73.51 totalMs=76.59
+12-14 12:56:07.002 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.97 uploadMs=72.53 totalMs=76.50
+12-14 12:56:07.222 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.69 uploadMs=70.77 totalMs=74.45
+12-14 12:56:07.473 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.07 uploadMs=67.64 totalMs=70.72
+12-14 12:56:07.712 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.70 uploadMs=58.84 totalMs=63.53
+12-14 12:56:07.946 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.37 uploadMs=78.66 totalMs=82.02
+12-14 12:56:08.762 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.13 uploadMs=54.62 totalMs=57.74
+12-14 12:56:09.051 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.32 uploadMs=43.63 totalMs=46.95
+12-14 12:56:09.614 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.65 uploadMs=63.59 totalMs=66.24
+12-14 12:56:09.929 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.27 uploadMs=62.76 totalMs=66.03
+12-14 12:56:10.605 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.99 uploadMs=66.12 totalMs=69.11
+12-14 12:56:10.860 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.53 uploadMs=80.47 totalMs=84.01
+12-14 12:56:11.078 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.98 uploadMs=63.04 totalMs=66.02
+12-14 12:56:11.406 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.53 uploadMs=71.30 totalMs=74.82
+12-14 12:56:11.645 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.36 uploadMs=65.34 totalMs=67.69
+12-14 12:56:11.892 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.29 uploadMs=68.69 totalMs=71.98
+12-14 12:56:12.138 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.77 uploadMs=70.80 totalMs=73.57
+12-14 12:56:12.333 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.85 uploadMs=59.61 totalMs=62.46
+12-14 12:56:12.767 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=11.29 uploadMs=76.11 totalMs=87.40
+12-14 12:56:13.010 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.77 uploadMs=71.52 totalMs=74.29
+12-14 12:56:13.230 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.36 uploadMs=58.48 totalMs=61.84
+12-14 12:56:13.833 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=12.58 uploadMs=68.77 totalMs=81.35
+12-14 12:56:14.317 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.81 uploadMs=66.35 totalMs=69.16
+12-14 12:56:14.591 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.70 uploadMs=73.63 totalMs=77.33
+12-14 12:56:14.806 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.72 uploadMs=71.79 totalMs=74.52
+12-14 12:56:15.039 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.02 uploadMs=58.39 totalMs=62.41
+12-14 12:56:15.292 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.88 uploadMs=67.06 totalMs=69.94
+12-14 12:56:15.614 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.47 uploadMs=89.19 totalMs=94.66
+12-14 12:56:15.879 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.98 uploadMs=61.28 totalMs=64.26
+12-14 12:56:16.113 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.23 uploadMs=60.22 totalMs=64.45
+12-14 12:56:16.533 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.88 uploadMs=60.67 totalMs=65.55
+12-14 12:56:16.801 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.14 uploadMs=65.83 totalMs=69.97
+12-14 12:56:17.314 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.18 uploadMs=59.91 totalMs=63.09
+12-14 12:56:17.620 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.06 uploadMs=96.37 totalMs=102.43
+12-14 12:56:17.856 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=10.67 uploadMs=59.95 totalMs=70.63
+12-14 12:56:18.072 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.11 uploadMs=55.91 totalMs=59.02
+12-14 12:56:18.310 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.05 uploadMs=77.40 totalMs=80.45
+12-14 12:56:18.729 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.95 uploadMs=88.88 totalMs=91.83
+12-14 12:56:18.961 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.12 uploadMs=69.48 totalMs=75.60
+12-14 12:56:19.206 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.19 uploadMs=75.81 totalMs=80.00
+12-14 12:56:19.580 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=10.53 uploadMs=66.61 totalMs=77.14
+12-14 12:56:19.828 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=14.52 uploadMs=64.94 totalMs=79.47
+12-14 12:56:20.733 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=12.63 uploadMs=101.61 totalMs=114.23
+12-14 12:56:20.981 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.43 uploadMs=66.18 totalMs=72.61
+12-14 12:56:21.381 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.17 uploadMs=67.60 totalMs=70.77
+12-14 12:56:21.613 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=15.34 uploadMs=65.38 totalMs=80.72
+12-14 12:56:21.702 13300 13300 E ShadowSculpt: Action setMode=WORKSHOP
+12-14 12:56:21.712 13300 13300 E ShadowSculpt: Rebuild reason=mode->WORKSHOP(draft) vox=2904 comp=1 tris=268 red=91.2% ms=3.14
+12-14 12:56:21.725 13300 13300 E ShadowSculpt: PROBE_STATE cmd=mode pid=13300 heapMb=14.9 mode=WORKSHOP level=kong_jian unlocked=3 rev=16 yaw=38.6 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=68% matchB=79% swap90=74% locked=false vox=2904 comp=1 nmE=0 nmV=0 manifold=true tris=268 red=91.2%
+12-14 12:56:21.914 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=5.44 uploadMs=96.47 totalMs=101.91
+12-14 12:56:22.010 13300 13300 E ShadowSculpt: Rebuild reason=stamp(A,间) vox=1684 comp=1 tris=462 red=89.0% ms=2.84
+12-14 12:56:22.013 13300 13300 E ShadowSculpt: PROBE_STATE cmd=stamp pid=13300 heapMb=9.5 mode=WORKSHOP level=kong_jian unlocked=3 rev=17 yaw=38.6 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=41% matchB=66% swap90=60% locked=false vox=1684 comp=1 nmE=0 nmV=0 manifold=true tris=462 red=89.0%
+12-14 12:56:22.238 13300 13300 E ShadowSculpt: Rebuild reason=stamp(B,烈阳) vox=1029 comp=1 tris=848 red=73.9% ms=3.73
+12-14 12:56:22.243 13300 13300 E ShadowSculpt: PROBE_STATE cmd=stamp pid=13300 heapMb=11.1 mode=WORKSHOP level=kong_jian unlocked=3 rev=18 yaw=38.6 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=44% matchB=66% swap90=59% locked=false vox=1029 comp=1 nmE=0 nmV=0 manifold=true tris=848 red=73.9%
+12-14 12:56:22.433 13300 13300 E ShadowSculpt: Rebuild reason=paint(A,12,0) vox=1029 comp=1 tris=848 red=73.9% ms=3.43
+12-14 12:56:22.439 13300 13300 E ShadowSculpt: PROBE_STATE cmd=paint pid=13300 heapMb=12.9 mode=WORKSHOP level=kong_jian unlocked=3 rev=19 yaw=38.6 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=44% matchB=66% swap90=59% locked=false vox=1029 comp=1 nmE=0 nmV=0 manifold=true tris=848 red=73.9%
+12-14 12:56:22.660 13300 13300 E ShadowSculpt: Rebuild reason=autoAlignEnvelopes vox=1648 comp=1 tris=1370 red=74.1% ms=4.22
+12-14 12:56:22.661 13300 13300 E ShadowSculpt: PROBE_STATE cmd=auto_align pid=13300 heapMb=14.7 mode=WORKSHOP level=kong_jian unlocked=3 rev=20 yaw=38.6 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=46% matchB=55% swap90=57% locked=false vox=1648 comp=1 nmE=0 nmV=0 manifold=true tris=1370 red=74.1%
+12-14 12:56:22.842 13300 13300 E ShadowSculpt: Rebuild reason=undoWorkshop vox=1029 comp=1 tris=848 red=73.9% ms=3.63
+12-14 12:56:22.843 13300 13300 E ShadowSculpt: PROBE_STATE cmd=undo pid=13300 heapMb=9.2 mode=WORKSHOP level=kong_jian unlocked=3 rev=21 yaw=38.6 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=true matchA=44% matchB=66% swap90=59% locked=false vox=1029 comp=1 nmE=0 nmV=0 manifold=true tris=848 red=73.9%
+12-14 12:56:22.995 13300 13300 E ShadowSculpt: Rebuild reason=redoWorkshop vox=1648 comp=1 tris=1370 red=74.1% ms=4.34
+12-14 12:56:22.996 13300 13300 E ShadowSculpt: PROBE_STATE cmd=redo pid=13300 heapMb=11.1 mode=WORKSHOP level=kong_jian unlocked=3 rev=22 yaw=38.6 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=46% matchB=55% swap90=57% locked=false vox=1648 comp=1 nmE=0 nmV=0 manifold=true tris=1370 red=74.1%
+12-14 12:56:23.171 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=11.8 mode=WORKSHOP level=kong_jian unlocked=3 rev=22 yaw=38.6 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=46% matchB=55% swap90=57% locked=false vox=1648 comp=1 nmE=0 nmV=0 manifold=true tris=1370 red=74.1%
+12-14 12:56:23.370 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=8.39 uploadMs=125.64 totalMs=134.03
+12-14 12:56:53.434 13300 13300 E ShadowSculpt: Action setMode=PUZZLE
+12-14 12:56:53.446 13300 13300 E ShadowSculpt: Rebuild reason=mode->PUZZLE vox=1954 comp=1 tris=1156 red=81.7% ms=4.24
+12-14 12:56:53.448 13300 13300 E ShadowSculpt: PROBE_STATE cmd=mode pid=13300 heapMb=10.2 mode=PUZZLE level=kong_jian unlocked=3 rev=23 yaw=38.6 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=47% matchB=52% swap90=48% locked=false vox=1954 comp=1 nmE=0 nmV=0 manifold=true tris=1156 red=81.7%
+12-14 12:56:53.630 13300 13300 E ShadowSculpt: Action selectLevel idx=11 id=geb_trinity scrambled=false vox=1393 tris=986 match=100%
+12-14 12:56:53.631 13300 13300 E ShadowSculpt: PROBE_STATE cmd=level pid=13300 heapMb=12.7 mode=PUZZLE level=geb_trinity unlocked=3 rev=24 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 12:56:53.869 13300 13300 E ShadowSculpt: Action setMaterial=CELADON_JADE
+12-14 12:56:53.873 13300 13300 E ShadowSculpt: PROBE_STATE cmd=material pid=13300 heapMb=13.7 mode=PUZZLE level=geb_trinity unlocked=3 rev=24 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 12:56:54.083 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=8.83 uploadMs=141.38 totalMs=150.20
+12-14 12:56:54.094 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=7.8 mode=PUZZLE level=geb_trinity unlocked=3 rev=24 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 12:57:24.349 13300 13300 E ShadowSculpt: ExportSTL valid=true manifold=true openEdges=0 nonManifoldEdges=0 volMm3=51592.6 tris=986 bytes=49384 path=/storage/emulated/0/Android/data/com.bykite.shadowsculpt/files/exports/stl/shadowsculpt_geb_trinity_20261214_125724.stl
+12-14 12:57:24.349 13300 13300 E ShadowSculpt: PROBE_STATE cmd=export_stl pid=13300 heapMb=10.1 mode=PUZZLE level=geb_trinity unlocked=3 rev=24 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 12:57:24.438 13300 13300 E ShadowSculpt: ExportJSON ok=true bytes=2620 path=/storage/emulated/0/Android/data/com.bykite.shadowsculpt/files/exports/blueprints/geb_trinity_20261214_125724.shadow.json
+12-14 12:57:24.439 13300 13300 E ShadowSculpt: PROBE_STATE cmd=export_json pid=13300 heapMb=10.7 mode=PUZZLE level=geb_trinity unlocked=3 rev=24 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 12:57:24.526 13300 13300 E ShadowSculpt: Rebuild reason=importBlueprint(geb_trinity_20261214_125724.shadow.json) vox=1393 comp=1 tris=986 red=74.5% ms=8.58
+12-14 12:57:24.526 13300 13300 E ShadowSculpt: ImportJSON ok=true source=geb_trinity_20261214_125724.shadow.json vox=1393
+12-14 12:57:24.527 13300 13300 E ShadowSculpt: PROBE_STATE cmd=import_json pid=13300 heapMb=11.9 mode=WORKSHOP level=geb_trinity unlocked=3 rev=25 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 12:57:24.710 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=13.4 mode=WORKSHOP level=geb_trinity unlocked=3 rev=25 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 12:57:24.947 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=20.07 uploadMs=155.41 totalMs=175.48
+12-14 12:57:55.020 13300 13300 E ShadowSculpt: Action setMode=PUZZLE
+12-14 12:57:55.032 13300 13300 E ShadowSculpt: Rebuild reason=mode->PUZZLE vox=1393 comp=1 tris=986 red=74.5% ms=5.39
+12-14 12:57:55.037 13300 13300 E ShadowSculpt: PROBE_STATE cmd=mode pid=13300 heapMb=10.6 mode=PUZZLE level=geb_trinity unlocked=3 rev=26 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 12:57:55.242 13300 13300 E ShadowSculpt: Action selectLevel idx=2 id=heart_bolt scrambled=true vox=676 tris=660 match=52%
+12-14 12:57:55.243 13300 13300 E ShadowSculpt: PROBE_STATE cmd=level pid=13300 heapMb=12.9 mode=PUZZLE level=heart_bolt unlocked=3 rev=27 yaw=55.0 pitch=-22.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=60% matchB=44% swap90=46% locked=false vox=676 comp=1 nmE=0 nmV=0 manifold=true tris=660 red=65.8%
+12-14 12:57:55.606 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.95 uploadMs=63.32 totalMs=69.27
+12-14 12:57:55.931 13300 13300 E ShadowSculpt: LevelUnlocked id=heart_bolt score=100%
+12-14 12:57:55.931 13300 13300 E ShadowSculpt: PROBE_STATE cmd=drag_solve pid=13300 heapMb=7.4 mode=PUZZLE level=heart_bolt unlocked=4 rev=27 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=41% locked=true vox=676 comp=1 nmE=0 nmV=0 manifold=true tris=660 red=65.8%
+12-14 12:57:56.067 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=7.9 mode=PUZZLE level=heart_bolt unlocked=4 rev=27 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=41% locked=true vox=676 comp=1 nmE=0 nmV=0 manifold=true tris=660 red=65.8%
+12-14 12:57:56.233 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.89 uploadMs=94.61 totalMs=98.50
+12-14 12:58:26.350 13300 13300 E ShadowSculpt: Action magicMorph90 fromYaw=0.0 toYaw=90.0
+12-14 12:58:26.350 13300 13300 E ShadowSculpt: PROBE_STATE cmd=morph90 pid=13300 heapMb=9.7 mode=PUZZLE level=heart_bolt unlocked=4 rev=27 yaw=0.0 pitch=0.0 morph=90 mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=41% locked=true vox=676 comp=1 nmE=0 nmV=0 manifold=true tris=660 red=65.8%
+12-14 12:58:27.063 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.88 uploadMs=59.91 totalMs=62.80
+12-14 12:58:27.346 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.77 uploadMs=87.03 totalMs=89.80
+12-14 12:58:27.630 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.10 uploadMs=82.60 totalMs=85.69
+12-14 12:58:27.957 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=11.4 mode=PUZZLE level=heart_bolt unlocked=4 rev=27 yaw=90.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=41% matchB=41% swap90=100% locked=false vox=676 comp=1 nmE=0 nmV=0 manifold=true tris=660 red=65.8%
+12-14 12:58:58.245 13300 13300 E ShadowSculpt: Action setMaterial=CELADON_JADE
+12-14 12:58:58.247 13300 13300 E ShadowSculpt: PROBE_STATE cmd=material pid=13300 heapMb=9.7 mode=PUZZLE level=heart_bolt unlocked=4 rev=27 yaw=90.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=41% matchB=41% swap90=100% locked=false vox=676 comp=1 nmE=0 nmV=0 manifold=true tris=660 red=65.8%
+12-14 12:58:58.324 13300 13300 E ShadowSculpt: PROBE_STATE cmd=angles pid=13300 heapMb=9.7 mode=PUZZLE level=heart_bolt unlocked=4 rev=27 yaw=45.0 pitch=15.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=62% matchB=50% swap90=53% locked=false vox=676 comp=1 nmE=0 nmV=0 manifold=true tris=660 red=65.8%
+12-14 12:58:58.415 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=10.1 mode=PUZZLE level=heart_bolt unlocked=4 rev=27 yaw=45.0 pitch=15.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=62% matchB=50% swap90=53% locked=false vox=676 comp=1 nmE=0 nmV=0 manifold=true tris=660 red=65.8%
+12-14 12:58:58.588 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=7.84 uploadMs=100.76 totalMs=108.60
+12-14 12:59:28.693 13300 13300 E ShadowSculpt: Rebuild reason=carvingMode=MINIMAL_ILLUSION vox=386 comp=1 tris=1132 red=42.7% ms=4.58
+12-14 12:59:28.695 13300 13300 E ShadowSculpt: PROBE_STATE cmd=carving pid=13300 heapMb=10.5 mode=PUZZLE level=heart_bolt unlocked=4 rev=28 yaw=45.0 pitch=15.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=64% matchB=50% swap90=43% locked=false vox=386 comp=1 nmE=0 nmV=0 manifold=true tris=1132 red=42.7%
+12-14 12:59:28.822 13300 13300 E ShadowSculpt: PROBE_STATE cmd=align pid=13300 heapMb=11.3 mode=PUZZLE level=heart_bolt unlocked=4 rev=28 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=100% matchB=100% swap90=41% locked=true vox=386 comp=1 nmE=0 nmV=0 manifold=true tris=1132 red=42.7%
+12-14 12:59:28.998 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=11.7 mode=PUZZLE level=heart_bolt unlocked=4 rev=28 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=100% matchB=100% swap90=41% locked=true vox=386 comp=1 nmE=0 nmV=0 manifold=true tris=1132 red=42.7%
+12-14 12:59:29.178 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.85 uploadMs=110.62 totalMs=113.47
+12-14 12:59:59.323 13300 13300 E ShadowSculpt: Action autoTurntable=true
+12-14 12:59:59.324 13300 13300 E ShadowSculpt: PROBE_STATE cmd=turntable pid=13300 heapMb=9.8 mode=PUZZLE level=heart_bolt unlocked=4 rev=28 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=100% matchB=100% swap90=41% locked=true vox=386 comp=1 nmE=0 nmV=0 manifold=true tris=1132 red=42.7%
+12-14 12:59:59.422 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=10.3 mode=PUZZLE level=heart_bolt unlocked=4 rev=28 yaw=1.4 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=100% matchB=100% swap90=41% locked=true vox=386 comp=1 nmE=0 nmV=0 manifold=true tris=1132 red=42.7%
+12-14 12:59:59.848 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.88 uploadMs=57.91 totalMs=61.79
+12-14 13:00:00.463 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.30 uploadMs=72.87 totalMs=75.17
+12-14 13:00:00.832 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.99 uploadMs=90.89 totalMs=94.88
+12-14 13:00:01.070 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.88 uploadMs=51.79 totalMs=54.68
+12-14 13:00:01.317 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=14.02 uploadMs=71.75 totalMs=85.76
+12-14 13:00:01.555 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=10.71 uploadMs=70.67 totalMs=81.38
+12-14 13:00:01.873 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.70 uploadMs=67.15 totalMs=69.85
+12-14 13:00:02.147 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.56 uploadMs=72.15 totalMs=76.71
+12-14 13:00:02.404 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.27 uploadMs=78.63 totalMs=83.90
+12-14 13:00:02.683 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.90 uploadMs=61.02 totalMs=63.92
+12-14 13:00:02.913 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.02 uploadMs=60.13 totalMs=63.15
+12-14 13:00:03.206 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.85 uploadMs=59.69 totalMs=64.54
+12-14 13:00:03.501 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=11.74 uploadMs=64.79 totalMs=76.53
+12-14 13:00:03.786 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.23 uploadMs=67.73 totalMs=70.96
+12-14 13:00:04.306 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.79 uploadMs=65.14 totalMs=67.93
+12-14 13:00:04.547 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.11 uploadMs=59.09 totalMs=62.20
+12-14 13:00:04.783 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.46 uploadMs=62.31 totalMs=65.77
+12-14 13:00:05.036 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.72 uploadMs=84.17 totalMs=86.89
+12-14 13:00:05.283 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.74 uploadMs=64.61 totalMs=67.36
+12-14 13:00:05.545 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.67 uploadMs=59.69 totalMs=63.36
+12-14 13:00:05.779 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.50 uploadMs=61.42 totalMs=63.92
+12-14 13:00:06.032 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.19 uploadMs=78.65 totalMs=82.84
+12-14 13:00:06.267 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.21 uploadMs=63.66 totalMs=67.88
+12-14 13:00:06.529 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.69 uploadMs=60.14 totalMs=63.82
+12-14 13:00:06.753 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.63 uploadMs=62.48 totalMs=65.12
+12-14 13:00:07.067 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.97 uploadMs=54.24 totalMs=58.20
+12-14 13:00:07.305 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.93 uploadMs=69.27 totalMs=72.20
+12-14 13:00:07.550 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=7.65 uploadMs=73.09 totalMs=80.74
+12-14 13:00:07.801 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.50 uploadMs=66.34 totalMs=69.84
+12-14 13:00:08.047 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.67 uploadMs=96.19 totalMs=98.86
+12-14 13:00:08.445 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=16.65 uploadMs=59.42 totalMs=76.07
+12-14 13:00:08.783 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.60 uploadMs=69.67 totalMs=74.27
+12-14 13:00:09.206 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.76 uploadMs=59.01 totalMs=64.77
+12-14 13:00:09.470 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=12.74 uploadMs=74.49 totalMs=87.23
+12-14 13:00:09.731 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.79 uploadMs=63.95 totalMs=66.74
+12-14 13:00:09.964 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.74 uploadMs=61.59 totalMs=64.33
+12-14 13:00:10.447 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.22 uploadMs=54.15 totalMs=59.37
+12-14 13:00:10.717 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=9.03 uploadMs=71.39 totalMs=80.42
+12-14 13:00:10.963 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.89 uploadMs=61.33 totalMs=64.22
+12-14 13:00:11.479 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.61 uploadMs=63.39 totalMs=65.99
+12-14 13:00:11.729 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.62 uploadMs=58.83 totalMs=64.45
+12-14 13:00:11.939 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.80 uploadMs=39.67 totalMs=42.47
+12-14 13:00:12.196 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.72 uploadMs=53.34 totalMs=58.06
+12-14 13:00:12.433 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.31 uploadMs=76.18 totalMs=81.50
+12-14 13:00:12.868 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.21 uploadMs=66.10 totalMs=69.31
+12-14 13:00:13.090 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.19 uploadMs=60.00 totalMs=66.19
+12-14 13:00:13.341 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.07 uploadMs=72.18 totalMs=75.26
+12-14 13:00:13.898 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=7.80 uploadMs=56.98 totalMs=64.78
+12-14 13:00:14.180 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.08 uploadMs=78.87 totalMs=81.95
+12-14 13:00:14.608 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.98 uploadMs=73.26 totalMs=76.24
+12-14 13:00:15.084 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.85 uploadMs=83.91 totalMs=86.76
+12-14 13:00:15.313 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.05 uploadMs=61.94 totalMs=64.98
+12-14 13:00:15.681 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=13.83 uploadMs=84.60 totalMs=98.43
+12-14 13:00:15.912 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.46 uploadMs=62.18 totalMs=64.64
+12-14 13:00:16.251 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.81 uploadMs=56.55 totalMs=59.37
+12-14 13:00:16.863 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.67 uploadMs=63.26 totalMs=65.93
+12-14 13:00:17.130 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.91 uploadMs=73.43 totalMs=78.34
+12-14 13:00:17.364 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.87 uploadMs=61.44 totalMs=64.31
+12-14 13:00:17.597 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=9.00 uploadMs=55.95 totalMs=64.96
+12-14 13:00:17.829 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.57 uploadMs=60.21 totalMs=62.78
+12-14 13:00:18.212 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.98 uploadMs=96.62 totalMs=99.61
+12-14 13:00:18.680 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.18 uploadMs=60.86 totalMs=64.03
+12-14 13:00:19.151 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.84 uploadMs=81.67 totalMs=84.51
+12-14 13:00:19.379 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.41 uploadMs=63.25 totalMs=65.67
+12-14 13:00:19.705 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.59 uploadMs=66.47 totalMs=69.06
+12-14 13:00:19.956 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.17 uploadMs=71.11 totalMs=75.28
+12-14 13:00:20.201 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.37 uploadMs=71.86 totalMs=74.23
+12-14 13:00:20.550 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=17.57 uploadMs=67.00 totalMs=84.57
+12-14 13:00:20.806 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.81 uploadMs=69.47 totalMs=73.28
+12-14 13:00:21.063 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.63 uploadMs=86.52 totalMs=90.15
+12-14 13:00:21.283 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.78 uploadMs=44.84 totalMs=49.62
+12-14 13:00:21.510 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.76 uploadMs=52.83 totalMs=55.59
+12-14 13:00:21.746 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.69 uploadMs=63.19 totalMs=65.88
+12-14 13:00:21.980 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.55 uploadMs=60.93 totalMs=63.48
+12-14 13:00:22.213 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.89 uploadMs=58.88 totalMs=61.76
+12-14 13:00:22.446 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.76 uploadMs=57.27 totalMs=62.04
+12-14 13:00:22.680 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.63 uploadMs=60.76 totalMs=65.40
+12-14 13:00:22.913 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.46 uploadMs=59.03 totalMs=62.49
+12-14 13:00:23.147 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.81 uploadMs=54.98 totalMs=57.79
+12-14 13:00:23.382 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.97 uploadMs=61.52 totalMs=65.49
+12-14 13:00:23.616 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.06 uploadMs=63.52 totalMs=66.59
+12-14 13:00:23.863 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.78 uploadMs=59.31 totalMs=62.09
+12-14 13:00:24.121 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.68 uploadMs=80.06 totalMs=84.75
+12-14 13:00:24.368 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.60 uploadMs=67.74 totalMs=70.34
+12-14 13:00:24.589 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=13.10 uploadMs=56.85 totalMs=69.95
+12-14 13:00:25.143 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=10.40 uploadMs=73.09 totalMs=83.50
+12-14 13:00:25.713 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=11.25 uploadMs=86.53 totalMs=97.78
+12-14 13:00:25.976 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.70 uploadMs=79.97 totalMs=82.67
+12-14 13:00:26.652 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.58 uploadMs=80.91 totalMs=83.48
+12-14 13:00:26.900 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.99 uploadMs=66.33 totalMs=72.32
+12-14 13:00:27.163 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.01 uploadMs=55.45 totalMs=60.46
+12-14 13:00:27.430 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.39 uploadMs=62.87 totalMs=65.26
+12-14 13:00:27.665 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.80 uploadMs=64.55 totalMs=67.35
+12-14 13:00:28.030 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.49 uploadMs=62.54 totalMs=68.03
+12-14 13:00:28.298 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.65 uploadMs=62.86 totalMs=65.51
+12-14 13:00:28.816 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=7.29 uploadMs=60.43 totalMs=67.72
+12-14 13:00:29.397 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.36 uploadMs=59.16 totalMs=62.51
+12-14 13:00:29.676 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.17 uploadMs=69.55 totalMs=72.72
+12-14 13:00:29.770 13300 13300 E ShadowSculpt: Action setMode=WORKSHOP
+12-14 13:00:29.782 13300 13300 E ShadowSculpt: Rebuild reason=mode->WORKSHOP(draft) vox=843 comp=1 tris=2120 red=45.9% ms=8.42
+12-14 13:00:29.783 13300 13300 E ShadowSculpt: PROBE_STATE cmd=mode pid=13300 heapMb=13.9 mode=WORKSHOP level=heart_bolt unlocked=4 rev=29 yaw=28.6 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=65% matchB=83% swap90=68% locked=false vox=843 comp=1 nmE=0 nmV=0 manifold=true tris=2120 red=45.9%
+12-14 13:00:30.029 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=11.14 uploadMs=92.64 totalMs=103.78
+12-14 13:00:30.131 13300 13300 E ShadowSculpt: Rebuild reason=stamp(A,跃鱼) vox=746 comp=1 tris=1922 red=46.0% ms=7.46
+12-14 13:00:30.132 13300 13300 E ShadowSculpt: PROBE_STATE cmd=stamp pid=13300 heapMb=10.5 mode=WORKSHOP level=heart_bolt unlocked=4 rev=30 yaw=28.6 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=55% matchB=82% swap90=68% locked=false vox=746 comp=1 nmE=0 nmV=0 manifold=true tris=1922 red=46.0%
+12-14 13:00:30.376 13300 13300 E ShadowSculpt: Rebuild reason=stamp(B,心动) vox=559 comp=1 tris=1678 red=38.4% ms=6.35
+12-14 13:00:30.376 13300 13300 E ShadowSculpt: PROBE_STATE cmd=stamp pid=13300 heapMb=12.5 mode=WORKSHOP level=heart_bolt unlocked=4 rev=31 yaw=28.6 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=62% matchB=77% swap90=62% locked=false vox=559 comp=1 nmE=0 nmV=0 manifold=true tris=1678 red=38.4%
+12-14 13:00:30.553 13300 13300 E ShadowSculpt: Rebuild reason=paint(A,12,0) vox=559 comp=1 tris=1678 red=38.4% ms=5.55
+12-14 13:00:30.556 13300 13300 E ShadowSculpt: PROBE_STATE cmd=paint pid=13300 heapMb=14.3 mode=WORKSHOP level=heart_bolt unlocked=4 rev=32 yaw=28.6 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=62% matchB=77% swap90=62% locked=false vox=559 comp=1 nmE=0 nmV=0 manifold=true tris=1678 red=38.4%
+12-14 13:00:30.751 13300 13300 E ShadowSculpt: Rebuild reason=autoAlignEnvelopes vox=733 comp=1 tris=1976 red=46.5% ms=25.56
+12-14 13:00:30.759 13300 13300 E ShadowSculpt: PROBE_STATE cmd=auto_align pid=13300 heapMb=7.5 mode=WORKSHOP level=heart_bolt unlocked=4 rev=33 yaw=28.6 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=65% matchB=79% swap90=58% locked=false vox=733 comp=1 nmE=0 nmV=0 manifold=true tris=1976 red=46.5%
+12-14 13:00:30.960 13300 13300 E ShadowSculpt: Rebuild reason=undoWorkshop vox=559 comp=1 tris=1678 red=38.4% ms=6.76
+12-14 13:00:30.962 13300 13300 E ShadowSculpt: PROBE_STATE cmd=undo pid=13300 heapMb=9.8 mode=WORKSHOP level=heart_bolt unlocked=4 rev=34 yaw=28.6 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=true matchA=62% matchB=77% swap90=62% locked=false vox=559 comp=1 nmE=0 nmV=0 manifold=true tris=1678 red=38.4%
+12-14 13:00:31.177 13300 13300 E ShadowSculpt: Rebuild reason=redoWorkshop vox=733 comp=1 tris=1976 red=46.5% ms=16.74
+12-14 13:00:31.178 13300 13300 E ShadowSculpt: PROBE_STATE cmd=redo pid=13300 heapMb=12.2 mode=WORKSHOP level=heart_bolt unlocked=4 rev=35 yaw=28.6 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=65% matchB=79% swap90=58% locked=false vox=733 comp=1 nmE=0 nmV=0 manifold=true tris=1976 red=46.5%
+12-14 13:00:31.356 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=13.1 mode=WORKSHOP level=heart_bolt unlocked=4 rev=35 yaw=28.6 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=65% matchB=79% swap90=58% locked=false vox=733 comp=1 nmE=0 nmV=0 manifold=true tris=1976 red=46.5%
+12-14 13:00:31.551 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=11.28 uploadMs=109.25 totalMs=120.53
+12-14 13:01:01.628 13300 13300 E ShadowSculpt: Action setMode=PUZZLE
+12-14 13:01:01.638 13300 13300 E ShadowSculpt: Rebuild reason=mode->PUZZLE vox=386 comp=1 tris=1132 red=42.7% ms=6.86
+12-14 13:01:01.642 13300 13300 E ShadowSculpt: PROBE_STATE cmd=mode pid=13300 heapMb=10.3 mode=PUZZLE level=heart_bolt unlocked=4 rev=36 yaw=28.6 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=80% matchB=65% swap90=43% locked=false vox=386 comp=1 nmE=0 nmV=0 manifold=true tris=1132 red=42.7%
+12-14 13:01:01.831 13300 13300 E ShadowSculpt: Action selectLevel idx=11 id=geb_trinity scrambled=false vox=1393 tris=986 match=100%
+12-14 13:01:01.833 13300 13300 E ShadowSculpt: PROBE_STATE cmd=level pid=13300 heapMb=12.9 mode=PUZZLE level=geb_trinity unlocked=4 rev=37 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:01:02.001 13300 13300 E ShadowSculpt: Action setMaterial=CELADON_JADE
+12-14 13:01:02.002 13300 13300 E ShadowSculpt: PROBE_STATE cmd=material pid=13300 heapMb=7.2 mode=PUZZLE level=geb_trinity unlocked=4 rev=37 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:01:02.174 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=7.49 uploadMs=102.69 totalMs=110.17
+12-14 13:01:02.181 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=7.7 mode=PUZZLE level=geb_trinity unlocked=4 rev=37 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:01:32.462 13300 13300 E ShadowSculpt: ExportSTL valid=true manifold=true openEdges=0 nonManifoldEdges=0 volMm3=51592.6 tris=986 bytes=49384 path=/storage/emulated/0/Android/data/com.bykite.shadowsculpt/files/exports/stl/shadowsculpt_geb_trinity_20261214_130132.stl
+12-14 13:01:32.462 13300 13300 E ShadowSculpt: PROBE_STATE cmd=export_stl pid=13300 heapMb=10.2 mode=PUZZLE level=geb_trinity unlocked=4 rev=37 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:01:32.552 13300 13300 E ShadowSculpt: ExportJSON ok=true bytes=2620 path=/storage/emulated/0/Android/data/com.bykite.shadowsculpt/files/exports/blueprints/geb_trinity_20261214_130132.shadow.json
+12-14 13:01:32.552 13300 13300 E ShadowSculpt: PROBE_STATE cmd=export_json pid=13300 heapMb=10.7 mode=PUZZLE level=geb_trinity unlocked=4 rev=37 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:01:32.667 13300 13300 E ShadowSculpt: Rebuild reason=importBlueprint(geb_trinity_20261214_130132.shadow.json) vox=1393 comp=1 tris=986 red=74.5% ms=10.03
+12-14 13:01:32.674 13300 13300 E ShadowSculpt: ImportJSON ok=true source=geb_trinity_20261214_130132.shadow.json vox=1393
+12-14 13:01:32.675 13300 13300 E ShadowSculpt: PROBE_STATE cmd=import_json pid=13300 heapMb=11.9 mode=WORKSHOP level=geb_trinity unlocked=4 rev=38 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:01:32.978 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=13.4 mode=WORKSHOP level=geb_trinity unlocked=4 rev=38 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:01:33.185 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=37.57 uploadMs=106.74 totalMs=144.31
+12-14 13:02:03.340 13300 13300 E ShadowSculpt: Action setMode=PUZZLE
+12-14 13:02:03.358 13300 13300 E ShadowSculpt: Rebuild reason=mode->PUZZLE vox=1393 comp=1 tris=986 red=74.5% ms=12.05
+12-14 13:02:03.359 13300 13300 E ShadowSculpt: PROBE_STATE cmd=mode pid=13300 heapMb=10.5 mode=PUZZLE level=geb_trinity unlocked=4 rev=39 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:02:03.589 13300 13300 E ShadowSculpt: Action selectLevel idx=3 id=crescent_sun scrambled=true vox=435 tris=806 match=49%
+12-14 13:02:03.591 13300 13300 E ShadowSculpt: PROBE_STATE cmd=level pid=13300 heapMb=12.9 mode=PUZZLE level=crescent_sun unlocked=4 rev=40 yaw=36.0 pitch=32.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=44% matchB=54% swap90=53% locked=false vox=435 comp=1 nmE=0 nmV=0 manifold=true tris=806 red=58.1%
+12-14 13:02:03.877 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=9.53 uploadMs=67.94 totalMs=77.47
+12-14 13:02:04.292 13300 13300 E ShadowSculpt: LevelUnlocked id=crescent_sun score=100%
+12-14 13:02:04.293 13300 13300 E ShadowSculpt: PROBE_STATE cmd=drag_solve pid=13300 heapMb=7.3 mode=PUZZLE level=crescent_sun unlocked=5 rev=40 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=25% locked=true vox=435 comp=1 nmE=0 nmV=0 manifold=true tris=806 red=58.1%
+12-14 13:02:04.481 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=7.8 mode=PUZZLE level=crescent_sun unlocked=5 rev=40 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=25% locked=true vox=435 comp=1 nmE=0 nmV=0 manifold=true tris=806 red=58.1%
+12-14 13:02:04.650 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=15.05 uploadMs=88.83 totalMs=103.87
+12-14 13:02:34.831 13300 13300 E ShadowSculpt: Action magicMorph90 fromYaw=0.0 toYaw=90.0
+12-14 13:02:34.832 13300 13300 E ShadowSculpt: PROBE_STATE cmd=morph90 pid=13300 heapMb=9.7 mode=PUZZLE level=crescent_sun unlocked=5 rev=40 yaw=0.0 pitch=0.0 morph=90 mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=25% locked=true vox=435 comp=1 nmE=0 nmV=0 manifold=true tris=806 red=58.1%
+12-14 13:02:35.650 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.74 uploadMs=81.75 totalMs=84.49
+12-14 13:02:35.889 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.05 uploadMs=60.13 totalMs=63.18
+12-14 13:02:36.045 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.94 uploadMs=72.62 totalMs=75.55
+12-14 13:02:36.446 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=11.6 mode=PUZZLE level=crescent_sun unlocked=5 rev=40 yaw=90.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=25% matchB=25% swap90=100% locked=false vox=435 comp=1 nmE=0 nmV=0 manifold=true tris=806 red=58.1%
+12-14 13:03:06.726 13300 13300 E ShadowSculpt: Action setMaterial=CELADON_JADE
+12-14 13:03:06.727 13300 13300 E ShadowSculpt: PROBE_STATE cmd=material pid=13300 heapMb=9.7 mode=PUZZLE level=crescent_sun unlocked=5 rev=40 yaw=90.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=25% matchB=25% swap90=100% locked=false vox=435 comp=1 nmE=0 nmV=0 manifold=true tris=806 red=58.1%
+12-14 13:03:06.793 13300 13300 E ShadowSculpt: PROBE_STATE cmd=angles pid=13300 heapMb=9.7 mode=PUZZLE level=crescent_sun unlocked=5 rev=40 yaw=45.0 pitch=15.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=48% matchB=52% swap90=52% locked=false vox=435 comp=1 nmE=0 nmV=0 manifold=true tris=806 red=58.1%
+12-14 13:03:06.898 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=10.1 mode=PUZZLE level=crescent_sun unlocked=5 rev=40 yaw=45.0 pitch=15.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=48% matchB=52% swap90=52% locked=false vox=435 comp=1 nmE=0 nmV=0 manifold=true tris=806 red=58.1%
+12-14 13:03:07.038 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.03 uploadMs=70.31 totalMs=74.34
+12-14 13:03:37.181 13300 13300 E ShadowSculpt: PROBE_STATE cmd=carving pid=13300 heapMb=9.7 mode=PUZZLE level=crescent_sun unlocked=5 rev=40 yaw=45.0 pitch=15.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=48% matchB=52% swap90=52% locked=false vox=435 comp=1 nmE=0 nmV=0 manifold=true tris=806 red=58.1%
+12-14 13:03:37.246 13300 13300 E ShadowSculpt: PROBE_STATE cmd=align pid=13300 heapMb=9.7 mode=PUZZLE level=crescent_sun unlocked=5 rev=40 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=25% locked=true vox=435 comp=1 nmE=0 nmV=0 manifold=true tris=806 red=58.1%
+12-14 13:03:37.365 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=10.1 mode=PUZZLE level=crescent_sun unlocked=5 rev=40 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=25% locked=true vox=435 comp=1 nmE=0 nmV=0 manifold=true tris=806 red=58.1%
+12-14 13:03:37.515 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.80 uploadMs=66.42 totalMs=71.22
+12-14 13:04:07.670 13300 13300 E ShadowSculpt: Action autoTurntable=true
+12-14 13:04:07.670 13300 13300 E ShadowSculpt: PROBE_STATE cmd=turntable pid=13300 heapMb=9.7 mode=PUZZLE level=crescent_sun unlocked=5 rev=40 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=25% locked=true vox=435 comp=1 nmE=0 nmV=0 manifold=true tris=806 red=58.1%
+12-14 13:04:07.893 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=10.3 mode=PUZZLE level=crescent_sun unlocked=5 rev=40 yaw=3.1 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=99% matchB=100% swap90=25% locked=true vox=435 comp=1 nmE=0 nmV=0 manifold=true tris=806 red=58.1%
+12-14 13:04:08.076 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.58 uploadMs=78.41 totalMs=82.99
+12-14 13:04:08.613 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.11 uploadMs=86.02 totalMs=89.13
+12-14 13:04:08.918 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.56 uploadMs=51.11 totalMs=53.68
+12-14 13:04:09.173 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.15 uploadMs=89.53 totalMs=93.69
+12-14 13:04:09.406 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.40 uploadMs=52.23 totalMs=54.63
+12-14 13:04:09.630 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.37 uploadMs=61.06 totalMs=64.44
+12-14 13:04:09.823 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.84 uploadMs=45.83 totalMs=49.67
+12-14 13:04:10.287 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.12 uploadMs=54.70 totalMs=58.82
+12-14 13:04:10.539 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.46 uploadMs=59.12 totalMs=63.58
+12-14 13:04:10.750 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.45 uploadMs=67.89 totalMs=70.35
+12-14 13:04:10.956 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.04 uploadMs=71.60 totalMs=74.64
+12-14 13:04:11.172 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.32 uploadMs=49.66 totalMs=51.98
+12-14 13:04:11.522 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.10 uploadMs=64.79 totalMs=70.89
+12-14 13:04:11.848 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.11 uploadMs=65.26 totalMs=68.37
+12-14 13:04:12.183 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=7.31 uploadMs=52.34 totalMs=59.65
+12-14 13:04:12.572 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.53 uploadMs=70.45 totalMs=72.98
+12-14 13:04:12.822 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.41 uploadMs=85.13 totalMs=87.54
+12-14 13:04:13.211 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.72 uploadMs=65.31 totalMs=71.03
+12-14 13:04:13.650 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.80 uploadMs=48.85 totalMs=51.65
+12-14 13:04:13.907 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.27 uploadMs=83.16 totalMs=86.42
+12-14 13:04:14.167 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.49 uploadMs=69.74 totalMs=72.23
+12-14 13:04:14.399 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=8.11 uploadMs=60.08 totalMs=68.19
+12-14 13:04:14.756 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.59 uploadMs=67.01 totalMs=69.60
+12-14 13:04:14.985 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.39 uploadMs=47.09 totalMs=49.48
+12-14 13:04:15.183 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.03 uploadMs=61.84 totalMs=64.87
+12-14 13:04:15.417 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.76 uploadMs=65.93 totalMs=68.69
+12-14 13:04:15.625 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.26 uploadMs=71.18 totalMs=73.44
+12-14 13:04:15.817 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.37 uploadMs=44.51 totalMs=47.88
+12-14 13:04:16.268 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.45 uploadMs=47.92 totalMs=50.37
+12-14 13:04:16.509 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.89 uploadMs=85.87 totalMs=88.77
+12-14 13:04:16.762 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.39 uploadMs=80.80 totalMs=86.18
+12-14 13:04:16.951 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.50 uploadMs=45.40 totalMs=47.89
+12-14 13:04:17.296 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.51 uploadMs=63.08 totalMs=67.59
+12-14 13:04:17.668 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=15.64 uploadMs=83.56 totalMs=99.21
+12-14 13:04:18.022 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.64 uploadMs=51.79 totalMs=54.43
+12-14 13:04:18.645 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.48 uploadMs=55.08 totalMs=59.55
+12-14 13:04:18.945 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.01 uploadMs=71.52 totalMs=75.52
+12-14 13:04:19.716 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.43 uploadMs=65.58 totalMs=68.01
+12-14 13:04:19.967 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.80 uploadMs=67.14 totalMs=69.94
+12-14 13:04:20.206 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.66 uploadMs=65.24 totalMs=69.90
+12-14 13:04:20.579 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.31 uploadMs=65.13 totalMs=67.44
+12-14 13:04:21.009 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.43 uploadMs=69.89 totalMs=73.32
+12-14 13:04:21.739 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.36 uploadMs=40.09 totalMs=42.45
+12-14 13:04:22.205 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.18 uploadMs=66.15 totalMs=71.33
+12-14 13:04:22.397 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.10 uploadMs=60.81 totalMs=62.91
+12-14 13:04:22.597 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.56 uploadMs=52.15 totalMs=55.71
+12-14 13:04:23.066 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.49 uploadMs=47.58 totalMs=50.08
+12-14 13:04:23.252 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.75 uploadMs=48.55 totalMs=51.30
+12-14 13:04:23.722 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.58 uploadMs=73.48 totalMs=77.06
+12-14 13:04:23.951 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.04 uploadMs=74.25 totalMs=78.28
+12-14 13:04:24.162 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.50 uploadMs=61.77 totalMs=64.27
+12-14 13:04:24.362 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=8.49 uploadMs=56.52 totalMs=65.01
+12-14 13:04:24.588 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.44 uploadMs=66.45 totalMs=68.90
+12-14 13:04:24.917 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.85 uploadMs=49.00 totalMs=51.85
+12-14 13:04:25.538 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.96 uploadMs=81.50 totalMs=84.46
+12-14 13:04:26.055 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.79 uploadMs=56.59 totalMs=60.38
+12-14 13:04:26.956 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.53 uploadMs=67.08 totalMs=69.60
+12-14 13:04:27.210 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.51 uploadMs=93.13 totalMs=95.64
+12-14 13:04:27.442 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.97 uploadMs=61.38 totalMs=66.35
+12-14 13:04:27.705 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.44 uploadMs=84.25 totalMs=86.68
+12-14 13:04:27.914 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.13 uploadMs=53.45 totalMs=56.58
+12-14 13:04:28.170 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.76 uploadMs=41.36 totalMs=44.12
+12-14 13:04:28.450 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.26 uploadMs=62.17 totalMs=65.43
+12-14 13:04:28.667 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.89 uploadMs=54.71 totalMs=58.60
+12-14 13:04:28.869 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.44 uploadMs=65.28 totalMs=67.71
+12-14 13:04:29.073 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.57 uploadMs=68.49 totalMs=71.06
+12-14 13:04:29.250 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.53 uploadMs=44.04 totalMs=47.57
+12-14 13:04:29.726 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.20 uploadMs=55.39 totalMs=58.59
+12-14 13:04:29.916 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.54 uploadMs=66.80 totalMs=69.34
+12-14 13:04:30.397 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.54 uploadMs=42.12 totalMs=44.67
+12-14 13:04:30.617 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.11 uploadMs=53.76 totalMs=58.87
+12-14 13:04:30.822 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.65 uploadMs=62.76 totalMs=65.41
+12-14 13:04:31.297 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=8.42 uploadMs=57.36 totalMs=65.78
+12-14 13:04:31.696 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.11 uploadMs=52.49 totalMs=56.60
+12-14 13:04:32.114 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.04 uploadMs=59.71 totalMs=62.75
+12-14 13:04:32.512 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=14.81 uploadMs=78.88 totalMs=93.69
+12-14 13:04:32.739 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.39 uploadMs=65.04 totalMs=68.43
+12-14 13:04:32.984 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.88 uploadMs=83.21 totalMs=90.09
+12-14 13:04:33.428 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.16 uploadMs=59.60 totalMs=63.76
+12-14 13:04:33.676 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.48 uploadMs=69.69 totalMs=72.17
+12-14 13:04:33.875 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.85 uploadMs=53.75 totalMs=56.60
+12-14 13:04:34.089 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.63 uploadMs=51.48 totalMs=54.10
+12-14 13:04:34.405 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=12.83 uploadMs=76.17 totalMs=89.00
+12-14 13:04:34.597 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.04 uploadMs=41.40 totalMs=45.44
+12-14 13:04:34.789 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.46 uploadMs=38.95 totalMs=42.41
+12-14 13:04:35.243 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.39 uploadMs=43.87 totalMs=46.26
+12-14 13:04:35.696 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.23 uploadMs=62.84 totalMs=66.06
+12-14 13:04:36.355 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.05 uploadMs=65.60 totalMs=69.65
+12-14 13:04:36.639 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.59 uploadMs=38.11 totalMs=40.70
+12-14 13:04:37.022 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.58 uploadMs=56.06 totalMs=58.64
+12-14 13:04:37.684 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=9.19 uploadMs=82.11 totalMs=91.30
+12-14 13:04:37.927 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.39 uploadMs=62.12 totalMs=64.51
+12-14 13:04:38.295 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.84 uploadMs=56.19 totalMs=61.03
+12-14 13:04:38.394 13300 13300 E ShadowSculpt: Action setMode=WORKSHOP
+12-14 13:04:38.402 13300 13300 E ShadowSculpt: Rebuild reason=mode->WORKSHOP(draft) vox=1393 comp=1 tris=986 red=74.5% ms=5.47
+12-14 13:04:38.403 13300 13300 E ShadowSculpt: PROBE_STATE cmd=mode pid=13300 heapMb=13.4 mode=WORKSHOP level=crescent_sun unlocked=5 rev=41 yaw=84.2 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=78% matchB=75% swap90=99% locked=false vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:04:38.639 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=6.75 uploadMs=72.57 totalMs=79.33
+12-14 13:04:38.719 13300 13300 E ShadowSculpt: Rebuild reason=stamp(A,帆船) vox=1122 comp=1 tris=916 red=72.8% ms=4.21
+12-14 13:04:38.720 13300 13300 E ShadowSculpt: PROBE_STATE cmd=stamp pid=13300 heapMb=9.0 mode=WORKSHOP level=crescent_sun unlocked=5 rev=42 yaw=84.2 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=58% matchB=57% swap90=99% locked=false vox=1122 comp=1 nmE=0 nmV=0 manifold=true tris=916 red=72.8%
+12-14 13:04:38.892 13300 13300 E ShadowSculpt: Rebuild reason=stamp(B,空) vox=582 comp=1 tris=1142 red=59.4% ms=2.85
+12-14 13:04:38.893 13300 13300 E ShadowSculpt: PROBE_STATE cmd=stamp pid=13300 heapMb=10.3 mode=WORKSHOP level=crescent_sun unlocked=5 rev=43 yaw=84.2 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=42% matchB=45% swap90=92% locked=false vox=582 comp=1 nmE=0 nmV=0 manifold=true tris=1142 red=59.4%
+12-14 13:04:39.052 13300 13300 E ShadowSculpt: Rebuild reason=paint(A,12,0) vox=582 comp=1 tris=1142 red=59.4% ms=3.67
+12-14 13:04:39.055 13300 13300 E ShadowSculpt: PROBE_STATE cmd=paint pid=13300 heapMb=11.7 mode=WORKSHOP level=crescent_sun unlocked=5 rev=44 yaw=84.2 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=42% matchB=45% swap90=92% locked=false vox=582 comp=1 nmE=0 nmV=0 manifold=true tris=1142 red=59.4%
+12-14 13:04:39.250 13300 13300 E ShadowSculpt: Rebuild reason=autoAlignEnvelopes vox=704 comp=1 tris=1420 red=59.2% ms=8.36
+12-14 13:04:39.253 13300 13300 E ShadowSculpt: PROBE_STATE cmd=auto_align pid=13300 heapMb=13.7 mode=WORKSHOP level=crescent_sun unlocked=5 rev=45 yaw=84.2 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=39% matchB=40% swap90=94% locked=false vox=704 comp=1 nmE=0 nmV=0 manifold=true tris=1420 red=59.2%
+12-14 13:04:39.446 13300 13300 E ShadowSculpt: Rebuild reason=undoWorkshop vox=582 comp=1 tris=1142 red=59.4% ms=6.00
+12-14 13:04:39.450 13300 13300 E ShadowSculpt: PROBE_STATE cmd=undo pid=13300 heapMb=15.1 mode=WORKSHOP level=crescent_sun unlocked=5 rev=46 yaw=84.2 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=true matchA=42% matchB=45% swap90=92% locked=false vox=582 comp=1 nmE=0 nmV=0 manifold=true tris=1142 red=59.4%
+12-14 13:04:39.655 13300 13300 E ShadowSculpt: Rebuild reason=redoWorkshop vox=704 comp=1 tris=1420 red=59.2% ms=4.56
+12-14 13:04:39.659 13300 13300 E ShadowSculpt: PROBE_STATE cmd=redo pid=13300 heapMb=9.3 mode=WORKSHOP level=crescent_sun unlocked=5 rev=47 yaw=84.2 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=39% matchB=40% swap90=94% locked=false vox=704 comp=1 nmE=0 nmV=0 manifold=true tris=1420 red=59.2%
+12-14 13:04:39.814 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=10.1 mode=WORKSHOP level=crescent_sun unlocked=5 rev=47 yaw=84.2 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=39% matchB=40% swap90=94% locked=false vox=704 comp=1 nmE=0 nmV=0 manifold=true tris=1420 red=59.2%
+12-14 13:04:39.967 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=6.73 uploadMs=77.23 totalMs=83.97
+12-14 13:05:10.093 13300 13300 E ShadowSculpt: Action setMode=PUZZLE
+12-14 13:05:10.100 13300 13300 E ShadowSculpt: Rebuild reason=mode->PUZZLE vox=435 comp=1 tris=806 red=58.1% ms=5.30
+12-14 13:05:10.104 13300 13300 E ShadowSculpt: PROBE_STATE cmd=mode pid=13300 heapMb=10.1 mode=PUZZLE level=crescent_sun unlocked=5 rev=48 yaw=84.2 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=25% matchB=28% swap90=98% locked=false vox=435 comp=1 nmE=0 nmV=0 manifold=true tris=806 red=58.1%
+12-14 13:05:10.295 13300 13300 E ShadowSculpt: Action selectLevel idx=11 id=geb_trinity scrambled=false vox=1393 tris=986 match=100%
+12-14 13:05:10.296 13300 13300 E ShadowSculpt: PROBE_STATE cmd=level pid=13300 heapMb=12.6 mode=PUZZLE level=geb_trinity unlocked=5 rev=49 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:05:10.505 13300 13300 E ShadowSculpt: Action setMaterial=CELADON_JADE
+12-14 13:05:10.506 13300 13300 E ShadowSculpt: PROBE_STATE cmd=material pid=13300 heapMb=13.5 mode=PUZZLE level=geb_trinity unlocked=5 rev=49 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:05:10.690 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=6.68 uploadMs=100.94 totalMs=107.63
+12-14 13:05:10.697 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=7.8 mode=PUZZLE level=geb_trinity unlocked=5 rev=49 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:05:42.853 13300 13300 E ShadowSculpt: ExportSTL valid=true manifold=true openEdges=0 nonManifoldEdges=0 volMm3=51592.6 tris=986 bytes=49384 path=/storage/emulated/0/Android/data/com.bykite.shadowsculpt/files/exports/stl/shadowsculpt_geb_trinity_20261214_130542.stl
+12-14 13:05:42.853 13300 13300 E ShadowSculpt: PROBE_STATE cmd=export_stl pid=13300 heapMb=10.5 mode=PUZZLE level=geb_trinity unlocked=5 rev=49 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:05:42.931 13300 13300 E ShadowSculpt: ExportJSON ok=true bytes=2620 path=/storage/emulated/0/Android/data/com.bykite.shadowsculpt/files/exports/blueprints/geb_trinity_20261214_130542.shadow.json
+12-14 13:05:42.932 13300 13300 E ShadowSculpt: PROBE_STATE cmd=export_json pid=13300 heapMb=11.0 mode=PUZZLE level=geb_trinity unlocked=5 rev=49 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:05:43.048 13300 13300 E ShadowSculpt: Rebuild reason=importBlueprint(geb_trinity_20261214_130542.shadow.json) vox=1393 comp=1 tris=986 red=74.5% ms=11.16
+12-14 13:05:43.054 13300 13300 E ShadowSculpt: ImportJSON ok=true source=geb_trinity_20261214_130542.shadow.json vox=1393
+12-14 13:05:43.055 13300 13300 E ShadowSculpt: PROBE_STATE cmd=import_json pid=13300 heapMb=12.2 mode=WORKSHOP level=geb_trinity unlocked=5 rev=50 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:05:43.230 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=13.8 mode=WORKSHOP level=geb_trinity unlocked=5 rev=50 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:05:43.470 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=18.71 uploadMs=155.73 totalMs=174.44
+12-14 13:06:13.521 13300 13300 E ShadowSculpt: Action setMode=PUZZLE
+12-14 13:06:13.535 13300 13300 E ShadowSculpt: Rebuild reason=mode->PUZZLE vox=1393 comp=1 tris=986 red=74.5% ms=11.09
+12-14 13:06:13.540 13300 13300 E ShadowSculpt: PROBE_STATE cmd=mode pid=13300 heapMb=10.7 mode=PUZZLE level=geb_trinity unlocked=5 rev=51 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:06:13.793 13300 13300 E ShadowSculpt: Action selectLevel idx=4 id=butterfly_hourglass scrambled=true vox=1253 tris=860 match=51%
+12-14 13:06:13.795 13300 13300 E ShadowSculpt: PROBE_STATE cmd=level pid=13300 heapMb=13.1 mode=PUZZLE level=butterfly_hourglass unlocked=5 rev=52 yaw=-64.0 pitch=28.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=51% matchB=51% swap90=47% locked=false vox=1253 comp=1 nmE=0 nmV=0 manifold=true tris=860 red=73.9%
+12-14 13:06:14.080 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=14.32 uploadMs=50.66 totalMs=64.99
+12-14 13:06:14.492 13300 13300 E ShadowSculpt: LevelUnlocked id=butterfly_hourglass score=96%
+12-14 13:06:14.495 13300 13300 E ShadowSculpt: PROBE_STATE cmd=drag_solve pid=13300 heapMb=7.5 mode=PUZZLE level=butterfly_hourglass unlocked=6 rev=52 yaw=-5.3 pitch=2.3 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=95% matchB=98% swap90=51% locked=true vox=1253 comp=1 nmE=0 nmV=0 manifold=true tris=860 red=73.9%
+12-14 13:06:14.623 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=7.9 mode=PUZZLE level=butterfly_hourglass unlocked=6 rev=52 yaw=-5.3 pitch=2.3 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=95% matchB=98% swap90=51% locked=true vox=1253 comp=1 nmE=0 nmV=0 manifold=true tris=860 red=73.9%
+12-14 13:06:14.810 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=7.85 uploadMs=113.23 totalMs=121.08
+12-14 13:06:44.930 13300 13300 E ShadowSculpt: Action magicMorph90 fromYaw=-5.333334 toYaw=90.0
+12-14 13:06:44.930 13300 13300 E ShadowSculpt: PROBE_STATE cmd=morph90 pid=13300 heapMb=9.6 mode=PUZZLE level=butterfly_hourglass unlocked=6 rev=52 yaw=-5.3 pitch=0.0 morph=90 mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=95% matchB=98% swap90=51% locked=true vox=1253 comp=1 nmE=0 nmV=0 manifold=true tris=860 red=73.9%
+12-14 13:06:45.233 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=7.73 uploadMs=68.19 totalMs=75.92
+12-14 13:06:46.265 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.06 uploadMs=83.31 totalMs=87.37
+12-14 13:06:46.520 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=12.0 mode=PUZZLE level=butterfly_hourglass unlocked=6 rev=52 yaw=90.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=47% matchB=47% swap90=100% locked=false vox=1253 comp=1 nmE=0 nmV=0 manifold=true tris=860 red=73.9%
+12-14 13:07:16.787 13300 13300 E ShadowSculpt: Action setMaterial=CELADON_JADE
+12-14 13:07:16.788 13300 13300 E ShadowSculpt: PROBE_STATE cmd=material pid=13300 heapMb=9.6 mode=PUZZLE level=butterfly_hourglass unlocked=6 rev=52 yaw=90.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=47% matchB=47% swap90=100% locked=false vox=1253 comp=1 nmE=0 nmV=0 manifold=true tris=860 red=73.9%
+12-14 13:07:16.862 13300 13300 E ShadowSculpt: PROBE_STATE cmd=angles pid=13300 heapMb=9.6 mode=PUZZLE level=butterfly_hourglass unlocked=6 rev=52 yaw=45.0 pitch=15.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=62% matchB=57% swap90=63% locked=false vox=1253 comp=1 nmE=0 nmV=0 manifold=true tris=860 red=73.9%
+12-14 13:07:16.964 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=10.0 mode=PUZZLE level=butterfly_hourglass unlocked=6 rev=52 yaw=45.0 pitch=15.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=62% matchB=57% swap90=63% locked=false vox=1253 comp=1 nmE=0 nmV=0 manifold=true tris=860 red=73.9%
+12-14 13:07:17.091 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.91 uploadMs=73.16 totalMs=79.07
+12-14 13:07:47.246 13300 13300 E ShadowSculpt: Rebuild reason=carvingMode=FULL_HULL vox=2612 comp=1 tris=668 red=87.2% ms=2.41
+12-14 13:07:47.251 13300 13300 E ShadowSculpt: PROBE_STATE cmd=carving pid=13300 heapMb=10.1 mode=PUZZLE level=butterfly_hourglass unlocked=6 rev=53 yaw=45.0 pitch=15.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=64% matchB=54% swap90=54% locked=false vox=2612 comp=1 nmE=0 nmV=0 manifold=true tris=668 red=87.2%
+12-14 13:07:47.383 13300 13300 E ShadowSculpt: PROBE_STATE cmd=align pid=13300 heapMb=10.7 mode=PUZZLE level=butterfly_hourglass unlocked=6 rev=53 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=100% matchB=100% swap90=47% locked=true vox=2612 comp=1 nmE=0 nmV=0 manifold=true tris=668 red=87.2%
+12-14 13:07:47.548 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=11.2 mode=PUZZLE level=butterfly_hourglass unlocked=6 rev=53 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=100% matchB=100% swap90=47% locked=true vox=2612 comp=1 nmE=0 nmV=0 manifold=true tris=668 red=87.2%
+12-14 13:07:47.703 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=18.78 uploadMs=98.92 totalMs=117.70
+12-14 13:08:17.853 13300 13300 E ShadowSculpt: Action autoTurntable=true
+12-14 13:08:17.855 13300 13300 E ShadowSculpt: PROBE_STATE cmd=turntable pid=13300 heapMb=9.7 mode=PUZZLE level=butterfly_hourglass unlocked=6 rev=53 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=100% matchB=100% swap90=47% locked=true vox=2612 comp=1 nmE=0 nmV=0 manifold=true tris=668 red=87.2%
+12-14 13:08:18.114 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=10.3 mode=PUZZLE level=butterfly_hourglass unlocked=6 rev=53 yaw=3.7 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=92% matchB=92% swap90=53% locked=true vox=2612 comp=1 nmE=0 nmV=0 manifold=true tris=668 red=87.2%
+12-14 13:08:18.297 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=9.25 uploadMs=59.04 totalMs=68.29
+12-14 13:08:18.847 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=7.42 uploadMs=61.52 totalMs=68.94
+12-14 13:08:19.148 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=18.91 uploadMs=85.36 totalMs=104.28
+12-14 13:08:19.500 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=15.86 uploadMs=65.59 totalMs=81.45
+12-14 13:08:19.775 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.72 uploadMs=59.45 totalMs=63.17
+12-14 13:08:20.047 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.08 uploadMs=62.07 totalMs=66.15
+12-14 13:08:20.365 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=30.30 uploadMs=86.46 totalMs=116.76
+12-14 13:08:20.649 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=13.92 uploadMs=84.31 totalMs=98.23
+12-14 13:08:20.965 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=8.75 uploadMs=89.24 totalMs=97.99
+12-14 13:08:21.348 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=22.23 uploadMs=122.36 totalMs=144.59
+12-14 13:08:21.627 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.32 uploadMs=68.37 totalMs=71.69
+12-14 13:08:21.852 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.30 uploadMs=65.35 totalMs=68.65
+12-14 13:08:22.139 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=7.73 uploadMs=71.41 totalMs=79.14
+12-14 13:08:22.680 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=14.56 uploadMs=65.49 totalMs=80.05
+12-14 13:08:23.104 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=19.58 uploadMs=110.94 totalMs=130.51
+12-14 13:08:23.363 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.26 uploadMs=73.10 totalMs=76.36
+12-14 13:08:23.638 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.00 uploadMs=70.18 totalMs=76.18
+12-14 13:08:24.153 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.05 uploadMs=81.62 totalMs=87.67
+12-14 13:08:24.462 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.45 uploadMs=74.30 totalMs=77.75
+12-14 13:08:24.723 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.97 uploadMs=65.74 totalMs=70.71
+12-14 13:08:25.136 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=8.72 uploadMs=70.17 totalMs=78.89
+12-14 13:08:25.512 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.58 uploadMs=60.12 totalMs=63.70
+12-14 13:08:25.881 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.57 uploadMs=91.87 totalMs=98.44
+12-14 13:08:26.181 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.51 uploadMs=85.64 totalMs=89.15
+12-14 13:08:27.079 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=17.74 uploadMs=75.44 totalMs=93.18
+12-14 13:08:27.377 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=9.22 uploadMs=119.18 totalMs=128.40
+12-14 13:08:27.648 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.59 uploadMs=61.67 totalMs=65.27
+12-14 13:08:27.880 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.88 uploadMs=59.93 totalMs=63.81
+12-14 13:08:28.259 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.39 uploadMs=62.13 totalMs=66.51
+12-14 13:08:28.729 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.26 uploadMs=60.83 totalMs=64.09
+12-14 13:08:29.080 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.63 uploadMs=59.60 totalMs=65.23
+12-14 13:08:29.325 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.78 uploadMs=60.94 totalMs=65.72
+12-14 13:08:29.630 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.40 uploadMs=85.84 totalMs=91.24
+12-14 13:08:29.901 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.43 uploadMs=93.17 totalMs=96.60
+12-14 13:08:30.216 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.07 uploadMs=70.84 totalMs=75.91
+12-14 13:08:30.485 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=9.57 uploadMs=57.56 totalMs=67.13
+12-14 13:08:30.832 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.63 uploadMs=53.79 totalMs=58.42
+12-14 13:08:31.098 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.83 uploadMs=62.16 totalMs=68.00
+12-14 13:08:31.459 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.57 uploadMs=65.08 totalMs=70.65
+12-14 13:08:31.713 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.70 uploadMs=56.36 totalMs=61.07
+12-14 13:08:32.109 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.71 uploadMs=64.32 totalMs=68.03
+12-14 13:08:32.417 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=19.28 uploadMs=83.19 totalMs=102.46
+12-14 13:08:32.766 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.03 uploadMs=61.51 totalMs=65.54
+12-14 13:08:33.055 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=8.93 uploadMs=102.88 totalMs=111.81
+12-14 13:08:33.666 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.68 uploadMs=76.91 totalMs=80.59
+12-14 13:08:34.094 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.59 uploadMs=137.75 totalMs=143.35
+12-14 13:08:34.404 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.58 uploadMs=57.98 totalMs=61.56
+12-14 13:08:35.369 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.81 uploadMs=68.34 totalMs=72.15
+12-14 13:08:35.764 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=24.52 uploadMs=71.52 totalMs=96.04
+12-14 13:08:36.035 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.84 uploadMs=79.40 totalMs=83.23
+12-14 13:08:36.282 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.87 uploadMs=63.75 totalMs=67.62
+12-14 13:08:36.631 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=12.88 uploadMs=84.90 totalMs=97.77
+12-14 13:08:37.074 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.97 uploadMs=198.94 totalMs=202.92
+12-14 13:08:37.327 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.73 uploadMs=68.10 totalMs=72.84
+12-14 13:08:37.620 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=7.63 uploadMs=90.72 totalMs=98.35
+12-14 13:08:38.056 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=23.34 uploadMs=145.83 totalMs=169.17
+12-14 13:08:38.535 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.70 uploadMs=95.53 totalMs=99.23
+12-14 13:08:38.845 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=7.06 uploadMs=72.76 totalMs=79.82
+12-14 13:08:39.337 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.04 uploadMs=81.06 totalMs=86.09
+12-14 13:08:39.953 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=21.77 uploadMs=178.85 totalMs=200.61
+12-14 13:08:40.384 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.21 uploadMs=80.88 totalMs=87.09
+12-14 13:08:41.251 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=11.13 uploadMs=247.72 totalMs=258.85
+12-14 13:08:41.582 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.17 uploadMs=133.94 totalMs=139.11
+12-14 13:08:41.832 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.97 uploadMs=59.35 totalMs=64.32
+12-14 13:08:42.292 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=20.19 uploadMs=74.99 totalMs=95.18
+12-14 13:08:42.582 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.87 uploadMs=95.15 totalMs=99.02
+12-14 13:08:42.986 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.22 uploadMs=77.81 totalMs=84.04
+12-14 13:08:43.323 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=11.60 uploadMs=75.01 totalMs=86.61
+12-14 13:08:43.621 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.22 uploadMs=77.01 totalMs=82.23
+12-14 13:08:44.420 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.58 uploadMs=79.19 totalMs=84.77
+12-14 13:08:45.231 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=7.30 uploadMs=231.23 totalMs=238.53
+12-14 13:08:45.944 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=7.69 uploadMs=63.99 totalMs=71.69
+12-14 13:08:46.320 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=10.03 uploadMs=67.74 totalMs=77.77
+12-14 13:08:46.567 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.50 uploadMs=61.37 totalMs=64.86
+12-14 13:08:46.859 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=15.72 uploadMs=52.36 totalMs=68.08
+12-14 13:08:47.312 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.03 uploadMs=71.96 totalMs=75.99
+12-14 13:08:47.545 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.65 uploadMs=58.02 totalMs=62.68
+12-14 13:08:47.799 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.89 uploadMs=67.85 totalMs=73.74
+12-14 13:08:48.119 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=12.28 uploadMs=106.60 totalMs=118.88
+12-14 13:08:48.409 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.19 uploadMs=81.35 totalMs=86.54
+12-14 13:08:48.507 13300 13300 E ShadowSculpt: Action setMode=WORKSHOP
+12-14 13:08:48.518 13300 13300 E ShadowSculpt: Rebuild reason=mode->WORKSHOP(draft) vox=2904 comp=1 tris=268 red=91.2% ms=1.15
+12-14 13:08:48.523 13300 13300 E ShadowSculpt: PROBE_STATE cmd=mode pid=13300 heapMb=9.3 mode=WORKSHOP level=butterfly_hourglass unlocked=6 rev=54 yaw=-94.4 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=76% matchB=79% swap90=97% locked=false vox=2904 comp=1 nmE=0 nmV=0 manifold=true tris=268 red=91.2%
+12-14 13:08:48.769 13300 13300 E ShadowSculpt: Rebuild reason=stamp(A,新月) vox=1160 comp=1 tris=378 red=85.8% ms=2.01
+12-14 13:08:48.774 13300 13300 E ShadowSculpt: PROBE_STATE cmd=stamp pid=13300 heapMb=11.2 mode=WORKSHOP level=butterfly_hourglass unlocked=6 rev=55 yaw=-94.4 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=21% matchB=36% swap90=78% locked=false vox=1160 comp=1 nmE=0 nmV=0 manifold=true tris=378 red=85.8%
+12-14 13:08:49.007 13300 13300 E ShadowSculpt: Rebuild reason=stamp(B,飞鸟) vox=510 comp=1 tris=518 red=70.2% ms=3.08
+12-14 13:08:49.012 13300 13300 E ShadowSculpt: PROBE_STATE cmd=stamp pid=13300 heapMb=12.6 mode=WORKSHOP level=butterfly_hourglass unlocked=6 rev=56 yaw=-94.4 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=8% matchB=23% swap90=70% locked=false vox=510 comp=1 nmE=0 nmV=0 manifold=true tris=518 red=70.2%
+12-14 13:08:49.220 13300 13300 E ShadowSculpt: Rebuild reason=paint(A,12,0) vox=510 comp=1 tris=518 red=70.2% ms=2.37
+12-14 13:08:49.223 13300 13300 E ShadowSculpt: PROBE_STATE cmd=paint pid=13300 heapMb=14.1 mode=WORKSHOP level=butterfly_hourglass unlocked=6 rev=57 yaw=-94.4 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=8% matchB=23% swap90=70% locked=false vox=510 comp=1 nmE=0 nmV=0 manifold=true tris=518 red=70.2%
+12-14 13:08:49.514 13300 13300 E ShadowSculpt: Rebuild reason=autoAlignEnvelopes vox=968 comp=1 tris=846 red=73.7% ms=20.06
+12-14 13:08:49.521 13300 13300 E ShadowSculpt: PROBE_STATE cmd=auto_align pid=13300 heapMb=9.0 mode=WORKSHOP level=butterfly_hourglass unlocked=6 rev=58 yaw=-94.4 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=24% matchB=29% swap90=94% locked=false vox=968 comp=1 nmE=0 nmV=0 manifold=true tris=846 red=73.7%
+12-14 13:08:49.749 13300 13300 E ShadowSculpt: Rebuild reason=undoWorkshop vox=510 comp=1 tris=518 red=70.2% ms=2.06
+12-14 13:08:49.749 13300 13300 E ShadowSculpt: PROBE_STATE cmd=undo pid=13300 heapMb=10.5 mode=WORKSHOP level=butterfly_hourglass unlocked=6 rev=59 yaw=-94.4 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=true matchA=8% matchB=23% swap90=70% locked=false vox=510 comp=1 nmE=0 nmV=0 manifold=true tris=518 red=70.2%
+12-14 13:08:49.975 13300 13300 E ShadowSculpt: Rebuild reason=redoWorkshop vox=968 comp=1 tris=846 red=73.7% ms=4.37
+12-14 13:08:49.977 13300 13300 E ShadowSculpt: PROBE_STATE cmd=redo pid=13300 heapMb=12.2 mode=WORKSHOP level=butterfly_hourglass unlocked=6 rev=60 yaw=-94.4 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=24% matchB=29% swap90=94% locked=false vox=968 comp=1 nmE=0 nmV=0 manifold=true tris=846 red=73.7%
+12-14 13:08:50.179 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=12.7 mode=WORKSHOP level=butterfly_hourglass unlocked=6 rev=60 yaw=-94.4 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=24% matchB=29% swap90=94% locked=false vox=968 comp=1 nmE=0 nmV=0 manifold=true tris=846 red=73.7%
+12-14 13:08:50.471 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=19.09 uploadMs=207.27 totalMs=226.36
+12-14 13:09:20.635 13300 13300 E ShadowSculpt: Action setMode=PUZZLE
+12-14 13:09:20.641 13300 13300 E ShadowSculpt: Rebuild reason=mode->PUZZLE vox=2612 comp=1 tris=668 red=87.2% ms=2.24
+12-14 13:09:20.642 13300 13300 E ShadowSculpt: PROBE_STATE cmd=mode pid=13300 heapMb=9.9 mode=PUZZLE level=butterfly_hourglass unlocked=6 rev=61 yaw=-94.4 pitch=0.0 morph=none mat=CELADON_JADE carve=FULL_HULL canUndo=true canRedo=false matchA=53% matchB=57% swap90=90% locked=false vox=2612 comp=1 nmE=0 nmV=0 manifold=true tris=668 red=87.2%
+12-14 13:09:20.854 13300 13300 E ShadowSculpt: Action selectLevel idx=11 id=geb_trinity scrambled=false vox=1393 tris=986 match=100%
+12-14 13:09:20.856 13300 13300 E ShadowSculpt: PROBE_STATE cmd=level pid=13300 heapMb=12.3 mode=PUZZLE level=geb_trinity unlocked=6 rev=62 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:09:21.074 13300 13300 E ShadowSculpt: Action setMaterial=CELADON_JADE
+12-14 13:09:21.076 13300 13300 E ShadowSculpt: PROBE_STATE cmd=material pid=13300 heapMb=13.3 mode=PUZZLE level=geb_trinity unlocked=6 rev=62 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:09:21.336 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=22.26 uploadMs=133.57 totalMs=155.83
+12-14 13:09:21.365 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=13.5 mode=PUZZLE level=geb_trinity unlocked=6 rev=62 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:09:51.703 13300 13300 E ShadowSculpt: ExportSTL valid=true manifold=true openEdges=0 nonManifoldEdges=0 volMm3=51592.6 tris=986 bytes=49384 path=/storage/emulated/0/Android/data/com.bykite.shadowsculpt/files/exports/stl/shadowsculpt_geb_trinity_20261214_130951.stl
+12-14 13:09:51.703 13300 13300 E ShadowSculpt: PROBE_STATE cmd=export_stl pid=13300 heapMb=10.1 mode=PUZZLE level=geb_trinity unlocked=6 rev=62 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:09:51.812 13300 13300 E ShadowSculpt: ExportJSON ok=true bytes=2620 path=/storage/emulated/0/Android/data/com.bykite.shadowsculpt/files/exports/blueprints/geb_trinity_20261214_130951.shadow.json
+12-14 13:09:51.812 13300 13300 E ShadowSculpt: PROBE_STATE cmd=export_json pid=13300 heapMb=10.6 mode=PUZZLE level=geb_trinity unlocked=6 rev=62 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:09:51.938 13300 13300 E ShadowSculpt: Rebuild reason=importBlueprint(geb_trinity_20261214_130951.shadow.json) vox=1393 comp=1 tris=986 red=74.5% ms=7.75
+12-14 13:09:51.939 13300 13300 E ShadowSculpt: ImportJSON ok=true source=geb_trinity_20261214_130951.shadow.json vox=1393
+12-14 13:09:51.939 13300 13300 E ShadowSculpt: PROBE_STATE cmd=import_json pid=13300 heapMb=11.8 mode=WORKSHOP level=geb_trinity unlocked=6 rev=63 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:09:52.171 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=13.3 mode=WORKSHOP level=geb_trinity unlocked=6 rev=63 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:09:52.359 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=20.58 uploadMs=100.89 totalMs=121.48
+12-14 13:10:22.511 13300 13300 E ShadowSculpt: Action setMode=PUZZLE
+12-14 13:10:22.518 13300 13300 E ShadowSculpt: Rebuild reason=mode->PUZZLE vox=1393 comp=1 tris=986 red=74.5% ms=4.62
+12-14 13:10:22.519 13300 13300 E ShadowSculpt: PROBE_STATE cmd=mode pid=13300 heapMb=10.5 mode=PUZZLE level=geb_trinity unlocked=6 rev=64 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:10:22.753 13300 13300 E ShadowSculpt: Action selectLevel idx=5 id=cat_owl scrambled=true vox=1099 tris=734 match=60%
+12-14 13:10:22.754 13300 13300 E ShadowSculpt: PROBE_STATE cmd=level pid=13300 heapMb=12.9 mode=PUZZLE level=cat_owl unlocked=6 rev=65 yaw=68.0 pitch=-26.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=57% matchB=63% swap90=67% locked=false vox=1099 comp=1 nmE=0 nmV=0 manifold=true tris=734 red=70.4%
+12-14 13:10:23.087 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=24.83 uploadMs=94.67 totalMs=119.50
+12-14 13:10:23.454 13300 13300 E ShadowSculpt: LevelUnlocked id=cat_owl score=97%
+12-14 13:10:23.455 13300 13300 E ShadowSculpt: PROBE_STATE cmd=drag_solve pid=13300 heapMb=7.1 mode=PUZZLE level=cat_owl unlocked=7 rev=65 yaw=5.7 pitch=-2.2 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=97% matchB=97% swap90=66% locked=true vox=1099 comp=1 nmE=0 nmV=0 manifold=true tris=734 red=70.4%
+12-14 13:10:23.586 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=7.6 mode=PUZZLE level=cat_owl unlocked=7 rev=65 yaw=5.7 pitch=-2.2 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=97% matchB=97% swap90=66% locked=true vox=1099 comp=1 nmE=0 nmV=0 manifold=true tris=734 red=70.4%
+12-14 13:10:23.738 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.68 uploadMs=74.51 totalMs=79.18
+12-14 13:10:53.898 13300 13300 E ShadowSculpt: Action magicMorph90 fromYaw=5.666666 toYaw=90.0
+12-14 13:10:53.898 13300 13300 E ShadowSculpt: PROBE_STATE cmd=morph90 pid=13300 heapMb=9.6 mode=PUZZLE level=cat_owl unlocked=7 rev=65 yaw=5.7 pitch=0.0 morph=90 mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=97% matchB=97% swap90=66% locked=true vox=1099 comp=1 nmE=0 nmV=0 manifold=true tris=734 red=70.4%
+12-14 13:10:54.151 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.92 uploadMs=82.80 totalMs=88.72
+12-14 13:10:55.254 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.17 uploadMs=103.93 totalMs=107.10
+12-14 13:10:55.474 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=11.9 mode=PUZZLE level=cat_owl unlocked=7 rev=65 yaw=90.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=65% matchB=60% swap90=100% locked=false vox=1099 comp=1 nmE=0 nmV=0 manifold=true tris=734 red=70.4%
+12-14 13:11:25.721 13300 13300 E ShadowSculpt: Action setMaterial=CELADON_JADE
+12-14 13:11:25.722 13300 13300 E ShadowSculpt: PROBE_STATE cmd=material pid=13300 heapMb=9.6 mode=PUZZLE level=cat_owl unlocked=7 rev=65 yaw=90.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=65% matchB=60% swap90=100% locked=false vox=1099 comp=1 nmE=0 nmV=0 manifold=true tris=734 red=70.4%
+12-14 13:11:25.792 13300 13300 E ShadowSculpt: PROBE_STATE cmd=angles pid=13300 heapMb=9.6 mode=PUZZLE level=cat_owl unlocked=7 rev=65 yaw=45.0 pitch=15.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=66% matchB=66% swap90=72% locked=false vox=1099 comp=1 nmE=0 nmV=0 manifold=true tris=734 red=70.4%
+12-14 13:11:25.904 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=9.9 mode=PUZZLE level=cat_owl unlocked=7 rev=65 yaw=45.0 pitch=15.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=66% matchB=66% swap90=72% locked=false vox=1099 comp=1 nmE=0 nmV=0 manifold=true tris=734 red=70.4%
+12-14 13:11:26.084 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=14.37 uploadMs=99.93 totalMs=114.31
+12-14 13:11:56.184 13300 13300 E ShadowSculpt: Rebuild reason=carvingMode=MINIMAL_ILLUSION vox=521 comp=1 tris=1764 red=33.1% ms=11.28
+12-14 13:11:56.189 13300 13300 E ShadowSculpt: PROBE_STATE cmd=carving pid=13300 heapMb=10.7 mode=PUZZLE level=cat_owl unlocked=7 rev=66 yaw=45.0 pitch=15.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=57% matchB=49% swap90=63% locked=false vox=521 comp=1 nmE=0 nmV=0 manifold=true tris=1764 red=33.1%
+12-14 13:11:56.320 13300 13300 E ShadowSculpt: PROBE_STATE cmd=align pid=13300 heapMb=11.7 mode=PUZZLE level=cat_owl unlocked=7 rev=66 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=100% matchB=100% swap90=65% locked=true vox=521 comp=1 nmE=0 nmV=0 manifold=true tris=1764 red=33.1%
+12-14 13:11:56.503 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=12.1 mode=PUZZLE level=cat_owl unlocked=7 rev=66 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=100% matchB=100% swap90=65% locked=true vox=521 comp=1 nmE=0 nmV=0 manifold=true tris=1764 red=33.1%
+12-14 13:11:56.668 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.34 uploadMs=95.54 totalMs=100.88
+12-14 13:12:26.792 13300 13300 E ShadowSculpt: Action autoTurntable=true
+12-14 13:12:26.792 13300 13300 E ShadowSculpt: PROBE_STATE cmd=turntable pid=13300 heapMb=9.7 mode=PUZZLE level=cat_owl unlocked=7 rev=66 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=100% matchB=100% swap90=65% locked=true vox=521 comp=1 nmE=0 nmV=0 manifold=true tris=1764 red=33.1%
+12-14 13:12:27.041 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=10.3 mode=PUZZLE level=cat_owl unlocked=7 rev=66 yaw=2.9 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=100% matchB=100% swap90=65% locked=true vox=521 comp=1 nmE=0 nmV=0 manifold=true tris=1764 red=33.1%
+12-14 13:12:27.214 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.43 uploadMs=77.26 totalMs=80.69
+12-14 13:12:27.829 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=9.90 uploadMs=52.39 totalMs=62.30
+12-14 13:12:28.246 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.73 uploadMs=64.13 totalMs=67.85
+12-14 13:12:28.513 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=13.61 uploadMs=52.33 totalMs=65.94
+12-14 13:12:28.750 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.93 uploadMs=64.91 totalMs=67.84
+12-14 13:12:29.081 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.22 uploadMs=60.50 totalMs=63.72
+12-14 13:12:29.315 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.88 uploadMs=65.52 totalMs=68.40
+12-14 13:12:29.581 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.33 uploadMs=64.65 totalMs=67.99
+12-14 13:12:29.819 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.35 uploadMs=65.28 totalMs=68.64
+12-14 13:12:30.050 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.06 uploadMs=60.80 totalMs=64.86
+12-14 13:12:30.281 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.70 uploadMs=61.70 totalMs=64.41
+12-14 13:12:30.665 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.89 uploadMs=63.18 totalMs=70.07
+12-14 13:12:30.898 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.38 uploadMs=60.67 totalMs=63.05
+12-14 13:12:31.333 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.22 uploadMs=61.90 totalMs=67.12
+12-14 13:12:31.582 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.91 uploadMs=75.13 totalMs=78.04
+12-14 13:12:31.805 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=7.24 uploadMs=65.25 totalMs=72.49
+12-14 13:12:32.084 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.29 uploadMs=82.01 totalMs=85.31
+12-14 13:12:32.335 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.58 uploadMs=69.34 totalMs=71.92
+12-14 13:12:32.602 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.41 uploadMs=78.42 totalMs=81.84
+12-14 13:12:32.852 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.54 uploadMs=64.46 totalMs=69.00
+12-14 13:12:33.057 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.69 uploadMs=68.82 totalMs=71.50
+12-14 13:12:33.297 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.56 uploadMs=64.66 totalMs=67.23
+12-14 13:12:33.707 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=11.93 uploadMs=66.98 totalMs=78.91
+12-14 13:12:34.079 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.83 uploadMs=62.24 totalMs=65.07
+12-14 13:12:34.329 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.99 uploadMs=58.54 totalMs=63.52
+12-14 13:12:34.703 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=14.82 uploadMs=153.42 totalMs=168.24
+12-14 13:12:34.954 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.74 uploadMs=65.39 totalMs=69.13
+12-14 13:12:35.232 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.50 uploadMs=92.13 totalMs=95.63
+12-14 13:12:35.510 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.62 uploadMs=71.06 totalMs=74.69
+12-14 13:12:35.778 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.90 uploadMs=68.18 totalMs=71.08
+12-14 13:12:36.033 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.30 uploadMs=61.52 totalMs=64.82
+12-14 13:12:36.281 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.17 uploadMs=63.47 totalMs=69.63
+12-14 13:12:36.531 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.75 uploadMs=56.79 totalMs=59.54
+12-14 13:12:36.779 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.12 uploadMs=58.50 totalMs=64.62
+12-14 13:12:37.046 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.01 uploadMs=58.58 totalMs=63.60
+12-14 13:12:37.297 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.46 uploadMs=61.86 totalMs=65.32
+12-14 13:12:37.564 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.40 uploadMs=82.93 totalMs=86.32
+12-14 13:12:37.783 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.28 uploadMs=50.24 totalMs=53.52
+12-14 13:12:38.014 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.02 uploadMs=60.35 totalMs=63.37
+12-14 13:12:38.250 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.50 uploadMs=68.67 totalMs=73.17
+12-14 13:12:38.600 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.00 uploadMs=71.38 totalMs=75.38
+12-14 13:12:38.839 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=15.00 uploadMs=50.38 totalMs=65.38
+12-14 13:12:39.112 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=16.58 uploadMs=79.96 totalMs=96.55
+12-14 13:12:39.623 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=14.51 uploadMs=148.64 totalMs=163.15
+12-14 13:12:39.924 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.30 uploadMs=62.41 totalMs=67.71
+12-14 13:12:40.147 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.60 uploadMs=60.78 totalMs=64.38
+12-14 13:12:40.424 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.79 uploadMs=70.97 totalMs=73.76
+12-14 13:12:40.646 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.53 uploadMs=60.79 totalMs=63.32
+12-14 13:12:40.882 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.31 uploadMs=60.53 totalMs=64.84
+12-14 13:12:41.233 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.55 uploadMs=62.73 totalMs=66.28
+12-14 13:12:41.503 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=7.27 uploadMs=95.13 totalMs=102.40
+12-14 13:12:41.814 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=10.58 uploadMs=59.43 totalMs=70.01
+12-14 13:12:42.364 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.78 uploadMs=63.33 totalMs=66.11
+12-14 13:12:42.996 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=8.16 uploadMs=55.57 totalMs=63.74
+12-14 13:12:43.230 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.38 uploadMs=61.09 totalMs=64.47
+12-14 13:12:43.482 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.30 uploadMs=81.02 totalMs=84.32
+12-14 13:12:43.722 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=7.16 uploadMs=74.80 totalMs=81.96
+12-14 13:12:43.939 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.46 uploadMs=60.27 totalMs=62.72
+12-14 13:12:44.164 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.96 uploadMs=53.28 totalMs=57.24
+12-14 13:12:44.409 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.00 uploadMs=75.40 totalMs=78.40
+12-14 13:12:44.676 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.53 uploadMs=65.04 totalMs=69.57
+12-14 13:12:44.915 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.69 uploadMs=52.44 totalMs=55.12
+12-14 13:12:45.196 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=12.85 uploadMs=93.61 totalMs=106.47
+12-14 13:12:45.455 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.14 uploadMs=63.21 totalMs=67.36
+12-14 13:12:45.830 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.72 uploadMs=88.25 totalMs=90.97
+12-14 13:12:46.180 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.00 uploadMs=63.26 totalMs=66.25
+12-14 13:12:46.430 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.46 uploadMs=60.27 totalMs=63.73
+12-14 13:12:46.740 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.70 uploadMs=67.72 totalMs=70.42
+12-14 13:12:46.999 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.70 uploadMs=62.30 totalMs=68.01
+12-14 13:12:47.250 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.95 uploadMs=64.70 totalMs=67.65
+12-14 13:12:47.530 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.62 uploadMs=91.45 totalMs=96.07
+12-14 13:12:47.775 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.24 uploadMs=61.64 totalMs=66.88
+12-14 13:12:48.033 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.43 uploadMs=63.85 totalMs=67.29
+12-14 13:12:48.302 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.80 uploadMs=76.72 totalMs=79.52
+12-14 13:12:48.604 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=7.78 uploadMs=70.33 totalMs=78.11
+12-14 13:12:48.973 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.03 uploadMs=66.10 totalMs=69.12
+12-14 13:12:49.215 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.40 uploadMs=59.33 totalMs=65.72
+12-14 13:12:49.552 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=18.71 uploadMs=104.03 totalMs=122.75
+12-14 13:12:49.798 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.88 uploadMs=59.83 totalMs=64.71
+12-14 13:12:50.088 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.87 uploadMs=87.09 totalMs=90.96
+12-14 13:12:50.379 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.58 uploadMs=106.27 totalMs=110.85
+12-14 13:12:50.663 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.97 uploadMs=70.43 totalMs=75.40
+12-14 13:12:50.933 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.22 uploadMs=61.68 totalMs=64.89
+12-14 13:12:51.256 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.66 uploadMs=90.22 totalMs=93.88
+12-14 13:12:51.564 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=7.08 uploadMs=56.67 totalMs=63.76
+12-14 13:12:51.857 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.85 uploadMs=66.23 totalMs=70.08
+12-14 13:12:52.249 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.64 uploadMs=62.60 totalMs=66.24
+12-14 13:12:52.530 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.45 uploadMs=90.05 totalMs=93.50
+12-14 13:12:52.801 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=8.91 uploadMs=65.34 totalMs=74.24
+12-14 13:12:53.093 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.02 uploadMs=69.98 totalMs=73.00
+12-14 13:12:53.361 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.76 uploadMs=73.93 totalMs=77.69
+12-14 13:12:53.679 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=14.89 uploadMs=98.74 totalMs=113.63
+12-14 13:12:54.062 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.45 uploadMs=73.81 totalMs=77.25
+12-14 13:12:54.328 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.07 uploadMs=71.19 totalMs=74.26
+12-14 13:12:54.619 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.16 uploadMs=72.67 totalMs=78.83
+12-14 13:12:54.864 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.00 uploadMs=58.67 totalMs=61.66
+12-14 13:12:55.677 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.63 uploadMs=66.94 totalMs=69.57
+12-14 13:12:55.910 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.58 uploadMs=76.98 totalMs=79.56
+12-14 13:12:56.155 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.02 uploadMs=72.29 totalMs=75.31
+12-14 13:12:56.372 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.82 uploadMs=48.02 totalMs=50.84
+12-14 13:12:56.631 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.93 uploadMs=79.33 totalMs=83.26
+12-14 13:12:56.908 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.36 uploadMs=76.30 totalMs=78.66
+12-14 13:12:57.471 13300 13300 E ShadowSculpt: Action setMode=WORKSHOP
+12-14 13:12:57.482 13300 13300 E ShadowSculpt: Rebuild reason=mode->WORKSHOP(draft) vox=843 comp=1 tris=2120 red=45.9% ms=8.58
+12-14 13:12:57.483 13300 13300 E ShadowSculpt: PROBE_STATE cmd=mode pid=13300 heapMb=12.1 mode=WORKSHOP level=cat_owl unlocked=7 rev=67 yaw=12.4 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=78% matchB=94% swap90=72% locked=false vox=843 comp=1 nmE=0 nmV=0 manifold=true tris=2120 red=45.9%
+12-14 13:12:57.683 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=3.99 uploadMs=98.48 totalMs=102.48
+12-14 13:12:57.750 13300 13300 E ShadowSculpt: Rebuild reason=stamp(A,闪电) vox=530 comp=1 tris=1474 red=46.8% ms=11.22
+12-14 13:12:57.756 13300 13300 E ShadowSculpt: PROBE_STATE cmd=stamp pid=13300 heapMb=8.6 mode=WORKSHOP level=cat_owl unlocked=7 rev=68 yaw=12.4 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=75% matchB=88% swap90=42% locked=false vox=530 comp=1 nmE=0 nmV=0 manifold=true tris=1474 red=46.8%
+12-14 13:12:57.989 13300 13300 E ShadowSculpt: Rebuild reason=stamp(B,火箭) vox=384 comp=1 tris=1288 red=36.6% ms=3.41
+12-14 13:12:57.989 13300 13300 E ShadowSculpt: PROBE_STATE cmd=stamp pid=13300 heapMb=10.4 mode=WORKSHOP level=cat_owl unlocked=7 rev=69 yaw=12.4 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=76% matchB=89% swap90=50% locked=false vox=384 comp=1 nmE=0 nmV=0 manifold=true tris=1288 red=36.6%
+12-14 13:12:58.153 13300 13300 E ShadowSculpt: Rebuild reason=paint(A,12,0) vox=384 comp=1 tris=1288 red=36.6% ms=3.41
+12-14 13:12:58.154 13300 13300 E ShadowSculpt: PROBE_STATE cmd=paint pid=13300 heapMb=11.8 mode=WORKSHOP level=cat_owl unlocked=7 rev=70 yaw=12.4 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=75% matchB=89% swap90=50% locked=false vox=384 comp=1 nmE=0 nmV=0 manifold=true tris=1288 red=36.6%
+12-14 13:12:58.339 13300 13300 E ShadowSculpt: Rebuild reason=autoAlignEnvelopes vox=512 comp=1 tris=1768 red=38.1% ms=8.34
+12-14 13:12:58.343 13300 13300 E ShadowSculpt: PROBE_STATE cmd=auto_align pid=13300 heapMb=14.1 mode=WORKSHOP level=cat_owl unlocked=7 rev=71 yaw=12.4 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=76% matchB=84% swap90=50% locked=false vox=512 comp=1 nmE=0 nmV=0 manifold=true tris=1768 red=38.1%
+12-14 13:12:58.565 13300 13300 E ShadowSculpt: Rebuild reason=undoWorkshop vox=384 comp=1 tris=1288 red=36.6% ms=4.71
+12-14 13:12:58.569 13300 13300 E ShadowSculpt: PROBE_STATE cmd=undo pid=13300 heapMb=15.7 mode=WORKSHOP level=cat_owl unlocked=7 rev=72 yaw=12.4 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=true matchA=75% matchB=89% swap90=50% locked=false vox=384 comp=1 nmE=0 nmV=0 manifold=true tris=1288 red=36.6%
+12-14 13:12:58.812 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=5.78 uploadMs=94.41 totalMs=100.19
+12-14 13:12:58.843 13300 13300 E ShadowSculpt: Rebuild reason=redoWorkshop vox=512 comp=1 tris=1768 red=38.1% ms=10.73
+12-14 13:12:58.845 13300 13300 E ShadowSculpt: PROBE_STATE cmd=redo pid=13300 heapMb=17.9 mode=WORKSHOP level=cat_owl unlocked=7 rev=73 yaw=12.4 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=76% matchB=84% swap90=50% locked=false vox=512 comp=1 nmE=0 nmV=0 manifold=true tris=1768 red=38.1%
+12-14 13:12:59.022 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=8.3 mode=WORKSHOP level=cat_owl unlocked=7 rev=73 yaw=12.4 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=76% matchB=84% swap90=50% locked=false vox=512 comp=1 nmE=0 nmV=0 manifold=true tris=1768 red=38.1%
+12-14 13:12:59.195 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=10.54 uploadMs=96.60 totalMs=107.14
+12-14 13:13:29.294 13300 13300 E ShadowSculpt: Action setMode=PUZZLE
+12-14 13:13:29.304 13300 13300 E ShadowSculpt: Rebuild reason=mode->PUZZLE vox=521 comp=1 tris=1764 red=33.1% ms=6.00
+12-14 13:13:29.308 13300 13300 E ShadowSculpt: PROBE_STATE cmd=mode pid=13300 heapMb=10.6 mode=PUZZLE level=cat_owl unlocked=7 rev=74 yaw=12.4 pitch=0.0 morph=none mat=CELADON_JADE carve=MINIMAL_ILLUSION canUndo=true canRedo=false matchA=76% matchB=84% swap90=69% locked=false vox=521 comp=1 nmE=0 nmV=0 manifold=true tris=1764 red=33.1%
+12-14 13:13:29.505 13300 13300 E ShadowSculpt: Action selectLevel idx=11 id=geb_trinity scrambled=false vox=1393 tris=986 match=100%
+12-14 13:13:29.506 13300 13300 E ShadowSculpt: PROBE_STATE cmd=level pid=13300 heapMb=13.3 mode=PUZZLE level=geb_trinity unlocked=7 rev=75 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:13:29.727 13300 13300 E ShadowSculpt: Action setMaterial=CELADON_JADE
+12-14 13:13:29.730 13300 13300 E ShadowSculpt: PROBE_STATE cmd=material pid=13300 heapMb=8.3 mode=PUZZLE level=geb_trinity unlocked=7 rev=75 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:13:29.883 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=13.17 uploadMs=81.37 totalMs=94.53
+12-14 13:13:29.891 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=8.6 mode=PUZZLE level=geb_trinity unlocked=7 rev=75 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:14:00.156 13300 13300 E ShadowSculpt: ExportSTL valid=true manifold=true openEdges=0 nonManifoldEdges=0 volMm3=51592.6 tris=986 bytes=49384 path=/storage/emulated/0/Android/data/com.bykite.shadowsculpt/files/exports/stl/shadowsculpt_geb_trinity_20261214_131400.stl
+12-14 13:14:00.157 13300 13300 E ShadowSculpt: PROBE_STATE cmd=export_stl pid=13300 heapMb=10.2 mode=PUZZLE level=geb_trinity unlocked=7 rev=75 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:14:00.241 13300 13300 E ShadowSculpt: ExportJSON ok=true bytes=2620 path=/storage/emulated/0/Android/data/com.bykite.shadowsculpt/files/exports/blueprints/geb_trinity_20261214_131400.shadow.json
+12-14 13:14:00.241 13300 13300 E ShadowSculpt: PROBE_STATE cmd=export_json pid=13300 heapMb=10.7 mode=PUZZLE level=geb_trinity unlocked=7 rev=75 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:14:00.336 13300 13300 E ShadowSculpt: Rebuild reason=importBlueprint(geb_trinity_20261214_131400.shadow.json) vox=1393 comp=1 tris=986 red=74.5% ms=9.59
+12-14 13:14:00.338 13300 13300 E ShadowSculpt: ImportJSON ok=true source=geb_trinity_20261214_131400.shadow.json vox=1393
+12-14 13:14:00.338 13300 13300 E ShadowSculpt: PROBE_STATE cmd=import_json pid=13300 heapMb=11.9 mode=WORKSHOP level=geb_trinity unlocked=7 rev=76 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:14:00.566 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=13.5 mode=WORKSHOP level=geb_trinity unlocked=7 rev=76 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:14:00.775 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=19.11 uploadMs=124.70 totalMs=143.81
+12-14 13:14:30.884 13300 13300 E ShadowSculpt: Action setMode=PUZZLE
+12-14 13:14:30.891 13300 13300 E ShadowSculpt: Rebuild reason=mode->PUZZLE vox=1393 comp=1 tris=986 red=74.5% ms=4.51
+12-14 13:14:30.892 13300 13300 E ShadowSculpt: PROBE_STATE cmd=mode pid=13300 heapMb=10.5 mode=PUZZLE level=geb_trinity unlocked=7 rev=77 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:14:31.079 13300 13300 E ShadowSculpt: Action selectLevel idx=6 id=teapot_lantern scrambled=true vox=1238 tris=760 match=69%
+12-14 13:14:31.080 13300 13300 E ShadowSculpt: PROBE_STATE cmd=level pid=13300 heapMb=12.9 mode=PUZZLE level=teapot_lantern unlocked=7 rev=78 yaw=-52.0 pitch=-30.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=65% matchB=74% swap90=70% locked=false vox=1238 comp=1 nmE=0 nmV=0 manifold=true tris=760 red=70.0%
+12-14 13:14:31.378 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=8.97 uploadMs=74.54 totalMs=83.52
+12-14 13:14:31.753 13300 13300 E ShadowSculpt: LevelUnlocked id=teapot_lantern score=97%
+12-14 13:14:31.758 13300 13300 E ShadowSculpt: PROBE_STATE cmd=drag_solve pid=13300 heapMb=7.2 mode=PUZZLE level=teapot_lantern unlocked=8 rev=78 yaw=-4.3 pitch=-2.5 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=99% matchB=96% swap90=66% locked=true vox=1238 comp=1 nmE=0 nmV=0 manifold=true tris=760 red=70.0%
+12-14 13:14:31.913 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=7.8 mode=PUZZLE level=teapot_lantern unlocked=8 rev=78 yaw=-4.3 pitch=-2.5 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=99% matchB=96% swap90=66% locked=true vox=1238 comp=1 nmE=0 nmV=0 manifold=true tris=760 red=70.0%
+12-14 13:14:32.063 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=15.60 uploadMs=90.50 totalMs=106.09
+12-14 13:15:02.205 13300 13300 E ShadowSculpt: Action magicMorph90 fromYaw=-4.333334 toYaw=90.0
+12-14 13:15:02.205 13300 13300 E ShadowSculpt: PROBE_STATE cmd=morph90 pid=13300 heapMb=9.5 mode=PUZZLE level=teapot_lantern unlocked=8 rev=78 yaw=-4.3 pitch=0.0 morph=90 mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=99% matchB=96% swap90=66% locked=true vox=1238 comp=1 nmE=0 nmV=0 manifold=true tris=760 red=70.0%
+12-14 13:15:04.020 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=12.0 mode=PUZZLE level=teapot_lantern unlocked=8 rev=78 yaw=90.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=65% matchB=65% swap90=100% locked=false vox=1238 comp=1 nmE=0 nmV=0 manifold=true tris=760 red=70.0%
+12-14 13:15:04.170 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.54 uploadMs=104.35 totalMs=108.88
+12-14 13:15:34.429 13300 13300 E ShadowSculpt: Action setMaterial=CELADON_JADE
+12-14 13:15:34.433 13300 13300 E ShadowSculpt: PROBE_STATE cmd=material pid=13300 heapMb=9.6 mode=PUZZLE level=teapot_lantern unlocked=8 rev=78 yaw=90.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=65% matchB=65% swap90=100% locked=false vox=1238 comp=1 nmE=0 nmV=0 manifold=true tris=760 red=70.0%
+12-14 13:15:34.510 13300 13300 E ShadowSculpt: PROBE_STATE cmd=angles pid=13300 heapMb=9.6 mode=PUZZLE level=teapot_lantern unlocked=8 rev=78 yaw=45.0 pitch=15.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=70% matchB=71% swap90=71% locked=false vox=1238 comp=1 nmE=0 nmV=0 manifold=true tris=760 red=70.0%
+12-14 13:15:34.614 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=10.0 mode=PUZZLE level=teapot_lantern unlocked=8 rev=78 yaw=45.0 pitch=15.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=70% matchB=71% swap90=71% locked=false vox=1238 comp=1 nmE=0 nmV=0 manifold=true tris=760 red=70.0%
+12-14 13:15:34.764 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.51 uploadMs=82.61 totalMs=85.12
+12-14 13:16:04.971 13300 13300 E ShadowSculpt: PROBE_STATE cmd=carving pid=13300 heapMb=9.6 mode=PUZZLE level=teapot_lantern unlocked=8 rev=78 yaw=45.0 pitch=15.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=70% matchB=71% swap90=71% locked=false vox=1238 comp=1 nmE=0 nmV=0 manifold=true tris=760 red=70.0%
+12-14 13:16:05.031 13300 13300 E ShadowSculpt: PROBE_STATE cmd=align pid=13300 heapMb=9.6 mode=PUZZLE level=teapot_lantern unlocked=8 rev=78 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=65% locked=true vox=1238 comp=1 nmE=0 nmV=0 manifold=true tris=760 red=70.0%
+12-14 13:16:05.156 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=10.0 mode=PUZZLE level=teapot_lantern unlocked=8 rev=78 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=65% locked=true vox=1238 comp=1 nmE=0 nmV=0 manifold=true tris=760 red=70.0%
+12-14 13:16:05.300 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.56 uploadMs=73.74 totalMs=78.30
+12-14 13:16:35.455 13300 13300 E ShadowSculpt: Action autoTurntable=true
+12-14 13:16:35.455 13300 13300 E ShadowSculpt: PROBE_STATE cmd=turntable pid=13300 heapMb=9.6 mode=PUZZLE level=teapot_lantern unlocked=8 rev=78 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=65% locked=true vox=1238 comp=1 nmE=0 nmV=0 manifold=true tris=760 red=70.0%
+12-14 13:16:35.701 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=10.2 mode=PUZZLE level=teapot_lantern unlocked=8 rev=78 yaw=3.4 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=65% locked=true vox=1238 comp=1 nmE=0 nmV=0 manifold=true tris=760 red=70.0%
+12-14 13:16:36.032 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=15.08 uploadMs=70.24 totalMs=85.32
+12-14 13:16:36.647 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.94 uploadMs=60.22 totalMs=63.16
+12-14 13:16:36.881 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.80 uploadMs=59.87 totalMs=62.68
+12-14 13:16:37.156 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.46 uploadMs=59.44 totalMs=63.89
+12-14 13:16:37.545 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.91 uploadMs=83.48 totalMs=88.39
+12-14 13:16:37.835 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.26 uploadMs=78.78 totalMs=82.04
+12-14 13:16:38.115 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.65 uploadMs=65.01 totalMs=67.66
+12-14 13:16:38.360 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.20 uploadMs=70.23 totalMs=72.44
+12-14 13:16:38.596 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.57 uploadMs=63.57 totalMs=66.14
+12-14 13:16:39.040 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.50 uploadMs=120.09 totalMs=126.59
+12-14 13:16:39.329 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=14.84 uploadMs=75.35 totalMs=90.19
+12-14 13:16:39.580 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.85 uploadMs=74.14 totalMs=80.99
+12-14 13:16:39.843 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.47 uploadMs=62.62 totalMs=66.09
+12-14 13:16:40.195 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.40 uploadMs=60.45 totalMs=63.85
+12-14 13:16:40.631 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.24 uploadMs=63.47 totalMs=66.71
+12-14 13:16:41.178 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.57 uploadMs=107.57 totalMs=110.14
+12-14 13:16:41.413 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.21 uploadMs=61.62 totalMs=65.82
+12-14 13:16:41.647 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.65 uploadMs=62.02 totalMs=65.67
+12-14 13:16:41.880 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.61 uploadMs=63.20 totalMs=65.81
+12-14 13:16:42.148 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=14.75 uploadMs=86.43 totalMs=101.18
+12-14 13:16:42.500 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.23 uploadMs=64.01 totalMs=70.24
+12-14 13:16:42.872 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.43 uploadMs=71.76 totalMs=75.19
+12-14 13:16:43.118 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.79 uploadMs=55.69 totalMs=58.48
+12-14 13:16:43.353 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.27 uploadMs=64.69 totalMs=68.97
+12-14 13:16:43.834 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.65 uploadMs=65.74 totalMs=68.39
+12-14 13:16:44.064 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.67 uploadMs=60.68 totalMs=63.35
+12-14 13:16:44.288 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=14.20 uploadMs=74.22 totalMs=88.42
+12-14 13:16:44.512 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.55 uploadMs=59.36 totalMs=63.91
+12-14 13:16:44.756 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=9.95 uploadMs=61.35 totalMs=71.30
+12-14 13:16:45.093 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.50 uploadMs=66.94 totalMs=69.44
+12-14 13:16:45.332 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.96 uploadMs=61.21 totalMs=65.16
+12-14 13:16:45.562 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.77 uploadMs=59.18 totalMs=61.94
+12-14 13:16:45.862 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.68 uploadMs=60.57 totalMs=64.25
+12-14 13:16:46.095 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.83 uploadMs=65.55 totalMs=69.38
+12-14 13:16:46.347 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.40 uploadMs=62.69 totalMs=66.09
+12-14 13:16:46.614 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.39 uploadMs=57.10 totalMs=62.49
+12-14 13:16:46.834 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.36 uploadMs=50.20 totalMs=54.56
+12-14 13:16:47.097 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.69 uploadMs=63.92 totalMs=66.61
+12-14 13:16:47.468 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=15.88 uploadMs=67.86 totalMs=83.74
+12-14 13:16:47.763 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.74 uploadMs=63.38 totalMs=66.12
+12-14 13:16:48.005 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.56 uploadMs=52.25 totalMs=54.81
+12-14 13:16:48.356 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.56 uploadMs=67.04 totalMs=69.60
+12-14 13:16:48.635 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.90 uploadMs=97.17 totalMs=100.08
+12-14 13:16:48.881 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.72 uploadMs=63.81 totalMs=67.53
+12-14 13:16:49.130 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.04 uploadMs=56.67 totalMs=59.70
+12-14 13:16:49.381 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.60 uploadMs=60.34 totalMs=64.94
+12-14 13:16:49.623 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.45 uploadMs=72.32 totalMs=74.78
+12-14 13:16:49.848 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.90 uploadMs=63.73 totalMs=66.63
+12-14 13:16:50.297 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.62 uploadMs=61.94 totalMs=65.56
+12-14 13:16:50.547 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.73 uploadMs=56.93 totalMs=63.66
+12-14 13:16:50.884 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.84 uploadMs=100.76 totalMs=103.60
+12-14 13:16:51.434 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=14.85 uploadMs=88.24 totalMs=103.09
+12-14 13:16:51.664 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.80 uploadMs=63.96 totalMs=66.76
+12-14 13:16:51.910 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.07 uploadMs=64.87 totalMs=69.94
+12-14 13:16:52.198 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=13.45 uploadMs=86.48 totalMs=99.94
+12-14 13:16:52.522 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=7.18 uploadMs=63.37 totalMs=70.55
+12-14 13:16:52.747 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.94 uploadMs=61.36 totalMs=64.30
+12-14 13:16:52.990 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.19 uploadMs=72.02 totalMs=75.21
+12-14 13:16:53.346 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.59 uploadMs=91.66 totalMs=94.25
+12-14 13:16:53.573 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.55 uploadMs=68.51 totalMs=71.06
+12-14 13:16:53.813 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.88 uploadMs=60.99 totalMs=63.87
+12-14 13:16:54.064 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.36 uploadMs=73.33 totalMs=76.69
+12-14 13:16:54.285 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.86 uploadMs=51.40 totalMs=54.26
+12-14 13:16:54.496 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.34 uploadMs=60.25 totalMs=64.60
+12-14 13:16:54.836 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=12.82 uploadMs=60.10 totalMs=72.92
+12-14 13:16:55.145 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=8.09 uploadMs=67.82 totalMs=75.91
+12-14 13:16:55.381 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.00 uploadMs=74.63 totalMs=79.63
+12-14 13:16:56.030 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.85 uploadMs=57.94 totalMs=60.79
+12-14 13:16:56.264 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.59 uploadMs=72.89 totalMs=77.48
+12-14 13:16:56.692 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.40 uploadMs=92.82 totalMs=96.22
+12-14 13:16:56.951 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.71 uploadMs=96.44 totalMs=100.15
+12-14 13:16:57.188 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.60 uploadMs=64.98 totalMs=68.58
+12-14 13:16:57.439 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=17.36 uploadMs=50.42 totalMs=67.78
+12-14 13:16:57.868 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.14 uploadMs=52.14 totalMs=55.27
+12-14 13:16:58.112 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.39 uploadMs=60.74 totalMs=65.13
+12-14 13:16:58.331 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.72 uploadMs=57.21 totalMs=62.92
+12-14 13:16:58.579 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.64 uploadMs=80.36 totalMs=83.00
+12-14 13:16:58.812 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.57 uploadMs=75.08 totalMs=77.65
+12-14 13:16:59.044 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.12 uploadMs=57.88 totalMs=62.01
+12-14 13:16:59.389 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=22.96 uploadMs=64.41 totalMs=87.37
+12-14 13:16:59.598 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.72 uploadMs=65.55 totalMs=68.27
+12-14 13:16:59.825 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.72 uploadMs=70.46 totalMs=73.18
+12-14 13:17:00.172 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.41 uploadMs=70.59 totalMs=75.00
+12-14 13:17:00.689 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.82 uploadMs=67.66 totalMs=70.47
+12-14 13:17:01.129 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.53 uploadMs=75.44 totalMs=80.97
+12-14 13:17:01.360 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=5.57 uploadMs=58.29 totalMs=63.86
+12-14 13:17:02.009 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.17 uploadMs=92.46 totalMs=95.63
+12-14 13:17:02.243 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.86 uploadMs=60.13 totalMs=62.99
+12-14 13:17:02.567 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.84 uploadMs=48.64 totalMs=52.48
+12-14 13:17:02.961 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.07 uploadMs=93.91 totalMs=96.98
+12-14 13:17:03.189 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.52 uploadMs=40.11 totalMs=42.63
+12-14 13:17:03.441 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.48 uploadMs=74.97 totalMs=78.44
+12-14 13:17:03.679 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=2.54 uploadMs=61.60 totalMs=64.15
+12-14 13:17:04.347 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=15.66 uploadMs=75.47 totalMs=91.13
+12-14 13:17:04.745 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=12.71 uploadMs=54.89 totalMs=67.60
+12-14 13:17:05.017 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.30 uploadMs=53.26 totalMs=56.56
+12-14 13:17:05.517 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=15.15 uploadMs=69.93 totalMs=85.08
+12-14 13:17:06.130 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.03 uploadMs=72.93 totalMs=75.96
+12-14 13:17:06.212 13300 13300 E ShadowSculpt: Action setMode=WORKSHOP
+12-14 13:17:06.220 13300 13300 E ShadowSculpt: Rebuild reason=mode->WORKSHOP(draft) vox=1393 comp=1 tris=986 red=74.5% ms=5.85
+12-14 13:17:06.224 13300 13300 E ShadowSculpt: PROBE_STATE cmd=mode pid=13300 heapMb=8.2 mode=WORKSHOP level=teapot_lantern unlocked=8 rev=79 yaw=40.9 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=74% matchB=78% swap90=71% locked=false vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:17:06.425 13300 13300 E ShadowSculpt: Rebuild reason=stamp(A,间) vox=808 comp=1 tris=1236 red=67.1% ms=3.48
+12-14 13:17:06.426 13300 13300 E ShadowSculpt: PROBE_STATE cmd=stamp pid=13300 heapMb=10.6 mode=WORKSHOP level=teapot_lantern unlocked=8 rev=80 yaw=40.9 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=36% matchB=55% swap90=53% locked=false vox=808 comp=1 nmE=0 nmV=0 manifold=true tris=1236 red=67.1%
+12-14 13:17:06.637 13300 13300 E ShadowSculpt: Rebuild reason=stamp(B,烈阳) vox=494 comp=1 tris=1476 red=47.8% ms=3.53
+12-14 13:17:06.638 13300 13300 E ShadowSculpt: PROBE_STATE cmd=stamp pid=13300 heapMb=12.5 mode=WORKSHOP level=teapot_lantern unlocked=8 rev=81 yaw=40.9 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=40% matchB=57% swap90=51% locked=false vox=494 comp=1 nmE=0 nmV=0 manifold=true tris=1476 red=47.8%
+12-14 13:17:06.797 13300 13300 E ShadowSculpt: Rebuild reason=paint(A,12,0) vox=494 comp=1 tris=1476 red=47.8% ms=6.87
+12-14 13:17:06.800 13300 13300 E ShadowSculpt: PROBE_STATE cmd=paint pid=13300 heapMb=14.6 mode=WORKSHOP level=teapot_lantern unlocked=8 rev=82 yaw=40.9 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=40% matchB=57% swap90=51% locked=false vox=494 comp=1 nmE=0 nmV=0 manifold=true tris=1476 red=47.8%
+12-14 13:17:07.045 13300 13300 E ShadowSculpt: Rebuild reason=autoAlignEnvelopes vox=795 comp=1 tris=2048 red=51.8% ms=10.15
+12-14 13:17:07.047 13300 13300 E ShadowSculpt: PROBE_STATE cmd=auto_align pid=13300 heapMb=9.9 mode=WORKSHOP level=teapot_lantern unlocked=8 rev=83 yaw=40.9 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=43% matchB=58% swap90=61% locked=false vox=795 comp=1 nmE=0 nmV=0 manifold=true tris=2048 red=51.8%
+12-14 13:17:07.242 13300 13300 E ShadowSculpt: Rebuild reason=undoWorkshop vox=494 comp=1 tris=1476 red=47.8% ms=5.42
+12-14 13:17:07.242 13300 13300 E ShadowSculpt: PROBE_STATE cmd=undo pid=13300 heapMb=12.1 mode=WORKSHOP level=teapot_lantern unlocked=8 rev=84 yaw=40.9 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=true matchA=40% matchB=57% swap90=51% locked=false vox=494 comp=1 nmE=0 nmV=0 manifold=true tris=1476 red=47.8%
+12-14 13:17:07.428 13300 13300 E ShadowSculpt: Rebuild reason=redoWorkshop vox=795 comp=1 tris=2048 red=51.8% ms=4.73
+12-14 13:17:07.430 13300 13300 E ShadowSculpt: PROBE_STATE cmd=redo pid=13300 heapMb=14.5 mode=WORKSHOP level=teapot_lantern unlocked=8 rev=85 yaw=40.9 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=43% matchB=58% swap90=61% locked=false vox=795 comp=1 nmE=0 nmV=0 manifold=true tris=2048 red=51.8%
+12-14 13:17:07.626 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=15.4 mode=WORKSHOP level=teapot_lantern unlocked=8 rev=85 yaw=40.9 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=43% matchB=58% swap90=61% locked=false vox=795 comp=1 nmE=0 nmV=0 manifold=true tris=2048 red=51.8%
+12-14 13:17:07.835 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=11.53 uploadMs=128.11 totalMs=139.63
+12-14 13:17:37.915 13300 13300 E ShadowSculpt: Action setMode=PUZZLE
+12-14 13:17:37.929 13300 13300 E ShadowSculpt: Rebuild reason=mode->PUZZLE vox=1238 comp=1 tris=760 red=70.0% ms=9.23
+12-14 13:17:37.932 13300 13300 E ShadowSculpt: PROBE_STATE cmd=mode pid=13300 heapMb=10.2 mode=PUZZLE level=teapot_lantern unlocked=8 rev=86 yaw=40.9 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=75% matchB=74% swap90=74% locked=false vox=1238 comp=1 nmE=0 nmV=0 manifold=true tris=760 red=70.0%
+12-14 13:17:38.138 13300 13300 E ShadowSculpt: Action selectLevel idx=11 id=geb_trinity scrambled=false vox=1393 tris=986 match=100%
+12-14 13:17:38.142 13300 13300 E ShadowSculpt: PROBE_STATE cmd=level pid=13300 heapMb=12.6 mode=PUZZLE level=geb_trinity unlocked=8 rev=87 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:17:38.490 13300 13300 E ShadowSculpt: Action setMaterial=CELADON_JADE
+12-14 13:17:38.495 13300 13300 E ShadowSculpt: PROBE_STATE cmd=material pid=13300 heapMb=13.6 mode=PUZZLE level=geb_trinity unlocked=8 rev=87 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:17:38.729 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=23.59 uploadMs=136.24 totalMs=159.84
+12-14 13:17:38.741 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=7.5 mode=PUZZLE level=geb_trinity unlocked=8 rev=87 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:18:09.260 13300 13300 E ShadowSculpt: ExportSTL valid=true manifold=true openEdges=0 nonManifoldEdges=0 volMm3=51592.6 tris=986 bytes=49384 path=/storage/emulated/0/Android/data/com.bykite.shadowsculpt/files/exports/stl/shadowsculpt_geb_trinity_20261214_131809.stl
+12-14 13:18:09.270 13300 13300 E ShadowSculpt: PROBE_STATE cmd=export_stl pid=13300 heapMb=10.1 mode=PUZZLE level=geb_trinity unlocked=8 rev=87 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:18:09.694 13300 13300 E ShadowSculpt: ExportJSON ok=true bytes=2620 path=/storage/emulated/0/Android/data/com.bykite.shadowsculpt/files/exports/blueprints/geb_trinity_20261214_131809.shadow.json
+12-14 13:18:09.695 13300 13300 E ShadowSculpt: PROBE_STATE cmd=export_json pid=13300 heapMb=10.5 mode=PUZZLE level=geb_trinity unlocked=8 rev=87 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:18:09.825 13300 13300 E ShadowSculpt: Rebuild reason=importBlueprint(geb_trinity_20261214_131809.shadow.json) vox=1393 comp=1 tris=986 red=74.5% ms=6.60
+12-14 13:18:09.830 13300 13300 E ShadowSculpt: ImportJSON ok=true source=geb_trinity_20261214_131809.shadow.json vox=1393
+12-14 13:18:09.830 13300 13300 E ShadowSculpt: PROBE_STATE cmd=import_json pid=13300 heapMb=11.7 mode=WORKSHOP level=geb_trinity unlocked=8 rev=88 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:18:10.183 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=13.3 mode=WORKSHOP level=geb_trinity unlocked=8 rev=88 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:18:10.388 13300 13300 E ShadowSculpt: ShadowUpload walls=3 renderMs=20.03 uploadMs=116.81 totalMs=136.84
+12-14 13:18:40.551 13300 13300 E ShadowSculpt: Action setMode=PUZZLE
+12-14 13:18:40.560 13300 13300 E ShadowSculpt: Rebuild reason=mode->PUZZLE vox=1393 comp=1 tris=986 red=74.5% ms=5.62
+12-14 13:18:40.565 13300 13300 E ShadowSculpt: PROBE_STATE cmd=mode pid=13300 heapMb=10.5 mode=PUZZLE level=geb_trinity unlocked=8 rev=89 yaw=0.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=100% matchB=100% swap90=79% locked=true vox=1393 comp=1 nmE=0 nmV=0 manifold=true tris=986 red=74.5%
+12-14 13:18:40.823 13300 13300 E ShadowSculpt: Action selectLevel idx=7 id=crown_castle scrambled=true vox=1447 tris=582 match=56%
+12-14 13:18:40.826 13300 13300 E ShadowSculpt: PROBE_STATE cmd=level pid=13300 heapMb=12.9 mode=PUZZLE level=crown_castle unlocked=8 rev=90 yaw=76.0 pitch=34.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=55% matchB=58% swap90=51% locked=false vox=1447 comp=1 nmE=0 nmV=0 manifold=true tris=582 red=81.6%
+12-14 13:18:41.237 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=13.77 uploadMs=111.10 totalMs=124.87
+12-14 13:18:41.552 13300 13300 E ShadowSculpt: LevelUnlocked id=crown_castle score=94%
+12-14 13:18:41.554 13300 13300 E ShadowSculpt: PROBE_STATE cmd=drag_solve pid=13300 heapMb=14.1 mode=PUZZLE level=crown_castle unlocked=9 rev=90 yaw=6.3 pitch=2.8 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=95% matchB=92% swap90=65% locked=true vox=1447 comp=1 nmE=0 nmV=0 manifold=true tris=582 red=81.6%
+12-14 13:18:41.849 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=7.6 mode=PUZZLE level=crown_castle unlocked=9 rev=90 yaw=6.3 pitch=2.8 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=95% matchB=92% swap90=65% locked=true vox=1447 comp=1 nmE=0 nmV=0 manifold=true tris=582 red=81.6%
+12-14 13:18:42.038 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=4.45 uploadMs=103.98 totalMs=108.43
+12-14 13:19:12.202 13300 13300 E ShadowSculpt: Action magicMorph90 fromYaw=6.333334 toYaw=90.0
+12-14 13:19:12.203 13300 13300 E ShadowSculpt: PROBE_STATE cmd=morph90 pid=13300 heapMb=9.7 mode=PUZZLE level=crown_castle unlocked=9 rev=90 yaw=6.3 pitch=0.0 morph=90 mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=95% matchB=92% swap90=65% locked=true vox=1447 comp=1 nmE=0 nmV=0 manifold=true tris=582 red=81.6%
+12-14 13:19:12.527 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=6.30 uploadMs=63.59 totalMs=69.90
+12-14 13:19:13.835 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=25.98 uploadMs=91.58 totalMs=117.56
+12-14 13:19:13.842 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=12.0 mode=PUZZLE level=crown_castle unlocked=9 rev=90 yaw=90.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=64% matchB=64% swap90=100% locked=false vox=1447 comp=1 nmE=0 nmV=0 manifold=true tris=582 red=81.6%
+12-14 13:19:44.136 13300 13300 E ShadowSculpt: Action setMaterial=CELADON_JADE
+12-14 13:19:44.138 13300 13300 E ShadowSculpt: PROBE_STATE cmd=material pid=13300 heapMb=9.7 mode=PUZZLE level=crown_castle unlocked=9 rev=90 yaw=90.0 pitch=0.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=64% matchB=64% swap90=100% locked=false vox=1447 comp=1 nmE=0 nmV=0 manifold=true tris=582 red=81.6%
+12-14 13:19:44.239 13300 13300 E ShadowSculpt: PROBE_STATE cmd=angles pid=13300 heapMb=9.8 mode=PUZZLE level=crown_castle unlocked=9 rev=90 yaw=45.0 pitch=15.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=70% matchB=58% swap90=60% locked=false vox=1447 comp=1 nmE=0 nmV=0 manifold=true tris=582 red=81.6%
+12-14 13:19:44.387 13300 13300 E ShadowSculpt: PROBE_STATE cmd=heartbeat pid=13300 heapMb=10.1 mode=PUZZLE level=crown_castle unlocked=9 rev=90 yaw=45.0 pitch=15.0 morph=none mat=CELADON_JADE carve=SCULPTED canUndo=true canRedo=false matchA=70% matchB=58% swap90=60% locked=false vox=1447 comp=1 nmE=0 nmV=0 manifold=true tris=582 red=81.6%
+12-14 13:19:44.569 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=3.65 uploadMs=112.91 totalMs=116.56
+12-14 13:20:12.130 13300 13300 E ShadowSculpt: InitStore level=bird_fish vox=1187 tris=922 red=66.4% solveMs=4.64
+12-14 13:20:12.130 13300 13300 E ShadowSculpt: Action resetAllProgress completed
+12-14 13:20:12.130 13300 13300 E ShadowSculpt: PROBE_STATE cmd=reset_progress pid=13300 heapMb=10.2 mode=PUZZLE level=bird_fish unlocked=1 rev=91 yaw=0.0 pitch=0.0 morph=none mat=PLASTER carve=SCULPTED canUndo=false canRedo=false matchA=100% matchB=100% swap90=50% locked=true vox=1187 comp=1 nmE=0 nmV=0 manifold=true tris=922 red=66.4%
+12-14 13:20:12.516 13300 13300 E ShadowSculpt: ShadowUpload walls=2 renderMs=12.14 uploadMs=105.93 totalMs=118.06

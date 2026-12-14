@@ -418,14 +418,14 @@ private fun GeometryInspectorAndExportCard(
         // 2x2 Telemetry Grid
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             MetricTile(
-                title = "6邻域面连通",
-                value = if (m.isPrintableSingleBody) "单实体 (${m.componentCount}块)" else "${m.componentCount} 分离块",
-                sub = if (m.externalBridgeVoxelCount > 0) "面桥接 +${m.externalBridgeVoxelCount} 体素" else "零悬空断裂",
-                accent = if (m.isPrintableSingleBody) GalleryPalette.EmeraldValid else GalleryPalette.TerracottaAlert,
+                title = "2-流形单实体",
+                value = if (m.isWatertightManifold) "闭水流形 · 0缺陷" else "${m.componentCount}块 / ${m.nonManifoldEdgeCount}异边",
+                sub = if (m.externalBridgeVoxelCount > 0) "6邻域面桥接 +${m.externalBridgeVoxelCount}" else "6邻域单连通 · 0捏合边",
+                accent = if (m.isWatertightManifold) GalleryPalette.EmeraldValid else GalleryPalette.TerracottaAlert,
                 modifier = Modifier.weight(1f)
             )
             MetricTile(
-                title = "Greedy 降面",
+                title = "共形 Greedy 降面",
                 value = String.format(Locale.US, "-%.1f%%", m.meshReductionRatio * 100f),
                 sub = "${m.greedyTriangleCount}△ / 原 ${m.naiveTriangleCount}△",
                 accent = GalleryPalette.CeladonJade,
@@ -511,11 +511,11 @@ private fun MetricTile(
             .padding(horizontal = 9.dp, vertical = 7.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        Text(text = title, color = GalleryPalette.DimStoneText, fontSize = 10.sp)
+        Text(text = title, color = GalleryPalette.DimStoneText, fontSize = 11.sp, fontWeight = FontWeight.Medium)
         Text(
             text = value,
             color = accent,
-            fontSize = 12.sp,
+            fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -523,7 +523,7 @@ private fun MetricTile(
         Text(
             text = sub,
             color = GalleryPalette.MutedStoneText,
-            fontSize = 10.sp,
+            fontSize = 11.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )

@@ -828,13 +828,16 @@ object ShadowSculptStore {
         val validation = StlExporter.validateBinaryStl(bytes)
         file.writeBytes(bytes)
 
-        val msg = if (validation.isValid) {
-            "已导出 STL (${validation.triangleCount}△ · ${bytes.size / 1024} KB)"
+        val msg = if (validation.isValid && validation.isWatertightManifold) {
+            "已导出闭水流形 STL (${validation.triangleCount}△ · 0缺陷 · ${bytes.size / 1024} KB)"
         } else {
             "导出校验异常: ${validation.reason}"
         }
         safeLog(
-            "ExportSTL valid=${validation.isValid} tris=${validation.triangleCount} bytes=${bytes.size} path=${file.absolutePath}"
+            "ExportSTL valid=${validation.isValid} manifold=${validation.isWatertightManifold} " +
+                "openEdges=${validation.openBoundaryEdgeCount} nonManifoldEdges=${validation.nonManifoldEdgeCount} " +
+                "volMm3=${"%.1f".format(Locale.US, validation.signedVolumeMm3)} " +
+                "tris=${validation.triangleCount} bytes=${bytes.size} path=${file.absolutePath}"
         )
         _state.update { it.copy(lastExportMessage = msg, lastExportFilePath = file.absolutePath) }
         return msg

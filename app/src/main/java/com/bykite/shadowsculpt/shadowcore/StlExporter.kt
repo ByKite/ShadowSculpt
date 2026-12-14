@@ -3,12 +3,19 @@ package com.bykite.shadowsculpt.shadowcore
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.Locale
+import kotlin.math.roundToLong
+import kotlin.math.sqrt
 
 data class StlValidationResult(
     val isValid: Boolean,
     val triangleCount: Int,
     val byteSize: Int,
-    val reason: String
+    val reason: String,
+    val openBoundaryEdgeCount: Int = 0,
+    val nonManifoldEdgeCount: Int = 0,
+    val degenerateTriangleCount: Int = 0,
+    val signedVolumeMm3: Double = 0.0,
+    val isWatertightManifold: Boolean = false
 )
 
 /**
@@ -124,16 +131,128 @@ object StlExporter {
                 "Byte size mismatch: got ${bytes.size}, expected $expectedBytes"
             )
         }
-        for (t in 0 until triCount) {
-            for (f in 0 until 12) {
-                val v = buf.float
-                if (!v.isFinite()) {
-                    return StlValidationResult(false, triCount, bytes.size, "Non-finite float at triangle $t")
-                }
-            }
-            buf.short // attribute
+
+        data class QuantizedVertex(val x: Long, val y: Long, val z: Long)
+
+        val vertexIds = HashMap<QuantizedVertex, Int>(triCount)
+        // Edge map: key = (minId << 32) | maxId, value = (bwdCount << 32) | fwdCount
+        val edgeCounts = HashMap<Long, Long>(triCount * 3)
+        var degenerateCount = 0
+        var signedVol6 = 0.0
+
+        fun vertId(x: Float, y: Float, z: Float): Int {
+            val q = QuantizedVertex(
+                (x.toDouble() * 1000.0).roundToLong(),
+                (y.toDouble() * 1000.0).roundToLong(),
+                (z.toDouble() * 1000.0).roundToLong()
+            )
+            return vertexIds.getOrPut(q) { vertexIds.size }
         }
-        return StlValidationResult(true, triCount, bytes.size, "Valid Binary STL ($triCount triangles)")
+
+        fun recordHalfEdge(a: Int, b: Int) {
+            val lo = minOf(a, b).toLong()
+            val hi = maxOf(a, b).toLong()
+            val key = (lo shl 32) or (hi and 0xFFFFFFFFL)
+            val prev = edgeCounts[key] ?: 0L
+            val next = if (a < b) {
+                prev + 1L
+            } else {
+                prev + (1L shl 32)
+            }
+            edgeCounts[key] = next
+        }
+
+        for (t in 0 until triCount) {
+            val nx = buf.float; val ny = buf.float; val nz = buf.float
+            val x0 = buf.float; val y0 = buf.float; val z0 = buf.float
+            val x1 = buf.float; val y1 = buf.float; val z1 = buf.float
+            val x2 = buf.float; val y2 = buf.float; val z2 = buf.float
+            buf.short // attribute
+
+            if (!nx.isFinite() || !ny.isFinite() || !nz.isFinite() ||
+                !x0.isFinite() || !y0.isFinite() || !z0.isFinite() ||
+                !x1.isFinite() || !y1.isFinite() || !z1.isFinite() ||
+                !x2.isFinite() || !y2.isFinite() || !z2.isFinite()
+            ) {
+                return StlValidationResult(false, triCount, bytes.size, "Non-finite float at triangle $t")
+            }
+
+            val e1x = (x1 - x0).toDouble(); val e1y = (y1 - y0).toDouble(); val e1z = (z1 - z0).toDouble()
+            val e2x = (x2 - x0).toDouble(); val e2y = (y2 - y0).toDouble(); val e2z = (z2 - z0).toDouble()
+            val cx = e1y * e2z - e1z * e2y
+            val cy = e1z * e2x - e1x * e2z
+            val cz = e1x * e2y - e1y * e2x
+            val area2 = sqrt(cx * cx + cy * cy + cz * cz)
+            if (area2 < 1e-7) {
+                degenerateCount++
+            }
+
+            // 6 * signed tetrahedron volume relative to origin
+            val v1x2x = y1.toDouble() * z2.toDouble() - z1.toDouble() * y2.toDouble()
+            val v1x2y = z1.toDouble() * x2.toDouble() - x1.toDouble() * z2.toDouble()
+            val v1x2z = x1.toDouble() * y2.toDouble() - y1.toDouble() * x2.toDouble()
+            signedVol6 += x0.toDouble() * v1x2x + y0.toDouble() * v1x2y + z0.toDouble() * v1x2z
+
+            val id0 = vertId(x0, y0, z0)
+            val id1 = vertId(x1, y1, z1)
+            val id2 = vertId(x2, y2, z2)
+            if (id0 == id1 || id1 == id2 || id2 == id0) {
+                degenerateCount++
+            } else {
+                recordHalfEdge(id0, id1)
+                recordHalfEdge(id1, id2)
+                recordHalfEdge(id2, id0)
+            }
+        }
+
+        var openBoundaryEdges = 0
+        var nonManifoldEdges = 0
+        for (packed in edgeCounts.values) {
+            val fwd = (packed and 0xFFFFFFFFL).toInt()
+            val bwd = (packed ushr 32).toInt()
+            if (fwd == 1 && bwd == 1) continue
+            if (fwd + bwd > 2) {
+                nonManifoldEdges++
+            } else {
+                openBoundaryEdges++
+            }
+        }
+
+        val signedVolumeMm3 = signedVol6 / 6.0
+        val watertight = openBoundaryEdges == 0 &&
+            nonManifoldEdges == 0 &&
+            degenerateCount == 0 &&
+            signedVolumeMm3 > 0.0
+
+        val reason = if (watertight) {
+            String.format(
+                Locale.US,
+                "Watertight 2-manifold Binary STL (%d tris, 0 open/non-manifold edges, %.1f mm^3)",
+                triCount,
+                signedVolumeMm3
+            )
+        } else {
+            String.format(
+                Locale.US,
+                "Topology defect: open=%d nonManifold=%d degen=%d vol=%.1f mm^3",
+                openBoundaryEdges,
+                nonManifoldEdges,
+                degenerateCount,
+                signedVolumeMm3
+            )
+        }
+
+        return StlValidationResult(
+            isValid = watertight,
+            triangleCount = triCount,
+            byteSize = bytes.size,
+            reason = reason,
+            openBoundaryEdgeCount = openBoundaryEdges,
+            nonManifoldEdgeCount = nonManifoldEdges,
+            degenerateTriangleCount = degenerateCount,
+            signedVolumeMm3 = signedVolumeMm3,
+            isWatertightManifold = watertight
+        )
     }
 
     private fun putPrinterVertex(

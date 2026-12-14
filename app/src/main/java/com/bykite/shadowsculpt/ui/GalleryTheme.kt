@@ -35,9 +35,9 @@ object GalleryPalette {
     val GalleryCardElevated = Color(0xFF252228)
     val HairlineBorder = Color(0xFF35303A)
 
-    val AlabasterText = Color(0xFFF5EFE4)
-    val MutedStoneText = Color(0xFFABA399)
-    val DimStoneText = Color(0xFF7B746C)
+    val AlabasterText = Color(0xFFF7F2E8)
+    val MutedStoneText = Color(0xFFC2BAB0)
+    val DimStoneText = Color(0xFFA0988E)
 
     val ChampagneGold = Color(0xFFE8BE70)
     val ChampagneGoldSoft = Color(0x33E8BE70)
@@ -197,26 +197,26 @@ fun MatchProgressBar(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = label, color = GalleryPalette.MutedStoneText, fontSize = 11.sp)
+            Text(text = label, color = GalleryPalette.MutedStoneText, fontSize = 12.sp, fontWeight = FontWeight.Medium)
             Text(
                 text = "$pct%",
                 color = if (pct >= 90) GalleryPalette.ChampagneGold else accent,
-                fontSize = 12.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Bold
             )
         }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(7.dp)
-                .clip(RoundedCornerShape(4.dp))
-                .background(Color(0xFF2B2730))
+                .height(9.dp)
+                .clip(RoundedCornerShape(5.dp))
+                .background(Color(0xFF2F2A36))
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth(ratio.coerceIn(0.02f, 1f))
-                    .height(7.dp)
-                    .clip(RoundedCornerShape(4.dp))
+                    .height(9.dp)
+                    .clip(RoundedCornerShape(5.dp))
                     .background(if (pct >= 90) GalleryPalette.ChampagneGold else accent)
             )
         }

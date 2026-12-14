@@ -592,6 +592,109 @@ class ShadowCoreTest {
         assertTrue("Average solve+mesh time should be < 15.0 ms, got $avgTotalMs ms", avgTotalMs < 15.0)
     }
 
+    @Test
+    fun t43_all12LevelsWatertight2ManifoldStlZeroDefects() {
+        for (level in PresetCatalog.levels) {
+            val bp = level.blueprint
+            for (mode in CarvingMode.entries) {
+                val solved = VisualHullSolver.solve(bp.faceA, bp.faceB, bp.faceC, mode)
+                val m = solved.metrics
+                assertEquals("${bp.id} ($mode) must be 1 strict 6-connected component", 1, m.componentCount)
+                assertEquals("${bp.id} ($mode) must have 0 non-manifold pinch edges", 0, m.nonManifoldEdgeCount)
+                assertEquals("${bp.id} ($mode) must have 0 non-manifold pinch vertices", 0, m.nonManifoldVertexCount)
+                assertTrue("${bp.id} ($mode) metrics.isWatertightManifold must be true", m.isWatertightManifold)
+                assertEquals("${bp.id} ($mode) Face A exact 100%", 1.0f, m.exactMatchRatioA, 1e-5f)
+                assertEquals("${bp.id} ($mode) Face B exact 100%", 1.0f, m.exactMatchRatioB, 1e-5f)
+                m.exactMatchRatioC?.let { assertEquals("${bp.id} ($mode) Face C exact 100%", 1.0f, it, 1e-5f) }
+
+                val stl = StlExporter.toBinaryStl(solved.mesh, physicalSizeMm = 80f)
+                val check = StlExporter.validateBinaryStl(stl)
+                assertTrue("${bp.id} ($mode) STL failed manifold check: ${check.reason}", check.isValid && check.isWatertightManifold)
+                assertEquals(0, check.openBoundaryEdgeCount)
+                assertEquals(0, check.nonManifoldEdgeCount)
+                assertEquals(0, check.degenerateTriangleCount)
+                assertTrue("Positive enclosed volume expected for ${bp.id}", check.signedVolumeMm3 > 1000.0)
+            }
+        }
+    }
+
+    @Test
+    fun t44_stlValidatorRejectsOpenMeshAndNonManifoldPinchEdge() {
+        // 1. Single open triangle (not watertight) must fail
+        val openMesh = VoxelMesh(
+            positions = floatArrayOf(0f, 0f, 0f, 1f, 0f, 0f, 0f, 1f, 0f),
+            normals = floatArrayOf(0f, 0f, 1f, 0f, 0f, 1f, 0f, 0f, 1f),
+            uvs = floatArrayOf(0f, 0f, 1f, 0f, 0f, 1f),
+            indices = intArrayOf(0, 1, 2),
+            minBounds = floatArrayOf(0f, 0f, 0f),
+            maxBounds = floatArrayOf(1f, 1f, 0f)
+        )
+        val openCheck = StlExporter.validateBinaryStl(StlExporter.toBinaryStl(openMesh))
+        assertFalse("Open mesh must fail watertight check", openCheck.isValid)
+        assertEquals(3, openCheck.openBoundaryEdgeCount)
+
+        // 2. Deliberate diagonal 2-voxel checkerboard sharing a non-manifold edge must be caught!
+        val pinchVol = VoxelVolume(6)
+        pinchVol.set(2, 2, 2, true)
+        pinchVol.set(3, 3, 2, true)
+        assertEquals(1, pinchVol.countNonManifoldEdges())
+        val pinchMesh = GreedyMesher.buildMesh(pinchVol, conformal = true)
+        val pinchCheck = StlExporter.validateBinaryStl(StlExporter.toBinaryStl(pinchMesh))
+        assertFalse("Diagonal checkerboard pinch mesh must fail manifold validation", pinchCheck.isValid)
+        assertEquals(1, pinchCheck.nonManifoldEdgeCount)
+    }
+
+    @Test
+    fun t46_all361TemplatePairsAnd3DAntipodalVertexPinchesRepairToStrict2Manifold() {
+        // 1. Exact regression from 30-min soak: stamp(A=间) + stamp(B=烈阳) across all 3 carving modes
+        val jian = PresetCatalog.workshopStamps.first { it.id == "jian" }.grid
+        val sun = PresetCatalog.workshopStamps.first { it.id == "sun" }.grid
+        for (mode in CarvingMode.entries) {
+            val solved = VisualHullSolver.solve(jian, sun, null, mode, autoAlignIfIncompatible = false)
+            val m = solved.metrics
+            assertEquals("间×烈阳 ($mode) comp6", 1, m.componentCount)
+            assertEquals("间×烈阳 ($mode) nmE", 0, m.nonManifoldEdgeCount)
+            assertEquals("间×烈阳 ($mode) nmV", 0, m.nonManifoldVertexCount)
+            assertTrue("间×烈阳 ($mode) manifold", m.isWatertightManifold)
+            val stlCheck = StlExporter.validateBinaryStl(StlExporter.toBinaryStl(solved.mesh))
+            assertTrue("间×烈阳 ($mode) STL invalid: ${stlCheck.reason}", stlCheck.isValid && stlCheck.isWatertightManifold)
+        }
+
+        // 2. Exhaustive matrix: all 19x19 = 361 workshop stamp pairs x 3 carving modes = 1,083 sculptures
+        val stamps = PresetCatalog.workshopStamps
+        var checked = 0
+        var stlValidated = 0
+        for (i in stamps.indices) {
+            for (j in stamps.indices) {
+                for (mode in CarvingMode.entries) {
+                    val solved = VisualHullSolver.solve(
+                        faceA = stamps[i].grid,
+                        faceB = stamps[j].grid,
+                        faceC = null,
+                        carvingMode = mode,
+                        bridgePolicy = BridgePolicy.PRINTABLE_SINGLE_COMPONENT,
+                        autoAlignIfIncompatible = false
+                    )
+                    if (solved.metrics.voxelCount == 0) continue
+                    val m = solved.metrics
+                    val label = "${stamps[i].id}x${stamps[j].id}($mode)"
+                    assertEquals("$label comp6", 1, m.componentCount)
+                    assertEquals("$label nmE", 0, m.nonManifoldEdgeCount)
+                    assertEquals("$label nmV", 0, m.nonManifoldVertexCount)
+                    assertTrue("$label isWatertightManifold", m.isWatertightManifold)
+                    if (checked % 19 == 0) {
+                        val stlCheck = StlExporter.validateBinaryStl(StlExporter.toBinaryStl(solved.mesh))
+                        assertTrue("$label STL invalid: ${stlCheck.reason}", stlCheck.isValid && stlCheck.isWatertightManifold)
+                        stlValidated++
+                    }
+                    checked++
+                }
+            }
+        }
+        assertTrue("Expected >1000 non-empty stamp pair combinations checked, got $checked", checked > 1000)
+        assertTrue("Expected >=50 STL half-edge checks across stamp matrix, got $stlValidated", stlValidated >= 50)
+    }
+
     private fun randomBlobGrid(rng: Random): SilhouetteGrid {
         val bits = BooleanArray(24 * 24)
         val cx = rng.nextInt(8, 16)

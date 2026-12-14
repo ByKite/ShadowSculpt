@@ -398,4 +398,28 @@ class ShadowSculptStoreTest {
             assertTrue("Level ${level.blueprint.id} must lock using Yaw+Pitch alone", solved.alignment.isLocked)
         }
     }
+
+    @Test
+    fun t45_incrementalDragDeltasSolveAll12LevelsWithMagneticSnap() {
+        for (level in PresetCatalog.levels) {
+            ShadowSculptStore.setMode(AppMode.PUZZLE)
+            ShadowSculptStore.selectLevel(level.index, startScrambled = true)
+            assertFalse("Level ${level.blueprint.id} should start unlocked", ShadowSculptStore.state.value.alignment.isLocked)
+
+            repeat(12) { idx ->
+                val cur = ShadowSculptStore.state.value
+                if (!cur.alignment.isLocked) {
+                    val rem = (12 - idx).coerceAtLeast(1)
+                    ShadowSculptStore.rotateByDelta(
+                        deltaYawDeg = -cur.yawDeg / rem,
+                        deltaPitchDeg = -cur.pitchDeg / rem
+                    )
+                }
+            }
+            val finalState = ShadowSculptStore.state.value
+            assertTrue("Level ${level.blueprint.id} must lock via incremental 2-DOF drag deltas", finalState.alignment.isLocked)
+            assertTrue("Level ${level.blueprint.id} must be watertight 2-manifold", finalState.solved.metrics.isWatertightManifold)
+        }
+        assertEquals(PresetCatalog.levels.size, ShadowSculptStore.state.value.unlockedLevelIds.size)
+    }
 }

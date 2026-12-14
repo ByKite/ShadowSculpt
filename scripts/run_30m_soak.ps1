@@ -48,8 +48,14 @@ adb -s $Device get-state | Out-Null
 adb -s $Device shell am force-stop $pkg
 Start-Sleep -Seconds 1
 adb -s $Device logcat -c
+# Stream filtered logcat continuously from t=0s to t=DurationSeconds so Android's ring buffer never truncates early cycles
+if (Test-Path $logPath) { Remove-Item -Force $logPath }
+$logErrPath = Join-Path $OutDir "soak_logcat.err"
+$logProc = Start-Process -FilePath "adb" -ArgumentList @("-s", $Device, "logcat", "-v", "threadtime", "-s", "ShadowSculpt:E", "AndroidRuntime:E") -RedirectStandardOutput $logPath -RedirectStandardError $logErrPath -NoNewWindow -PassThru
+Start-Sleep -Milliseconds 500
+try {
 adb -s $Device shell am start -n $activity | Out-Null
-Start-Sleep -Seconds 5
+Start-Sleep -Seconds 8
 Send-Probe @("--es", "cmd", "reset_progress")
 Start-Sleep -Seconds 2
 
@@ -78,15 +84,16 @@ while ($true) {
     switch ($cycle % 8) {
         0 {
             $lvl = ($cycle / 8) % 12
-            $actionName = "level_$lvl"
+            $actionName = "level_${lvl}_drag_solve"
             Send-Probe @("--es", "cmd", "mode", "--es", "value", "PUZZLE")
             Send-Probe @("--es", "cmd", "level", "--ei", "idx", "$lvl", "--ez", "scrambled", "true")
             Start-Sleep -Milliseconds 600
-            Send-Probe @("--es", "cmd", "align")
+            Send-Probe @("--es", "cmd", "drag_solve", "--ei", "steps", "12")
         }
         1 {
             $actionName = "morph90"
             Send-Probe @("--es", "cmd", "morph90")
+            Start-Sleep -Milliseconds 1500
         }
         2 {
             $mat = $materials[$cycle % $materials.Count]
@@ -156,22 +163,55 @@ $totalElapsed = [int]((Get-Date) - $startTime).TotalSeconds
 $endPid = Get-AppPid
 Capture-Shot "soak_end.png"
 Send-Probe @("--es", "cmd", "reset_progress")
+Start-Sleep -Seconds 2
+} finally {
+    if ($logProc -and -not $logProc.HasExited) {
+        try { Stop-Process -Id $logProc.Id -Force -ErrorAction SilentlyContinue } catch {}
+    }
+    Start-Sleep -Milliseconds 500
+    if (Test-Path $logErrPath) { Remove-Item -Force $logErrPath -ErrorAction SilentlyContinue }
+}
 
-adb -s $Device logcat -d -s "ShadowSculpt:E" "AndroidRuntime:E" | Set-Content -Path $logPath -Encoding UTF8
+if (-not (Test-Path $logPath) -or ((Get-Item $logPath).Length -lt 100)) {
+    throw "Streaming logcat capture failed or empty: $logPath"
+}
 $fatalMatches = (Select-String -Path $logPath -Pattern "FATAL EXCEPTION|AndroidRuntime|Exception:" -SimpleMatch:$false | Measure-Object).Count
 $probeLines = Select-String -Path $logPath -Pattern "PROBE_STATE" -SimpleMatch
 $probeCount = ($probeLines | Measure-Object).Count
-$stlOkCount = (Select-String -Path $logPath -Pattern "ExportSTL valid=true" -SimpleMatch | Measure-Object).Count
+$stlOkCount = (Select-String -Path $logPath -Pattern "ExportSTL valid=true manifold=true openEdges=0 nonManifoldEdges=0" -SimpleMatch | Measure-Object).Count
 $jsonOkCount = (Select-String -Path $logPath -Pattern "ExportJSON ok=true" -SimpleMatch | Measure-Object).Count
 $importOkCount = (Select-String -Path $logPath -Pattern "ImportJSON ok=true" -SimpleMatch | Measure-Object).Count
+$dragSolveLocked = ($probeLines | Where-Object { $_.Line -match '\bcmd=drag_solve\b.*\blocked=true\b' } | Measure-Object).Count
+$morph90Verified = ($probeLines | Where-Object { $_.Line -match '\bcmd=morph90\b.*\bmorph=(90|-90|0|180)\b' } | Measure-Object).Count
+$morph90Settled = ($probeLines | Where-Object { $_.Line -match '\bcmd=heartbeat\b.*\byaw=90\.0\b' } | Measure-Object).Count
+$undoVerified = ($probeLines | Where-Object { $_.Line -match '\bcmd=undo\b.*\bcanRedo=true\b' } | Measure-Object).Count
+$redoVerified = ($probeLines | Where-Object { $_.Line -match '\bcmd=redo\b.*\bcanRedo=false\b' } | Measure-Object).Count
+$alignReadbacks = ($probeLines | Where-Object { $_.Line -match '\bcmd=auto_align\b.*\bmanifold=true\b' } | Measure-Object).Count
+$matReadbacks = ($probeLines | Where-Object { $_.Line -match '\bcmd=material\b' } | Measure-Object).Count
+$carveReadbacks = ($probeLines | Where-Object { $_.Line -match '\bcmd=carving\b' } | Measure-Object).Count
 $compFailures = ($probeLines | Where-Object { $_.Line -match 'comp=([02-9]|\d{2,})\b' } | Measure-Object).Count
+$manifoldFailures = ($probeLines | Where-Object { $_.Line -match 'manifold=false\b|nmE=[1-9]|nmV=[1-9]' } | Measure-Object).Count
 $distinctRevs = ($probeLines | ForEach-Object { if ($_.Line -match 'rev=(\d+)') { $Matches[1] } } | Select-Object -Unique | Measure-Object).Count
+
+$uploadLines = Select-String -Path $logPath -Pattern "ShadowUpload " -SimpleMatch
+$uploadTotals = @($uploadLines | ForEach-Object { if ($_.Line -match 'totalMs=([\d.]+)') { [double]$Matches[1] } })
+$uploadCount = $uploadTotals.Count
+$minUploadMs = if ($uploadCount -gt 0) { [math]::Round(($uploadTotals | Measure-Object -Minimum).Minimum, 2) } else { -1 }
+$avgUploadMs = if ($uploadCount -gt 0) { [math]::Round(($uploadTotals | Measure-Object -Average).Average, 2) } else { -1 }
+$maxUploadMs = if ($uploadCount -gt 0) { [math]::Round(($uploadTotals | Measure-Object -Maximum).Maximum, 2) } else { -1 }
+
+$rebuildLines = Select-String -Path $logPath -Pattern "Rebuild reason=" -SimpleMatch
+$rebuildTotals = @($rebuildLines | ForEach-Object { if ($_.Line -match 'ms=([\d.]+)') { [double]$Matches[1] } })
+$rebuildCount = $rebuildTotals.Count
+$minRebuildMs = if ($rebuildCount -gt 0) { [math]::Round(($rebuildTotals | Measure-Object -Minimum).Minimum, 2) } else { -1 }
+$avgRebuildMs = if ($rebuildCount -gt 0) { [math]::Round(($rebuildTotals | Measure-Object -Average).Average, 2) } else { -1 }
+$maxRebuildMs = if ($rebuildCount -gt 0) { [math]::Round(($rebuildTotals | Measure-Object -Maximum).Maximum, 2) } else { -1 }
 
 $minPss = if ($pssReadings.Count -gt 0) { ($pssReadings | Measure-Object -Minimum).Minimum } else { -1 }
 $maxPss = if ($pssReadings.Count -gt 0) { ($pssReadings | Measure-Object -Maximum).Maximum } else { -1 }
 $avgPss = if ($pssReadings.Count -gt 0) { [int](($pssReadings | Measure-Object -Average).Average) } else { -1 }
 
-$minExpectedStl = if ($cycle -ge 8) { 1 } else { 0 }
+$minFullCycle = if ($cycle -ge 8) { 1 } else { 0 }
 $allPassed = (
     $totalElapsed -ge $DurationSeconds -and
     $pidMismatches -eq 0 -and
@@ -179,28 +219,44 @@ $allPassed = (
     $fatalMatches -eq 0 -and
     $probeCount -ge $cycle -and
     $compFailures -eq 0 -and
+    $manifoldFailures -eq 0 -and
     $distinctRevs -ge 2 -and
-    $stlOkCount -ge $minExpectedStl -and
-    $jsonOkCount -ge $minExpectedStl -and
-    $importOkCount -ge $minExpectedStl
+    $dragSolveLocked -ge $minFullCycle -and
+    $morph90Verified -ge $minFullCycle -and
+    $morph90Settled -ge $minFullCycle -and
+    $undoVerified -ge $minFullCycle -and
+    $redoVerified -ge $minFullCycle -and
+    $alignReadbacks -ge $minFullCycle -and
+    $matReadbacks -ge $minFullCycle -and
+    $carveReadbacks -ge $minFullCycle -and
+    $stlOkCount -ge $minFullCycle -and
+    $jsonOkCount -ge $minFullCycle -and
+    $importOkCount -ge $minFullCycle -and
+    $uploadCount -ge $minFullCycle
 )
 $status = if ($allPassed) { "PASS" } else { "FAIL" }
 
-@"
-# ShadowSculpt Emulator Soak Report (Self-Test Evidence)
+$bt = '`'
+$summaryLines = @(
+    "# ShadowSculpt Emulator Soak Report (Self-Test Evidence)"
+    ""
+    "- **Result**: **$status**"
+    "- **Device**: ${bt}$Device${bt} (PICO Emulator 6.3.0; emulator self-test, not physical headset)"
+    "- **Duration**: ${bt}${totalElapsed}s${bt} (Target ${bt}${DurationSeconds}s${bt})"
+    "- **Initial PID / Final PID**: ${bt}$startPid${bt} / ${bt}$endPid${bt} (PID mismatches: ${bt}$pidMismatches${bt})"
+    "- **Filtered Logcat Fatal/Exception Count**: ${bt}$fatalMatches${bt} (${bt}soak_logcat.txt${bt})"
+    "- **Verified Probe Readbacks**: ${bt}$probeCount${bt} total across ${bt}$cycle${bt} cycles (distinct revisions: ${bt}$distinctRevs${bt}, non-single-body: ${bt}$compFailures${bt}, manifold defects: ${bt}$manifoldFailures${bt})"
+    "- **Verified State-Transition Readbacks**: ${bt}drag_solve_locked=$dragSolveLocked${bt}, ${bt}morph90_started=$morph90Verified${bt}, ${bt}morph90_settled_90deg=$morph90Settled${bt}, ${bt}material=$matReadbacks${bt}, ${bt}carving=$carveReadbacks${bt}, ${bt}auto_align_manifold=$alignReadbacks${bt}, ${bt}undo_canRedoTrue=$undoVerified${bt}, ${bt}redo_canRedoFalse=$redoVerified${bt}"
+    "- **Export / Import Round-Trips**: Watertight 2-Manifold STL=${bt}$stlOkCount${bt}, JSON ok=${bt}$jsonOkCount${bt}, Import ok=${bt}$importOkCount${bt}"
+    "- **Runtime Latency Telemetry (Emulator ART)**:"
+    "  - ${bt}Rebuild${bt} (${bt}$rebuildCount${bt} samples): min ${bt}${minRebuildMs} ms${bt} / avg ${bt}${avgRebuildMs} ms${bt} / max ${bt}${maxRebuildMs} ms${bt}"
+    "  - ${bt}ShadowUpload${bt} (render + GPU texture upload, ${bt}$uploadCount${bt} samples): min ${bt}${minUploadMs} ms${bt} / avg ${bt}${avgUploadMs} ms${bt} / max ${bt}${maxUploadMs} ms${bt}"
+    "- **PSS Memory (KB)**: min ${bt}$minPss${bt} / avg ${bt}$avgPss${bt} / max ${bt}$maxPss${bt} (${bt}soak_metrics.csv${bt})"
+    "- **Visual Captures**: ${bt}soak_start.png${bt}, ${bt}soak_mid.png${bt}, ${bt}soak_end.png${bt}"
+)
+$summaryLines | Set-Content -Path $summaryPath -Encoding UTF8
 
-- **Result**: **$status**
-- **Device**: `$Device` (PICO Emulator 6.3.0; emulator self-test, not physical headset)
-- **Duration**: `${totalElapsed}s` (Target `${DurationSeconds}s`)
-- **Initial PID / Final PID**: `$startPid` / `$endPid` (PID mismatches: `$pidMismatches`)
-- **Filtered Logcat Fatal/Exception Count**: `$fatalMatches` (`soak_logcat.txt`)
-- **Verified Probe Readbacks**: `$probeCount` across `$cycle` cycles (distinct geometry revisions: `$distinctRevs`, non-single-body count: `$compFailures`)
-- **Export / Import Round-Trips**: STL valid=`$stlOkCount`, JSON ok=`$jsonOkCount`, Import ok=`$importOkCount`
-- **PSS Memory (KB)**: min `$minPss` / avg `$avgPss` / max `$maxPss` (`soak_metrics.csv`)
-- **Visual Captures**: `soak_start.png`, `soak_mid.png`, `soak_end.png`
-"@ | Set-Content -Path $summaryPath -Encoding UTF8
-
-Write-Host "=== Soak finished ($status): elapsed=${totalElapsed}s pid=$startPid->$endPid probes=$probeCount revs=$distinctRevs stl=$stlOkCount import=$importOkCount fatal=$fatalMatches pss=${minPss}..${maxPss} KB ==="
+Write-Host "=== Soak finished ($status): elapsed=${totalElapsed}s pid=$startPid->$endPid probes=$probeCount revs=$distinctRevs dragLocked=$dragSolveLocked undo=$undoVerified redo=$redoVerified stlManifold=$stlOkCount import=$importOkCount uploads=$uploadCount fatal=$fatalMatches pss=${minPss}..${maxPss} KB ==="
 if ($status -ne "PASS") {
-    throw "Soak failed: status=$status elapsed=$totalElapsed fatal=$fatalMatches pidMismatches=$pidMismatches probes=$probeCount compFailures=$compFailures stl=$stlOkCount import=$importOkCount"
+    throw "Soak failed: status=$status elapsed=$totalElapsed fatal=$fatalMatches pidMismatches=$pidMismatches probes=$probeCount compFailures=$compFailures manifoldFailures=$manifoldFailures dragLocked=$dragSolveLocked morph90=$morph90Verified undo=$undoVerified redo=$redoVerified stl=$stlOkCount import=$importOkCount uploads=$uploadCount"
 }

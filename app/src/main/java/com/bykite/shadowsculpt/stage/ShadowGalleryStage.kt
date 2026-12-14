@@ -673,8 +673,12 @@ private class GallerySceneHolder {
             val wallHalfExtent = (WALL_CURTAIN_SIZE_M * 0.5f) / sculptureWorldSize
             val floorHalfExtent = (FLOOR_CURTAIN_SIZE_M * 0.5f) / sculptureWorldSize
 
+            var totalRenderNs = 0L
+            var totalUploadNs = 0L
+            var wallCount = 0
+
             wallAMat?.let { mat ->
-                wallABuffer.renderAndApply(
+                val (rNs, uNs) = wallABuffer.renderAndApply(
                     targetMaterial = mat,
                     gridSize = gridN,
                     surfaceVoxels = surface,
@@ -683,9 +687,10 @@ private class GallerySceneHolder {
                     lockedHalo = wallALocked,
                     lightEnabled = state.lightAEnabled
                 )
+                totalRenderNs += rNs; totalUploadNs += uNs; wallCount++
             }
             wallBMat?.let { mat ->
-                wallBBuffer.renderAndApply(
+                val (rNs, uNs) = wallBBuffer.renderAndApply(
                     targetMaterial = mat,
                     gridSize = gridN,
                     surfaceVoxels = surface,
@@ -694,10 +699,11 @@ private class GallerySceneHolder {
                     lockedHalo = wallBLocked,
                     lightEnabled = state.lightBEnabled
                 )
+                totalRenderNs += rNs; totalUploadNs += uNs; wallCount++
             }
             if (state.lightCEnabled || state.triAxisEnabled) {
                 wallCMat?.let { mat ->
-                    wallCBuffer.renderAndApply(
+                    val (rNs, uNs) = wallCBuffer.renderAndApply(
                         targetMaterial = mat,
                         gridSize = gridN,
                         surfaceVoxels = surface,
@@ -706,7 +712,23 @@ private class GallerySceneHolder {
                         lockedHalo = wallCLocked,
                         lightEnabled = state.lightCEnabled
                     )
+                    totalRenderNs += rNs; totalUploadNs += uNs; wallCount++
                 }
+            }
+            if (forceShadowUpload && wallCount > 0) {
+                val rMs = totalRenderNs / 1_000_000.0
+                val uMs = totalUploadNs / 1_000_000.0
+                Log.e(
+                    TAG_SHADOW,
+                    String.format(
+                        java.util.Locale.US,
+                        "ShadowUpload walls=%d renderMs=%.2f uploadMs=%.2f totalMs=%.2f",
+                        wallCount,
+                        rMs,
+                        uMs,
+                        rMs + uMs
+                    )
+                )
             }
         }
     }
@@ -864,7 +886,8 @@ private class WallTextureChannel(
         curtainHalfExtent: Float,
         lockedHalo: Boolean,
         lightEnabled: Boolean
-    ) {
+    ): Pair<Long, Long> {
+        val t0 = System.nanoTime()
         SoftShadowProjector.renderWallShadow(
             gridSize = gridSize,
             surfaceVoxels = surfaceVoxels,
@@ -879,6 +902,7 @@ private class WallTextureChannel(
             reusableOcc = occBuffer,
             reusableBlurTmp = blurTmpBuffer
         )
+        val t1 = System.nanoTime()
         bitmap.setPixels(pixelBuffer, 0, resolution, 0, 0, resolution, resolution)
         var newTex: TextureResource? = null
         try {
@@ -891,6 +915,8 @@ private class WallTextureChannel(
             runCatching { newTex?.close() }
             Log.e(TAG_SHADOW, "WallTextureChannel(${wall.name}) update failed: ${t.message}", t)
         }
+        val t2 = System.nanoTime()
+        return (t1 - t0) to (t2 - t1)
     }
 
     fun releaseAll() {

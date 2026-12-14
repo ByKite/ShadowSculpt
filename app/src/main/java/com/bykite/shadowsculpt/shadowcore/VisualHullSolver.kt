@@ -26,6 +26,8 @@ data class SculptureMetrics(
     val voxelCount: Int,
     val carvedRatio: Float,
     val componentCount: Int,
+    val nonManifoldEdgeCount: Int,
+    val nonManifoldVertexCount: Int,
     val hullBridgeVoxelCount: Int,
     val externalBridgeVoxelCount: Int,
     val overhangVoxelCount: Int,
@@ -39,7 +41,11 @@ data class SculptureMetrics(
     val solveTimeMs: Double,
     val meshTimeMs: Double
 ) {
-    val isPrintableSingleBody: Boolean get() = componentCount <= 1 && voxelCount > 0
+    val isWatertightManifold: Boolean
+        get() = componentCount == 1 && nonManifoldEdgeCount == 0 && nonManifoldVertexCount == 0 && voxelCount > 0
+
+    val isPrintableSingleBody: Boolean
+        get() = isWatertightManifold
 }
 
 data class SolvedSculpture(
@@ -133,23 +139,36 @@ object VisualHullSolver {
         if (!working.isEmpty()) {
             val (c0, _) = working.labelComponents6()
             if (c0 > 1) {
-                hullBridgeCount = bridgeWithinHull6(working, hull)
+                hullBridgeCount += bridgeWithinHull6(working, hull)
                 val (c1, _) = working.labelComponents6()
                 if (c1 > 1 && bridgePolicy == BridgePolicy.PRINTABLE_SINGLE_COMPONENT) {
-                    externalBridgeCount = bridgeViaMst6(working, effA, effB, effC)
+                    externalBridgeCount += bridgeViaMst6(working, effA, effB, effC)
                 }
             }
+            // Step 3b: Eliminate any 2x2 diagonal pinch edges or 2x2x2 pinch vertices for strict 2-manifold topology
+            val (hullPinchFixes, extPinchFixes) = repairNonManifoldPinches(
+                volume = working,
+                hull = hull,
+                faceA = effA,
+                faceB = effB,
+                faceC = effC,
+                allowExternalFill = bridgePolicy == BridgePolicy.PRINTABLE_SINGLE_COMPONENT
+            )
+            hullBridgeCount += hullPinchFixes
+            externalBridgeCount += extPinchFixes
         }
 
         val solveEndNs = System.nanoTime()
 
-        // Step 4: Greedy Meshing
+        // Step 4: Conformal (T-junction-free) Greedy Meshing
         val meshStartNs = System.nanoTime()
-        val mesh = GreedyMesher.buildMesh(working)
+        val mesh = GreedyMesher.buildMesh(working, conformal = true)
         val meshEndNs = System.nanoTime()
 
         val finalVoxels = working.voxelCount()
         val (compCount, _) = working.labelComponents6()
+        val nonManifoldEdges = working.countNonManifoldEdges()
+        val nonManifoldVertices = working.countNonManifoldVertices()
         val surface = working.extractSurfaceVoxels()
         val exposedFaces = working.countExposedFaces()
         val naiveTris = exposedFaces * 2
@@ -176,6 +195,8 @@ object VisualHullSolver {
             voxelCount = finalVoxels,
             carvedRatio = carvedRatio,
             componentCount = compCount,
+            nonManifoldEdgeCount = nonManifoldEdges,
+            nonManifoldVertexCount = nonManifoldVertices,
             hullBridgeVoxelCount = hullBridgeCount,
             externalBridgeVoxelCount = externalBridgeCount,
             overhangVoxelCount = working.countUnsupportedOverhangs(),
@@ -281,7 +302,7 @@ object VisualHullSolver {
                 if (countA[idxA] <= 1 || countB[idxB] <= 1) continue
                 if (countC != null && countC[idxC] <= 1) continue
 
-                if (isLocallySimple6(volume, x, y, z)) {
+                if (isLocallySimple6(volume, x, y, z) && preservesLocalManifold(volume, x, y, z)) {
                     volume.set(x, y, z, false)
                     countA[idxA]--
                     countB[idxB]--
@@ -393,6 +414,129 @@ object VisualHullSolver {
         }
 
         return (visited and faceMask) == faceMask
+    }
+
+    /**
+     * Checks whether clearing `(x, y, z)` preserves 2-manifoldness at all 8 incident 2x2x2 corners
+     * (never turns a manifold corner into a 4-face diagonal pinch edge or 2-cone pinch vertex).
+     */
+    private fun preservesLocalManifold(volume: VoxelVolume, x: Int, y: Int, z: Int): Boolean {
+        var beforeBad = 0
+        for (dy in 0..1) {
+            for (dz in 0..1) {
+                for (dx in 0..1) {
+                    if (!volume.isCornerManifold(x + dx, y + dy, z + dz)) beforeBad++
+                }
+            }
+        }
+        volume.set(x, y, z, false)
+        var afterBad = 0
+        for (dy in 0..1) {
+            for (dz in 0..1) {
+                for (dx in 0..1) {
+                    if (!volume.isCornerManifold(x + dx, y + dy, z + dz)) afterBad++
+                }
+            }
+        }
+        volume.set(x, y, z, true)
+        return afterBad <= beforeBad
+    }
+
+    /**
+     * Eliminates residual 2x2 axial pinch edges and 2x2x2 pinch vertices by filling the minimum
+     * empty voxel at each non-manifold corner. Always prefers voxels inside [hull] (zero shadow
+     * distortion); falls back to minimal external fill only when [allowExternalFill] is enabled.
+     */
+    private fun repairNonManifoldPinches(
+        volume: VoxelVolume,
+        hull: VoxelVolume,
+        faceA: SilhouetteGrid,
+        faceB: SilhouetteGrid,
+        faceC: SilhouetteGrid?,
+        allowExternalFill: Boolean
+    ): Pair<Int, Int> {
+        val n = volume.size
+        var hullAdded = 0
+        var externalAdded = 0
+
+        repeat(64) {
+            var changed = false
+            for (vy in 0..n) {
+                for (vz in 0..n) {
+                    for (vx in 0..n) {
+                        if (volume.isCornerManifold(vx, vy, vz)) continue
+
+                        var bestX = -1
+                        var bestY = -1
+                        var bestZ = -1
+                        var bestScore = Int.MAX_VALUE
+                        var bestInHull = false
+
+                        for (oy in 0..1) {
+                            val cy = vy + oy - 1
+                            if (cy !in 0 until n) continue
+                            for (oz in 0..1) {
+                                val cz = vz + oz - 1
+                                if (cz !in 0 until n) continue
+                                for (ox in 0..1) {
+                                    val cx = vx + ox - 1
+                                    if (cx !in 0 until n) continue
+                                    if (volume.get(cx, cy, cz)) continue
+
+                                    val inHull = hull.get(cx, cy, cz)
+                                    if (!inHull && !allowExternalFill) continue
+
+                                    var beforeBad = 0
+                                    for (dy in 0..1) for (dz in 0..1) for (dx in 0..1) {
+                                        if (!volume.isCornerManifold(cx + dx, cy + dy, cz + dz)) beforeBad++
+                                    }
+                                    volume.set(cx, cy, cz, true)
+                                    val fixesTarget = volume.isCornerManifold(vx, vy, vz)
+                                    var afterBad = 0
+                                    for (dy in 0..1) for (dz in 0..1) for (dx in 0..1) {
+                                        if (!volume.isCornerManifold(cx + dx, cy + dy, cz + dz)) afterBad++
+                                    }
+                                    volume.set(cx, cy, cz, false)
+
+                                    // Prefer voxels 6-adjacent to an occupied voxel inside this 2x2x2 cell
+                                    // so multi-step 3D antipodal vertex pinches bridge along shortest face paths.
+                                    val adjInCell =
+                                        volume.get(vx + (1 - ox) - 1, cy, cz) ||
+                                        volume.get(cx, vy + (1 - oy) - 1, cz) ||
+                                        volume.get(cx, cy, vz + (1 - oz) - 1)
+
+                                    var shadowPenalty = 0
+                                    if (!faceA.get(cx, cy)) shadowPenalty++
+                                    if (!faceB.get(cz, cy)) shadowPenalty++
+                                    if (faceC != null && !faceC.get(cx, cz)) shadowPenalty++
+
+                                    val hullPenalty = if (inHull) 0 else 1000
+                                    val deltaBad = afterBad - beforeBad
+                                    val fixPenalty = if (fixesTarget) 0 else 200
+                                    val adjPenalty = if (adjInCell) 0 else 25
+                                    val score = hullPenalty + fixPenalty + shadowPenalty * 40 + adjPenalty + deltaBad * 10
+                                    if (score < bestScore) {
+                                        bestScore = score
+                                        bestX = cx
+                                        bestY = cy
+                                        bestZ = cz
+                                        bestInHull = inHull
+                                    }
+                                }
+                            }
+                        }
+
+                        if (bestX >= 0) {
+                            volume.set(bestX, bestY, bestZ, true)
+                            if (bestInHull) hullAdded++ else externalAdded++
+                            changed = true
+                        }
+                    }
+                }
+            }
+            if (!changed) return hullAdded to externalAdded
+        }
+        return hullAdded to externalAdded
     }
 
     /**

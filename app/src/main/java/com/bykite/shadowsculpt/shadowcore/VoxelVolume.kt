@@ -279,7 +279,124 @@ class VoxelVolume(
         return compCount to labels
     }
 
+    /**
+     * Checks whether the 2x2x2 voxel neighborhood around integer corner `(vx, vy, vz)` in `0..size`
+     * forms a locally valid 2-manifold surface (both occupied and empty subsets are 6-connected in
+     * the 2x2x2 cell, ruling out all 4-face diagonal pinch edges and 2-cone pinch vertices).
+     */
+    fun isCornerManifold(vx: Int, vy: Int, vz: Int): Boolean {
+        var mask = 0
+        for (oy in 0..1) {
+            val y = vy + oy - 1
+            for (oz in 0..1) {
+                val z = vz + oz - 1
+                for (ox in 0..1) {
+                    val x = vx + ox - 1
+                    if (get(x, y, z)) {
+                        mask = mask or (1 shl ((oy shl 2) or (oz shl 1) or ox))
+                    }
+                }
+            }
+        }
+        return MANIFOLD_VERTEX_LUT[mask]
+    }
+
+    /**
+     * Counts non-manifold axial diagonal pinch edges (2x2 axial cross-sections in checkerboard
+     * pattern where 4 exposed voxel faces share a single edge).
+     */
+    fun countNonManifoldEdges(): Int {
+        var count = 0
+        // Edges parallel to X (2x2 cross-section in YZ)
+        for (x in 0 until size) {
+            for (y in 0 until size - 1) {
+                for (z in 0 until size - 1) {
+                    val a = get(x, y, z)
+                    val b = get(x, y + 1, z)
+                    val c = get(x, y, z + 1)
+                    val d = get(x, y + 1, z + 1)
+                    if ((a && d && !b && !c) || (b && c && !a && !d)) count++
+                }
+            }
+        }
+        // Edges parallel to Y (2x2 cross-section in XZ)
+        for (y in 0 until size) {
+            for (x in 0 until size - 1) {
+                for (z in 0 until size - 1) {
+                    val a = get(x, y, z)
+                    val b = get(x + 1, y, z)
+                    val c = get(x, y, z + 1)
+                    val d = get(x + 1, y, z + 1)
+                    if ((a && d && !b && !c) || (b && c && !a && !d)) count++
+                }
+            }
+        }
+        // Edges parallel to Z (2x2 cross-section in XY)
+        for (z in 0 until size) {
+            for (x in 0 until size - 1) {
+                for (y in 0 until size - 1) {
+                    val a = get(x, y, z)
+                    val b = get(x + 1, y, z)
+                    val c = get(x, y + 1, z)
+                    val d = get(x + 1, y + 1, z)
+                    if ((a && d && !b && !c) || (b && c && !a && !d)) count++
+                }
+            }
+        }
+        return count
+    }
+
+    /**
+     * Counts non-manifold grid vertices (2x2x2 corners where the surface fails to be a single disk).
+     */
+    fun countNonManifoldVertices(): Int {
+        var count = 0
+        for (vy in 0..size) {
+            for (vz in 0..size) {
+                for (vx in 0..size) {
+                    if (!isCornerManifold(vx, vy, vz)) count++
+                }
+            }
+        }
+        return count
+    }
+
     companion object {
+        /**
+         * Exact 256-entry LUT for 2x2x2 voxel corner 2-manifoldness.
+         * Bit index = `(oy shl 2) | (oz shl 1) | ox`.
+         */
+        val MANIFOLD_VERTEX_LUT: BooleanArray = BooleanArray(256) { mask ->
+            if (mask == 0 || mask == 0xFF) {
+                true
+            } else {
+                is2x2x2Subset6Connected(mask) && is2x2x2Subset6Connected(mask xor 0xFF)
+            }
+        }
+
+        private fun is2x2x2Subset6Connected(subsetMask: Int): Boolean {
+            if (subsetMask == 0) return true
+            val firstBit = Integer.numberOfTrailingZeros(subsetMask)
+            var visited = 1 shl firstBit
+            var frontier = visited
+            while (frontier != 0) {
+                var next = 0
+                var f = frontier
+                while (f != 0) {
+                    val bit = Integer.numberOfTrailingZeros(f)
+                    f = f and (f - 1)
+                    val n1 = 1 shl (bit xor 1)
+                    val n2 = 1 shl (bit xor 2)
+                    val n4 = 1 shl (bit xor 4)
+                    if ((subsetMask and n1) != 0 && (visited and n1) == 0) { visited = visited or n1; next = next or n1 }
+                    if ((subsetMask and n2) != 0 && (visited and n2) == 0) { visited = visited or n2; next = next or n2 }
+                    if ((subsetMask and n4) != 0 && (visited and n4) == 0) { visited = visited or n4; next = next or n4 }
+                }
+                frontier = next
+            }
+            return visited == subsetMask
+        }
+
         fun packCoord(x: Int, y: Int, z: Int): Int =
             (x and 0xFF) or ((y and 0xFF) shl 8) or ((z and 0xFF) shl 16)
 

@@ -64,6 +64,20 @@ class ShadowSculptApplication : Application() {
                             val dr = intent.getFloatExtra("droll", 0f)
                             ShadowSculptStore.rotateByDelta(dy, dp, dr)
                         }
+                        "drag_solve" -> {
+                            // Incremental 2-DOF spatial drag simulation (exercises rotateByDelta + magnetic soft-snap without jumping via align)
+                            val steps = intent.getIntExtra("steps", 12).coerceIn(4, 30)
+                            repeat(steps) { idx ->
+                                val cur = ShadowSculptStore.state.value
+                                if (!cur.alignment.isLocked) {
+                                    val rem = (steps - idx).coerceAtLeast(1)
+                                    ShadowSculptStore.rotateByDelta(
+                                        deltaYawDeg = -cur.yawDeg / rem,
+                                        deltaPitchDeg = -cur.pitchDeg / rem
+                                    )
+                                }
+                            }
+                        }
                         "morph90" -> ShadowSculptStore.triggerMagicMorph90()
                         "align" -> ShadowSculptStore.alignToIdentity()
                         "scramble" -> ShadowSculptStore.scrambleCurrentLevel()
@@ -119,12 +133,14 @@ class ShadowSculptApplication : Application() {
                         "PROBE_STATE cmd=$cmd pid=${Process.myPid()} heapMb=${"%.1f".format(Locale.US, heapMb)} " +
                             "mode=${st.mode.name} level=${st.currentLevel.blueprint.id} unlocked=${st.unlockedLevelIds.size} " +
                             "rev=${st.sculptureRevision} yaw=${"%.1f".format(Locale.US, st.yawDeg)} pitch=${"%.1f".format(Locale.US, st.pitchDeg)} " +
+                            "morph=${st.morphTargetYawDeg?.let { "%.0f".format(Locale.US, it) } ?: "none"} " +
                             "mat=${st.materialPreset.name} carve=${st.carvingMode.name} " +
                             "canUndo=${st.canUndo} canRedo=${st.canRedo} " +
                             "matchA=${(st.alignment.wallAMatchA * 100).toInt()}% " +
                             "matchB=${(st.alignment.wallBMatchB * 100).toInt()}% " +
                             "swap90=${(st.alignment.wallAMatchSwappedB * 100).toInt()}% " +
                             "locked=${st.alignment.isLocked} vox=${m.voxelCount} comp=${m.componentCount} " +
+                            "nmE=${m.nonManifoldEdgeCount} nmV=${m.nonManifoldVertexCount} manifold=${m.isWatertightManifold} " +
                             "tris=${m.greedyTriangleCount} red=${"%.1f".format(Locale.US, m.meshReductionRatio * 100f)}%"
                     )
                 }

@@ -207,7 +207,7 @@ private fun PuzzleLeftContent(state: ShadowSculptUiState) {
             Text(
                 text = guidance,
                 color = if (state.alignment.combinedScore >= 0.80f) GalleryPalette.ChampagneGold else GalleryPalette.MutedStoneText,
-                fontSize = 10.sp,
+                fontSize = 11.sp,
                 fontWeight = FontWeight.Medium
             )
         }
@@ -389,7 +389,7 @@ private fun LevelCatalogRow(
                 Text(
                     text = "${level.wing.displayNameZh} · ${level.blueprint.subtitle}",
                     color = GalleryPalette.DimStoneText,
-                    fontSize = 10.sp,
+                    fontSize = 11.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -398,7 +398,7 @@ private fun LevelCatalogRow(
         Text(
             text = if (unlocked) "✓ 已点亮" else "★".repeat(level.difficultyStars),
             color = if (unlocked) GalleryPalette.EmeraldValid else GalleryPalette.MutedStoneText,
-            fontSize = 10.sp,
+            fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold
         )
     }
