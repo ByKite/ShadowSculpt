@@ -5,6 +5,9 @@ import android.util.Log
 import com.bykite.shadowsculpt.shadowcore.BridgePolicy
 import com.bykite.shadowsculpt.shadowcore.CarvingMode
 import com.bykite.shadowsculpt.shadowcore.CuratedLevel
+import com.bykite.shadowsculpt.shadowcore.GallerySoundCue
+import com.bykite.shadowsculpt.shadowcore.GallerySoundSink
+import com.bykite.shadowsculpt.shadowcore.GreedyMesher
 import com.bykite.shadowsculpt.shadowcore.LiveAlignmentStatus
 import com.bykite.shadowsculpt.shadowcore.PresetCatalog
 import com.bykite.shadowsculpt.shadowcore.Rotation3
@@ -16,6 +19,7 @@ import com.bykite.shadowsculpt.shadowcore.SoftShadowProjector
 import com.bykite.shadowsculpt.shadowcore.SolvedSculpture
 import com.bykite.shadowsculpt.shadowcore.StlExporter
 import com.bykite.shadowsculpt.shadowcore.VisualHullSolver
+import com.bykite.shadowsculpt.shadowcore.VoxelMesh
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,6 +29,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.exp
+import kotlin.math.hypot
+import kotlin.math.max
 import kotlin.math.sqrt
 
 const val TAG_SHADOW = "ShadowSculpt"
@@ -42,16 +49,30 @@ enum class GalleryMaterialPreset(
     val roughness: Float,
     val metallic: Float
 ) {
-    PLASTER("白石膏", "美术馆哑光石膏", 0xF2EDE4, 0.78f, 0.02f),
-    GILDED_BRONZE("鎏金铜", "拉丝香槟古铜", 0xD9AD5B, 0.28f, 0.88f),
-    CELADON_JADE("青瓷玉", "宋韵温润青瓷", 0x86C7BC, 0.24f, 0.12f),
-    OBSIDIAN("黑曜石", "抛光玄墨石材", 0x262A34, 0.18f, 0.45f)
+    PLASTER("白石膏", "美术馆哑光石膏", 0xF2EDE4, 0.76f, 0.02f),
+    GILDED_BRONZE("鎏金铜", "拉丝香槟古铜", 0xD9AD5B, 0.30f, 0.68f),
+    CELADON_JADE("青瓷玉", "宋韵温润青瓷", 0x86C7BC, 0.22f, 0.06f),
+    OBSIDIAN("黑曜石", "抛光玄墨石材", 0x262A34, 0.16f, 0.34f)
 }
 
 enum class WorkshopFaceTab(val labelZh: String) {
     FACE_B("B 面 · 青瓷"),
-    FACE_C("C 面 · 月银地幕")
+    FACE_C("C 面 · 月银")
 }
+
+enum class StageTapTarget {
+    SCULPTURE,
+    WALL_A,
+    WALL_B,
+    WALL_C
+}
+
+data class MagicTourBeat(
+    val stepIndex: Int,
+    val totalSteps: Int,
+    val durationMs: Long,
+    val captionZh: String
+)
 
 data class WorkshopSnapshot(
     val faceA: SilhouetteGrid,
@@ -75,6 +96,7 @@ data class ShadowSculptUiState(
     val carvingMode: CarvingMode = CarvingMode.SCULPTED,
     val materialPreset: GalleryMaterialPreset = GalleryMaterialPreset.PLASTER,
     val solved: SolvedSculpture,
+    val displayMesh: VoxelMesh = solved.mesh,
     val sculptureRevision: Long = 1L,
     val yawDeg: Float = 0f,
     val pitchDeg: Float = 0f,
@@ -89,11 +111,21 @@ data class ShadowSculptUiState(
     val showTargetHints: Boolean = true,
     val workshopEraseMode: Boolean = false,
     val workshopBrushRadius: Int = 1,
+    val workshopMirrorX: Boolean = false,
     val rightFaceTab: WorkshopFaceTab = WorkshopFaceTab.FACE_B,
     val undoHistory: List<WorkshopSnapshot> = emptyList(),
     val redoHistory: List<WorkshopSnapshot> = emptyList(),
     val lastExportMessage: String? = null,
-    val lastExportFilePath: String? = null
+    val lastExportFilePath: String? = null,
+    val magicTourActive: Boolean = false,
+    val magicTourStep: Int = 0,
+    val magicTourCaptionZh: String? = null,
+    val hasSolvedScrambledOnce: Boolean = false,
+    val onboardingDismissed: Boolean = false,
+    val soundMuted: Boolean = false,
+    val topologyDrawerExpanded: Boolean = false,
+    val angularVelYawDegPerSec: Float = 0f,
+    val angularVelPitchDegPerSec: Float = 0f
 ) {
     val currentLevel: CuratedLevel
         get() = PresetCatalog.levels[currentLevelIndex.coerceIn(0, PresetCatalog.levels.lastIndex)]
@@ -106,6 +138,9 @@ data class ShadowSculptUiState(
 
     val canRedo: Boolean
         get() = redoHistory.isNotEmpty()
+
+    val hasActiveInertia: Boolean
+        get() = abs(angularVelYawDegPerSec) > 1.5f || abs(angularVelPitchDegPerSec) > 1.5f
 }
 
 /**
@@ -116,6 +151,14 @@ data class ShadowSculptUiState(
  */
 object ShadowSculptStore {
 
+    val magicTourBeats: List<MagicTourBeat> = listOf(
+        MagicTourBeat(1, 5, 2500L, "导览 1/5 · 同一座白石膏雕塑，正交双光同现「飞鸟」与「跃鱼」"),
+        MagicTourBeat(2, 5, 3000L, "导览 2/5 · 旋转 90° 实时变影：暖金幕飞鸟当场幻化跃鱼"),
+        MagicTourBeat(3, 5, 3000L, "导览 3/5 · 拉丝鎏金铜：东方一体汉字双影「空 ↔ 间」"),
+        MagicTourBeat(4, 5, 3300L, "导览 4/5 · 宋韵青瓷三束正交光：三字奇观「G · E · B」"),
+        MagicTourBeat(5, 5, 3200L, "导览 5/5 · 造物工坊双画板实时重雕：闭水流形 0 缺陷 STL")
+    )
+
     private val _state: MutableStateFlow<ShadowSculptUiState> = MutableStateFlow(createInitialState())
     val state: StateFlow<ShadowSculptUiState> = _state.asStateFlow()
 
@@ -123,10 +166,39 @@ object ShadowSculptStore {
     private var storage: ShadowSculptStorage? = null
 
     @Volatile
+    private var soundSink: GallerySoundSink = GallerySoundSink.NO_OP
+
+    @Volatile
     private var strokeActive: Boolean = false
 
     @Volatile
     private var strokeCheckpointPushed: Boolean = false
+
+    @Volatile
+    private var strokeStartedCompatible: Boolean = true
+
+    @Volatile
+    private var proximityBand: Int = 0
+
+    @Volatile
+    private var tourSavedDraft: WorkshopSnapshot? = null
+
+    @Volatile
+    private var tourSavedDirty: Boolean = false
+
+    private fun buildDisplayMesh(solved: SolvedSculpture): VoxelMesh =
+        if (solved.volume.isEmpty()) VoxelMesh.empty()
+        else GreedyMesher.buildMesh(solved.volume, conformal = true, bakeAo = true)
+
+    private fun emitSound(cue: GallerySoundCue, muted: Boolean = _state.value.soundMuted) {
+        if (!muted) {
+            runCatching { soundSink.play(cue) }
+        }
+    }
+
+    fun attachSoundSink(sink: GallerySoundSink) {
+        soundSink = sink
+    }
 
     private fun createInitialState(): ShadowSculptUiState {
         val hero = PresetCatalog.levels.first()
@@ -138,11 +210,11 @@ object ShadowSculptStore {
             carvingMode = bp.carvingMode,
             bridgePolicy = BridgePolicy.PRINTABLE_SINGLE_COMPONENT
         )
-        // Start hero exhibit aligned at 0 deg so opening frame showcases Bird + Fish immediately
+        val displayMesh = buildDisplayMesh(solved)
         val alignment = SoftShadowProjector.evaluateLiveAlignment(solved, Rotation3.IDENTITY)
         safeLog(
             "InitStore level=${bp.id} vox=${solved.metrics.voxelCount} tris=${solved.metrics.greedyTriangleCount} " +
-                "red=${"%.1f".format(Locale.US, solved.metrics.meshReductionRatio * 100f)}% " +
+                "aoTris=${displayMesh.triangleCount} red=${"%.1f".format(Locale.US, solved.metrics.meshReductionRatio * 100f)}% " +
                 "solveMs=${"%.2f".format(Locale.US, solved.metrics.solveTimeMs + solved.metrics.meshTimeMs)}"
         )
         return ShadowSculptUiState(
@@ -156,6 +228,7 @@ object ShadowSculptStore {
             carvingMode = bp.carvingMode,
             materialPreset = GalleryMaterialPreset.PLASTER,
             solved = solved,
+            displayMesh = displayMesh,
             sculptureRevision = 1L,
             yawDeg = 0f,
             pitchDeg = 0f,
@@ -167,10 +240,6 @@ object ShadowSculptStore {
         )
     }
 
-    /**
-     * Attaches persistent storage and restores previously saved gallery progress / custom workshop blueprint.
-     * On fresh launch (empty storage), preserves the default Hero Exhibit opening state.
-     */
     fun attachStorage(newStorage: ShadowSculptStorage, restoreIfPresent: Boolean = true) {
         storage = newStorage
         if (!restoreIfPresent) return
@@ -197,8 +266,10 @@ object ShadowSculptStore {
             carvingMode = carving,
             bridgePolicy = BridgePolicy.PRINTABLE_SINGLE_COMPONENT
         )
+        val displayMesh = buildDisplayMesh(solved)
         val alignment = SoftShadowProjector.evaluateLiveAlignment(solved, Rotation3.IDENTITY)
         val unlocked = restored.unlockedLevelIds + PresetCatalog.levels.first().blueprint.id
+        proximityBand = 0
 
         _state.update { cur ->
             cur.copy(
@@ -216,6 +287,7 @@ object ShadowSculptStore {
                 carvingMode = carving,
                 materialPreset = restored.materialPreset,
                 solved = solved,
+                displayMesh = displayMesh,
                 sculptureRevision = cur.sculptureRevision + 1L,
                 yawDeg = 0f,
                 pitchDeg = 0f,
@@ -227,7 +299,14 @@ object ShadowSculptStore {
                 autoTurntable = false,
                 morphTargetYawDeg = null,
                 undoHistory = emptyList(),
-                redoHistory = emptyList()
+                redoHistory = emptyList(),
+                soundMuted = restored.soundMuted,
+                hasSolvedScrambledOnce = restored.hasSolvedScrambledOnce,
+                magicTourActive = false,
+                magicTourStep = 0,
+                magicTourCaptionZh = null,
+                angularVelYawDegPerSec = 0f,
+                angularVelPitchDegPerSec = 0f
             )
         }
         safeLog(
@@ -240,12 +319,16 @@ object ShadowSculptStore {
         storage?.clear()
         strokeActive = false
         strokeCheckpointPushed = false
+        proximityBand = 0
+        tourSavedDraft = null
+        tourSavedDirty = false
         val fresh = createInitialState().copy(sculptureRevision = _state.value.sculptureRevision + 1L)
         _state.value = fresh
         safeLog("Action resetAllProgress completed")
     }
 
     private fun persistState(st: ShadowSculptUiState) {
+        if (st.magicTourActive) return
         val target = storage ?: return
         val activeDraft = if (st.mode == AppMode.WORKSHOP && st.workshopDirty) {
             WorkshopSnapshot(st.faceA, st.faceB, if (st.triAxisEnabled) st.faceC else null, st.triAxisEnabled)
@@ -273,12 +356,281 @@ object ShadowSculptStore {
                 materialPreset = st.materialPreset,
                 carvingMode = st.carvingMode,
                 puzzleChallengeMode = st.puzzleChallengeMode,
-                customWorkshopBlueprint = customBp
+                customWorkshopBlueprint = customBp,
+                soundMuted = st.soundMuted,
+                hasSolvedScrambledOnce = st.hasSolvedScrambledOnce
             )
         )
     }
 
+    // -------------------------------------------------------------------------
+    // 15-Second 5-Beat Magic Showcase Tour
+    // -------------------------------------------------------------------------
+
+    fun toggleMagicTour() {
+        if (_state.value.magicTourActive) {
+            cancelMagicTour(reason = "toggle_stop", completed = false)
+        } else {
+            startMagicTour()
+        }
+    }
+
+    fun startMagicTour() {
+        strokeActive = false
+        strokeCheckpointPushed = false
+        val cur = _state.value
+        tourSavedDraft = if (cur.mode == AppMode.WORKSHOP && cur.workshopDirty) {
+            cur.toWorkshopSnapshot()
+        } else {
+            cur.workshopDraft
+        }
+        tourSavedDirty = cur.workshopDirty
+        _state.update {
+            it.copy(
+                magicTourActive = true,
+                magicTourStep = 0,
+                magicTourCaptionZh = magicTourBeats.first().captionZh,
+                autoTurntable = false,
+                morphTargetYawDeg = null,
+                angularVelYawDegPerSec = 0f,
+                angularVelPitchDegPerSec = 0f
+            )
+        }
+        safeLog("TourStarted beats=${magicTourBeats.size}")
+        applyMagicTourBeat(1)
+    }
+
+    fun applyMagicTourBeat(stepIndex: Int) {
+        val cur = _state.value
+        if (!cur.magicTourActive) return
+        val beat = magicTourBeats.firstOrNull { it.stepIndex == stepIndex } ?: return
+        safeLog("TourBeat step=$stepIndex/${beat.totalSteps}")
+
+        when (stepIndex) {
+            1 -> {
+                // Hero 0° Bird <-> Fish in Museum Plaster
+                applyTourExhibit(
+                    levelIndex = 0,
+                    material = GalleryMaterialPreset.PLASTER,
+                    carving = CarvingMode.SCULPTED,
+                    caption = beat.captionZh,
+                    step = 1
+                )
+            }
+            2 -> {
+                // Smooth 90° Magic Swap Morph
+                _state.update {
+                    it.copy(
+                        magicTourStep = 2,
+                        magicTourCaptionZh = beat.captionZh,
+                        autoTurntable = false,
+                        pitchDeg = 0f,
+                        rollDeg = 0f,
+                        morphTargetYawDeg = 90f,
+                        angularVelYawDegPerSec = 0f,
+                        angularVelPitchDegPerSec = 0f
+                    )
+                }
+                emitSound(GallerySoundCue.MORPH_SWOOSH)
+            }
+            3 -> {
+                // Calligraphy 空 <-> 间 in Brushed Gilded Bronze
+                applyTourExhibit(
+                    levelIndex = 1,
+                    material = GalleryMaterialPreset.GILDED_BRONZE,
+                    carving = CarvingMode.SCULPTED,
+                    caption = beat.captionZh,
+                    step = 3
+                )
+                emitSound(GallerySoundCue.UI_SOFT_TICK)
+            }
+            4 -> {
+                // Tri-axis showstopper G · E · B (Level #13, index 12) in Celadon Jade
+                val gebIdx = PresetCatalog.levels.indexOfFirst { it.blueprint.id == "geb_monogram" }
+                    .takeIf { it >= 0 } ?: PresetCatalog.levels.lastIndex
+                applyTourExhibit(
+                    levelIndex = gebIdx,
+                    material = GalleryMaterialPreset.CELADON_JADE,
+                    carving = CarvingMode.SCULPTED,
+                    caption = beat.captionZh,
+                    step = 4,
+                    enableTurntable = true
+                )
+                emitSound(GallerySoundCue.SHADOW_LOCK_CHORD)
+            }
+            5 -> {
+                // Live Workshop Preview (Heart <-> Bolt) without touching user's saved workshopDraft
+                val heart = PresetCatalog.workshopStamps.firstOrNull { it.id == "heart" }?.grid
+                    ?: PresetCatalog.levels[2].blueprint.faceA
+                val bolt = PresetCatalog.workshopStamps.firstOrNull { it.id == "bolt" }?.grid
+                    ?: PresetCatalog.levels[2].blueprint.faceB
+                val solved = VisualHullSolver.solve(
+                    faceA = heart,
+                    faceB = bolt,
+                    faceC = null,
+                    carvingMode = CarvingMode.SCULPTED,
+                    bridgePolicy = BridgePolicy.PRINTABLE_SINGLE_COMPONENT
+                )
+                val displayMesh = buildDisplayMesh(solved)
+                val align = SoftShadowProjector.evaluateLiveAlignment(solved, Rotation3.IDENTITY)
+                _state.update {
+                    it.copy(
+                        mode = AppMode.WORKSHOP,
+                        magicTourStep = 5,
+                        magicTourCaptionZh = beat.captionZh,
+                        faceA = heart,
+                        faceB = bolt,
+                        faceC = null,
+                        triAxisEnabled = false,
+                        lightAEnabled = true,
+                        lightBEnabled = true,
+                        lightCEnabled = false,
+                        carvingMode = CarvingMode.SCULPTED,
+                        materialPreset = GalleryMaterialPreset.GILDED_BRONZE,
+                        solved = solved,
+                        displayMesh = displayMesh,
+                        sculptureRevision = it.sculptureRevision + 1L,
+                        yawDeg = 0f,
+                        pitchDeg = 0f,
+                        rollDeg = 0f,
+                        alignment = align,
+                        autoTurntable = false,
+                        morphTargetYawDeg = null,
+                        rightFaceTab = WorkshopFaceTab.FACE_B,
+                        workshopDraft = tourSavedDraft,
+                        workshopDirty = tourSavedDirty
+                    )
+                }
+                emitSound(GallerySoundCue.CHISEL_TAP)
+            }
+        }
+    }
+
+    private fun applyTourExhibit(
+        levelIndex: Int,
+        material: GalleryMaterialPreset,
+        carving: CarvingMode,
+        caption: String,
+        step: Int,
+        enableTurntable: Boolean = false
+    ) {
+        val safeIdx = levelIndex.coerceIn(0, PresetCatalog.levels.lastIndex)
+        val bp = PresetCatalog.levels[safeIdx].blueprint
+        val solved = VisualHullSolver.solve(
+            faceA = bp.faceA,
+            faceB = bp.faceB,
+            faceC = bp.faceC,
+            carvingMode = carving,
+            bridgePolicy = BridgePolicy.PRINTABLE_SINGLE_COMPONENT
+        )
+        val displayMesh = buildDisplayMesh(solved)
+        val align = SoftShadowProjector.evaluateLiveAlignment(solved, Rotation3.IDENTITY)
+        _state.update {
+            it.copy(
+                mode = AppMode.PUZZLE,
+                currentLevelIndex = safeIdx,
+                magicTourStep = step,
+                magicTourCaptionZh = caption,
+                faceA = bp.faceA,
+                faceB = bp.faceB,
+                faceC = bp.faceC,
+                triAxisEnabled = bp.isTriAxis,
+                carvingMode = carving,
+                materialPreset = material,
+                solved = solved,
+                displayMesh = displayMesh,
+                sculptureRevision = it.sculptureRevision + 1L,
+                yawDeg = 0f,
+                pitchDeg = 0f,
+                rollDeg = 0f,
+                alignment = align,
+                lightAEnabled = true,
+                lightBEnabled = true,
+                lightCEnabled = bp.isTriAxis,
+                autoTurntable = enableTurntable,
+                morphTargetYawDeg = null,
+                justUnlockedLevelTitle = null,
+                angularVelYawDegPerSec = 0f,
+                angularVelPitchDegPerSec = 0f
+            )
+        }
+    }
+
+    fun cancelMagicTour(
+        reason: String = "user_input",
+        completed: Boolean = false,
+        preserveWorkshopEdit: Boolean = false
+    ) {
+        val cur = _state.value
+        if (!cur.magicTourActive) return
+        val savedDraft = tourSavedDraft
+        val savedDirty = tourSavedDirty
+        tourSavedDraft = null
+        tourSavedDirty = false
+
+        safeLog("TourStopped reason=$reason completed=$completed")
+
+        if (completed) {
+            // Return cleanly to Hero Exhibit 0° in Plaster, keeping user's workshopDraft intact
+            val heroBp = PresetCatalog.levels.first().blueprint
+            val solved = VisualHullSolver.solve(
+                faceA = heroBp.faceA,
+                faceB = heroBp.faceB,
+                faceC = heroBp.faceC,
+                carvingMode = heroBp.carvingMode,
+                bridgePolicy = BridgePolicy.PRINTABLE_SINGLE_COMPONENT
+            )
+            val displayMesh = buildDisplayMesh(solved)
+            val align = SoftShadowProjector.evaluateLiveAlignment(solved, Rotation3.IDENTITY)
+            _state.update {
+                it.copy(
+                    mode = AppMode.PUZZLE,
+                    currentLevelIndex = 0,
+                    magicTourActive = false,
+                    magicTourStep = 0,
+                    magicTourCaptionZh = null,
+                    faceA = heroBp.faceA,
+                    faceB = heroBp.faceB,
+                    faceC = heroBp.faceC,
+                    triAxisEnabled = heroBp.isTriAxis,
+                    carvingMode = heroBp.carvingMode,
+                    materialPreset = GalleryMaterialPreset.PLASTER,
+                    solved = solved,
+                    displayMesh = displayMesh,
+                    sculptureRevision = it.sculptureRevision + 1L,
+                    yawDeg = 0f,
+                    pitchDeg = 0f,
+                    rollDeg = 0f,
+                    alignment = align,
+                    lightAEnabled = true,
+                    lightBEnabled = true,
+                    lightCEnabled = heroBp.isTriAxis,
+                    autoTurntable = false,
+                    morphTargetYawDeg = null,
+                    workshopDraft = savedDraft,
+                    workshopDirty = savedDirty
+                )
+            }
+        } else {
+            _state.update {
+                it.copy(
+                    magicTourActive = false,
+                    magicTourStep = 0,
+                    magicTourCaptionZh = null,
+                    autoTurntable = false,
+                    workshopDraft = if (preserveWorkshopEdit) it.workshopDraft else savedDraft,
+                    workshopDirty = if (preserveWorkshopEdit) it.workshopDirty else savedDirty
+                )
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Core Modes, Levels, Gestures & Inertia
+    // -------------------------------------------------------------------------
+
     fun setMode(mode: AppMode) {
+        cancelMagicTour(reason = "set_mode")
         strokeActive = false
         strokeCheckpointPushed = false
         var persisted: ShadowSculptUiState? = null
@@ -286,7 +638,6 @@ object ShadowSculptStore {
             if (cur.mode == mode) return@update cur
             safeLog("Action setMode=$mode")
             val next = if (mode == AppMode.PUZZLE) {
-                // Save independent workshop draft before restoring the active curated puzzle exhibit
                 val savedDraft = if (cur.workshopDirty) {
                     WorkshopSnapshot(cur.faceA, cur.faceB, if (cur.triAxisEnabled) cur.faceC else null, cur.triAxisEnabled)
                 } else {
@@ -303,11 +654,12 @@ object ShadowSculptStore {
                     lightCEnabled = bp.isTriAxis,
                     autoTurntable = false,
                     morphTargetYawDeg = null,
+                    angularVelYawDegPerSec = 0f,
+                    angularVelPitchDegPerSec = 0f,
                     justUnlockedLevelTitle = null
                 )
                 rebuildSculpture(restoredPuzzle, reason = "mode->PUZZLE")
             } else {
-                // Entering WORKSHOP: restore saved draft if present, otherwise seed from active exhibit
                 val draft = cur.workshopDraft
                 if (draft != null) {
                     val restoredWorkshop = cur.copy(
@@ -320,6 +672,8 @@ object ShadowSculptStore {
                         workshopDirty = true,
                         autoTurntable = false,
                         morphTargetYawDeg = null,
+                        angularVelYawDegPerSec = 0f,
+                        angularVelPitchDegPerSec = 0f,
                         justUnlockedLevelTitle = null,
                         rightFaceTab = if (draft.triAxisEnabled) cur.rightFaceTab else WorkshopFaceTab.FACE_B
                     )
@@ -329,6 +683,8 @@ object ShadowSculptStore {
                         mode = AppMode.WORKSHOP,
                         autoTurntable = false,
                         morphTargetYawDeg = null,
+                        angularVelYawDegPerSec = 0f,
+                        angularVelPitchDegPerSec = 0f,
                         justUnlockedLevelTitle = null
                     )
                 }
@@ -337,9 +693,11 @@ object ShadowSculptStore {
             next
         }
         persisted?.let(::persistState)
+        emitSound(GallerySoundCue.UI_SOFT_TICK)
     }
 
     fun setPuzzleChallengeMode(enabled: Boolean) {
+        cancelMagicTour(reason = "challenge_mode")
         var persisted: ShadowSculptUiState? = null
         _state.update { cur ->
             if (cur.puzzleChallengeMode == enabled) return@update cur
@@ -349,6 +707,7 @@ object ShadowSculptStore {
             next
         }
         persisted?.let(::persistState)
+        emitSound(GallerySoundCue.UI_SOFT_TICK)
     }
 
     fun selectNextLevel() {
@@ -358,8 +717,10 @@ object ShadowSculptStore {
     }
 
     fun selectLevel(index: Int, startScrambled: Boolean = false) {
+        cancelMagicTour(reason = "select_level")
         strokeActive = false
         strokeCheckpointPushed = false
+        proximityBand = 0
         val safeIdx = index.coerceIn(0, PresetCatalog.levels.lastIndex)
         val level = PresetCatalog.levels[safeIdx]
         val bp = level.blueprint
@@ -370,6 +731,7 @@ object ShadowSculptStore {
             carvingMode = bp.carvingMode,
             bridgePolicy = BridgePolicy.PRINTABLE_SINGLE_COMPONENT
         )
+        val displayMesh = buildDisplayMesh(solved)
         val yaw = if (startScrambled) bp.scrambleYawDeg else 0f
         val pitch = if (startScrambled) bp.scramblePitchDeg else 0f
         val roll = if (startScrambled) bp.scrambleRollDeg else 0f
@@ -395,6 +757,7 @@ object ShadowSculptStore {
                 workshopDirty = if (cur.mode == AppMode.WORKSHOP) false else cur.workshopDirty,
                 carvingMode = bp.carvingMode,
                 solved = solved,
+                displayMesh = displayMesh,
                 sculptureRevision = cur.sculptureRevision + 1L,
                 yawDeg = yaw,
                 pitchDeg = pitch,
@@ -405,6 +768,8 @@ object ShadowSculptStore {
                 lightCEnabled = bp.isTriAxis,
                 autoTurntable = false,
                 morphTargetYawDeg = null,
+                angularVelYawDegPerSec = 0f,
+                angularVelPitchDegPerSec = 0f,
                 rightFaceTab = if (bp.isTriAxis) cur.rightFaceTab else WorkshopFaceTab.FACE_B,
                 undoHistory = if (cur.mode == AppMode.WORKSHOP) emptyList() else cur.undoHistory,
                 redoHistory = if (cur.mode == AppMode.WORKSHOP) emptyList() else cur.redoHistory,
@@ -414,9 +779,12 @@ object ShadowSculptStore {
             next
         }
         persisted?.let(::persistState)
+        emitSound(GallerySoundCue.UI_SOFT_TICK)
     }
 
     fun scrambleCurrentLevel() {
+        cancelMagicTour(reason = "scramble")
+        proximityBand = 0
         _state.update { cur ->
             val bp = cur.currentLevel.blueprint
             val rot = Rotation3.fromYawPitchRollDeg(bp.scrambleYawDeg, bp.scramblePitchDeg, bp.scrambleRollDeg)
@@ -433,16 +801,21 @@ object ShadowSculptStore {
                 rollDeg = bp.scrambleRollDeg,
                 alignment = align,
                 autoTurntable = false,
-                morphTargetYawDeg = null
+                morphTargetYawDeg = null,
+                angularVelYawDegPerSec = 0f,
+                angularVelPitchDegPerSec = 0f
             )
         }
+        emitSound(GallerySoundCue.UI_SOFT_TICK)
     }
 
     fun alignToIdentity() {
+        cancelMagicTour(reason = "align")
         setAngles(0f, 0f, 0f, stopAnimations = true)
     }
 
     fun triggerMagicMorph90() {
+        cancelMagicTour(reason = "morph90")
         _state.update { cur ->
             val targetYaw = if (abs(normalizeAngle(cur.yawDeg) - 90f) < 15f) 0f else 90f
             safeLog("Action magicMorph90 fromYaw=${cur.yawDeg} toYaw=$targetYaw")
@@ -450,20 +823,102 @@ object ShadowSculptStore {
                 autoTurntable = false,
                 pitchDeg = 0f,
                 rollDeg = 0f,
-                morphTargetYawDeg = targetYaw
+                morphTargetYawDeg = targetYaw,
+                angularVelYawDegPerSec = 0f,
+                angularVelPitchDegPerSec = 0f
             )
         }
+        emitSound(GallerySoundCue.MORPH_SWOOSH)
     }
 
     fun toggleAutoTurntable() {
+        cancelMagicTour(reason = "turntable")
         _state.update { cur ->
             val next = !cur.autoTurntable
             safeLog("Action autoTurntable=$next")
-            cur.copy(autoTurntable = next, morphTargetYawDeg = null)
+            cur.copy(
+                autoTurntable = next,
+                morphTargetYawDeg = null,
+                angularVelYawDegPerSec = 0f,
+                angularVelPitchDegPerSec = 0f
+            )
+        }
+        emitSound(GallerySoundCue.UI_SOFT_TICK)
+    }
+
+    fun clearInertia() {
+        _state.update { cur ->
+            if (!cur.hasActiveInertia) cur
+            else cur.copy(angularVelYawDegPerSec = 0f, angularVelPitchDegPerSec = 0f)
         }
     }
 
-    fun rotateByDelta(deltaYawDeg: Float, deltaPitchDeg: Float, deltaRollDeg: Float = 0f) {
+    fun onDragReleased(velYawDegPerSec: Float, velPitchDegPerSec: Float) {
+        val safeYaw = if (velYawDegPerSec.isFinite()) velYawDegPerSec else 0f
+        val safePitch = if (velPitchDegPerSec.isFinite()) velPitchDegPerSec else 0f
+        val speed = hypot(safeYaw, safePitch)
+
+        _state.update { cur ->
+            if (cur.mode == AppMode.PUZZLE && !cur.alignment.isLocked && !cur.alignment.isSwapped90Locked) {
+                val dist0 = angleDist(cur.yawDeg, cur.pitchDeg, cur.rollDeg, 0f, 0f, 0f)
+                val dist90 = angleDist(cur.yawDeg, cur.pitchDeg, cur.rollDeg, 90f, 0f, 0f)
+                when {
+                    dist0 <= 8.5f && speed < 35f -> {
+                        return@update cur.copy(
+                            morphTargetYawDeg = 0f,
+                            angularVelYawDegPerSec = 0f,
+                            angularVelPitchDegPerSec = 0f
+                        )
+                    }
+                    !cur.triAxisEnabled && dist90 <= 7.5f && speed < 35f -> {
+                        return@update cur.copy(
+                            morphTargetYawDeg = 90f,
+                            angularVelYawDegPerSec = 0f,
+                            angularVelPitchDegPerSec = 0f
+                        )
+                    }
+                }
+            }
+            if (speed >= 18f) {
+                cur.copy(
+                    angularVelYawDegPerSec = safeYaw.coerceIn(-220f, 220f),
+                    angularVelPitchDegPerSec = safePitch.coerceIn(-160f, 160f)
+                )
+            } else {
+                cur.copy(angularVelYawDegPerSec = 0f, angularVelPitchDegPerSec = 0f)
+            }
+        }
+    }
+
+    fun onStageEntityTapped(target: StageTapTarget) {
+        cancelMagicTour(reason = "spatial_tap_${target.name}")
+        clearInertia()
+        when (target) {
+            StageTapTarget.SCULPTURE -> triggerMagicMorph90()
+            StageTapTarget.WALL_A -> setLights(a = !_state.value.lightAEnabled)
+            StageTapTarget.WALL_B -> setLights(b = !_state.value.lightBEnabled)
+            StageTapTarget.WALL_C -> {
+                val cur = _state.value
+                if (cur.triAxisEnabled || cur.lightCEnabled) {
+                    setLights(c = !cur.lightCEnabled)
+                }
+            }
+        }
+    }
+
+    fun dismissOnboarding() {
+        _state.update { it.copy(onboardingDismissed = true) }
+    }
+
+    fun rotateByDelta(
+        deltaYawDeg: Float,
+        deltaPitchDeg: Float,
+        deltaRollDeg: Float = 0f,
+        fromInertia: Boolean = false
+    ) {
+        if (!fromInertia) {
+            cancelMagicTour(reason = "rotate")
+        }
         var shouldPersist: ShadowSculptUiState? = null
         _state.update { cur ->
             var newYaw = normalizeAngle(cur.yawDeg + deltaYawDeg)
@@ -486,8 +941,24 @@ object ShadowSculptStore {
                 }
             }
 
-            val next = applyAnglesToState(cur, newYaw, newPitch, newRoll, stopAnimations = true)
-            if (next.unlockedLevelIds.size != cur.unlockedLevelIds.size) {
+            val next = applyAnglesToState(
+                cur,
+                newYaw,
+                newPitch,
+                newRoll,
+                stopAnimations = !fromInertia
+            ).let { updated ->
+                if (fromInertia && (updated.alignment.isLocked || updated.alignment.isSwapped90Locked)) {
+                    updated.copy(angularVelYawDegPerSec = 0f, angularVelPitchDegPerSec = 0f)
+                } else if (!fromInertia) {
+                    updated.copy(angularVelYawDegPerSec = 0f, angularVelPitchDegPerSec = 0f)
+                } else {
+                    updated
+                }
+            }
+            if (next.unlockedLevelIds.size != cur.unlockedLevelIds.size ||
+                next.hasSolvedScrambledOnce != cur.hasSolvedScrambledOnce
+            ) {
                 shouldPersist = next
             }
             next
@@ -496,6 +967,7 @@ object ShadowSculptStore {
     }
 
     fun setAngles(yawDeg: Float, pitchDeg: Float, rollDeg: Float, stopAnimations: Boolean = true) {
+        if (stopAnimations) cancelMagicTour(reason = "set_angles")
         var shouldPersist: ShadowSculptUiState? = null
         _state.update { cur ->
             val next = applyAnglesToState(
@@ -504,8 +976,12 @@ object ShadowSculptStore {
                 pitchDeg.coerceIn(-89f, 89f),
                 normalizeAngle(rollDeg),
                 stopAnimations
-            )
-            if (next.unlockedLevelIds.size != cur.unlockedLevelIds.size) {
+            ).let {
+                if (stopAnimations) it.copy(angularVelYawDegPerSec = 0f, angularVelPitchDegPerSec = 0f) else it
+            }
+            if (next.unlockedLevelIds.size != cur.unlockedLevelIds.size ||
+                next.hasSolvedScrambledOnce != cur.hasSolvedScrambledOnce
+            ) {
                 shouldPersist = next
             }
             next
@@ -514,31 +990,60 @@ object ShadowSculptStore {
     }
 
     fun stepAnimationFrame(dtSec: Float) {
+        val safeDt = dtSec.coerceIn(0.001f, 0.12f)
         var shouldPersist: ShadowSculptUiState? = null
         _state.update { cur ->
             val morphTarget = cur.morphTargetYawDeg
             val next = if (morphTarget != null) {
                 val diff = shortestAngleDelta(cur.yawDeg, morphTarget)
-                val step = (diff * (dtSec * 6.5f).coerceIn(0.08f, 0.45f))
-                if (abs(diff) < 0.7f) {
+                val step = (diff * (safeDt * 6.5f).coerceIn(0.08f, 0.45f))
+                if (abs(diff) < 0.7f && abs(cur.pitchDeg) < 0.8f) {
                     applyAnglesToState(cur, morphTarget, 0f, 0f, stopAnimations = false)
                         .copy(morphTargetYawDeg = null)
                 } else {
                     applyAnglesToState(
                         cur,
                         normalizeAngle(cur.yawDeg + step),
-                        cur.pitchDeg * 0.85f,
-                        cur.rollDeg * 0.85f,
+                        cur.pitchDeg * 0.82f,
+                        cur.rollDeg * 0.82f,
                         stopAnimations = false
                     )
                 }
             } else if (cur.autoTurntable) {
-                val nextYaw = normalizeAngle(cur.yawDeg + dtSec * 28f)
+                val nextYaw = normalizeAngle(cur.yawDeg + safeDt * 28f)
                 applyAnglesToState(cur, nextYaw, cur.pitchDeg, cur.rollDeg, stopAnimations = false)
+            } else if (cur.hasActiveInertia) {
+                val decay = exp(-6.5f * safeDt)
+                val nextVelY = cur.angularVelYawDegPerSec * decay
+                val nextVelP = cur.angularVelPitchDegPerSec * decay
+                val dy = cur.angularVelYawDegPerSec * safeDt
+                val dp = cur.angularVelPitchDegPerSec * safeDt
+                var newYaw = normalizeAngle(cur.yawDeg + dy)
+                var newPitch = (cur.pitchDeg + dp).coerceIn(-89f, 89f)
+                var newRoll = cur.rollDeg
+                var snapped = false
+                if (cur.mode == AppMode.PUZZLE) {
+                    val d0 = angleDist(newYaw, newPitch, newRoll, 0f, 0f, 0f)
+                    val d90 = angleDist(newYaw, newPitch, newRoll, 90f, 0f, 0f)
+                    when {
+                        d0 <= 5.0f -> { newYaw = 0f; newPitch = 0f; newRoll = 0f; snapped = true }
+                        !cur.triAxisEnabled && d90 <= 4.5f -> { newYaw = 90f; newPitch = 0f; newRoll = 0f; snapped = true }
+                    }
+                }
+                val applied = applyAnglesToState(cur, newYaw, newPitch, newRoll, stopAnimations = false)
+                if (snapped || applied.alignment.isLocked || applied.alignment.isSwapped90Locked ||
+                    (abs(nextVelY) <= 1.5f && abs(nextVelP) <= 1.5f)
+                ) {
+                    applied.copy(angularVelYawDegPerSec = 0f, angularVelPitchDegPerSec = 0f)
+                } else {
+                    applied.copy(angularVelYawDegPerSec = nextVelY, angularVelPitchDegPerSec = nextVelP)
+                }
             } else {
                 cur
             }
-            if (next.unlockedLevelIds.size != cur.unlockedLevelIds.size) {
+            if (next.unlockedLevelIds.size != cur.unlockedLevelIds.size ||
+                next.hasSolvedScrambledOnce != cur.hasSolvedScrambledOnce
+            ) {
                 shouldPersist = next
             }
             next
@@ -547,13 +1052,16 @@ object ShadowSculptStore {
     }
 
     fun adjustScale(scaleFactor: Float) {
+        if (!scaleFactor.isFinite() || scaleFactor <= 0f) return
+        cancelMagicTour(reason = "scale")
         _state.update { cur ->
-            val next = (cur.sculptureScale * scaleFactor).coerceIn(0.65f, 1.45f)
+            val next = (cur.sculptureScale * scaleFactor).coerceIn(0.65f, 1.50f)
             cur.copy(sculptureScale = next)
         }
     }
 
     fun setMaterial(preset: GalleryMaterialPreset) {
+        cancelMagicTour(reason = "material")
         var persisted: ShadowSculptUiState? = null
         _state.update { cur ->
             safeLog("Action setMaterial=${preset.name}")
@@ -562,9 +1070,11 @@ object ShadowSculptStore {
             next
         }
         persisted?.let(::persistState)
+        emitSound(GallerySoundCue.UI_SOFT_TICK)
     }
 
     fun setCarvingMode(mode: CarvingMode) {
+        cancelMagicTour(reason = "carving")
         var persisted: ShadowSculptUiState? = null
         _state.update { cur ->
             if (cur.carvingMode == mode) return@update cur
@@ -573,6 +1083,7 @@ object ShadowSculptStore {
             next
         }
         persisted?.let(::persistState)
+        emitSound(GallerySoundCue.UI_SOFT_TICK)
     }
 
     fun setLights(a: Boolean? = null, b: Boolean? = null, c: Boolean? = null) {
@@ -583,11 +1094,41 @@ object ShadowSculptStore {
             safeLog("Action setLights A=$nextA B=$nextB C=$nextC")
             cur.copy(lightAEnabled = nextA, lightBEnabled = nextB, lightCEnabled = nextC)
         }
+        emitSound(GallerySoundCue.UI_SOFT_TICK)
     }
 
     fun toggleTargetHints() {
         _state.update { cur -> cur.copy(showTargetHints = !cur.showTargetHints) }
+        emitSound(GallerySoundCue.UI_SOFT_TICK)
     }
+
+    fun toggleTopologyDrawer(expanded: Boolean? = null) {
+        _state.update { cur ->
+            cur.copy(topologyDrawerExpanded = expanded ?: !cur.topologyDrawerExpanded)
+        }
+        emitSound(GallerySoundCue.UI_SOFT_TICK)
+    }
+
+    fun toggleSoundMuted(muted: Boolean? = null) {
+        var persisted: ShadowSculptUiState? = null
+        var unmutedNow = false
+        _state.update { cur ->
+            val nextMuted = muted ?: !cur.soundMuted
+            unmutedNow = !nextMuted && cur.soundMuted
+            val next = cur.copy(soundMuted = nextMuted)
+            persisted = next
+            next
+        }
+        persisted?.let {
+            persistState(it)
+            safeLog("Action soundMuted=${it.soundMuted}")
+        }
+        if (unmutedNow) emitSound(GallerySoundCue.UI_SOFT_TICK, muted = false)
+    }
+
+    // -------------------------------------------------------------------------
+    // Workshop Tools, Symmetry, Bresenham Stroke, Nudge & Conflict Resolution
+    // -------------------------------------------------------------------------
 
     fun setWorkshopTool(eraseMode: Boolean? = null, brushRadius: Int? = null) {
         _state.update { cur ->
@@ -596,27 +1137,42 @@ object ShadowSculptStore {
                 workshopBrushRadius = (brushRadius ?: cur.workshopBrushRadius).coerceIn(0, 2)
             )
         }
+        emitSound(GallerySoundCue.UI_SOFT_TICK)
+    }
+
+    fun toggleWorkshopMirrorX() {
+        _state.update { cur -> cur.copy(workshopMirrorX = !cur.workshopMirrorX) }
+        emitSound(GallerySoundCue.UI_SOFT_TICK)
     }
 
     fun setRightFaceTab(tab: WorkshopFaceTab) {
         _state.update { cur -> cur.copy(rightFaceTab = tab) }
+        emitSound(GallerySoundCue.UI_SOFT_TICK)
     }
 
     fun beginWorkshopStroke() {
+        cancelMagicTour(reason = "workshop_stroke", preserveWorkshopEdit = true)
         strokeActive = true
         strokeCheckpointPushed = false
+        strokeStartedCompatible = _state.value.solved.compatibility.isCompatible
     }
 
     fun endWorkshopStroke() {
         val wasPushed = strokeCheckpointPushed
+        val startedOk = strokeStartedCompatible
         strokeActive = false
         strokeCheckpointPushed = false
+        val st = _state.value
         if (wasPushed) {
-            persistState(_state.value)
+            persistState(st)
+            if (startedOk && !st.solved.compatibility.isCompatible) {
+                emitSound(GallerySoundCue.CONFLICT_WOOD_PULSE)
+            }
         }
     }
 
     fun undoWorkshop() {
+        cancelMagicTour(reason = "undo", preserveWorkshopEdit = true)
         strokeActive = false
         strokeCheckpointPushed = false
         var persisted: ShadowSculptUiState? = null
@@ -639,10 +1195,14 @@ object ShadowSculptStore {
             persisted = next
             next
         }
-        persisted?.let(::persistState)
+        persisted?.let {
+            persistState(it)
+            emitSound(GallerySoundCue.UI_SOFT_TICK)
+        }
     }
 
     fun redoWorkshop() {
+        cancelMagicTour(reason = "redo", preserveWorkshopEdit = true)
         strokeActive = false
         strokeCheckpointPushed = false
         var persisted: ShadowSculptUiState? = null
@@ -665,10 +1225,14 @@ object ShadowSculptStore {
             persisted = next
             next
         }
-        persisted?.let(::persistState)
+        persisted?.let {
+            persistState(it)
+            emitSound(GallerySoundCue.UI_SOFT_TICK)
+        }
     }
 
     fun toggleTriAxisWorkshop(enabled: Boolean) {
+        cancelMagicTour(reason = "tri_axis", preserveWorkshopEdit = true)
         strokeActive = false
         strokeCheckpointPushed = false
         var persisted: ShadowSculptUiState? = null
@@ -688,21 +1252,46 @@ object ShadowSculptStore {
             persisted = next
             next
         }
-        persisted?.let(::persistState)
+        persisted?.let {
+            persistState(it)
+            emitSound(GallerySoundCue.UI_SOFT_TICK)
+        }
     }
 
     fun paintCell(face: Char, col: Int, rowTopDown: Int) {
+        paintStrokeSegment(face, col, rowTopDown, col, rowTopDown)
+    }
+
+    fun paintStrokeSegment(face: Char, fromCol: Int, fromRowTopDown: Int, toCol: Int, toRowTopDown: Int) {
+        cancelMagicTour(reason = "paint", preserveWorkshopEdit = true)
         var persistImmediately: ShadowSculptUiState? = null
+        var changed = false
+        var wasCompatible = true
+        var nowCompatible = true
+        var isErase = false
+
         _state.update { cur ->
+            wasCompatible = cur.solved.compatibility.isCompatible
+            isErase = cur.workshopEraseMode
             val filled = !cur.workshopEraseMode
             val radius = cur.workshopBrushRadius
-            val newA = if (face == 'A') cur.faceA.withBrush(col, rowTopDown, radius, filled) else cur.faceA
-            val newB = if (face == 'B') cur.faceB.withBrush(col, rowTopDown, radius, filled) else cur.faceB
-            val newC = if (face == 'C') (cur.faceC ?: SilhouetteGrid.empty(24)).withBrush(col, rowTopDown, radius, filled) else cur.faceC
+            val mirror = cur.workshopMirrorX
+
+            val newA = if (face == 'A') {
+                cur.faceA.withBrushLine(fromCol, fromRowTopDown, toCol, toRowTopDown, radius, filled, mirror)
+            } else cur.faceA
+            val newB = if (face == 'B') {
+                cur.faceB.withBrushLine(fromCol, fromRowTopDown, toCol, toRowTopDown, radius, filled, mirror)
+            } else cur.faceB
+            val newC = if (face == 'C') {
+                (cur.faceC ?: SilhouetteGrid.empty(24))
+                    .withBrushLine(fromCol, fromRowTopDown, toCol, toRowTopDown, radius, filled, mirror)
+            } else cur.faceC
 
             if (newA == cur.faceA && newB == cur.faceB && newC == cur.faceC) {
                 return@update cur
             }
+            changed = true
 
             val withUndo = if (!strokeActive || !strokeCheckpointPushed) {
                 if (strokeActive) strokeCheckpointPushed = true
@@ -721,20 +1310,30 @@ object ShadowSculptStore {
                 )
                 else -> withUndo
             }
-            val next = rebuildSculpture(updated, reason = "paint($face,$col,$rowTopDown)")
+            val next = rebuildSculpture(updated, reason = "paint($face,$toCol,$toRowTopDown)")
+            nowCompatible = next.solved.compatibility.isCompatible
             if (!strokeActive) {
                 persistImmediately = next
             }
             next
         }
         persistImmediately?.let(::persistState)
+        if (changed) {
+            emitSound(if (isErase) GallerySoundCue.ERASE_BRUSH else GallerySoundCue.CHISEL_TAP)
+            if (!strokeActive && wasCompatible && !nowCompatible) {
+                emitSound(GallerySoundCue.CONFLICT_WOOD_PULSE)
+            }
+        }
     }
 
     fun applyStamp(face: Char, grid: SilhouetteGrid, label: String) {
+        cancelMagicTour(reason = "stamp", preserveWorkshopEdit = true)
         strokeActive = false
         strokeCheckpointPushed = false
         var persisted: ShadowSculptUiState? = null
+        var wasCompat = true
         _state.update { cur ->
+            wasCompat = cur.solved.compatibility.isCompatible
             val base = pushUndo(cur)
             val updated = when (face) {
                 'A' -> base.copy(faceA = grid, workshopDirty = true)
@@ -746,29 +1345,65 @@ object ShadowSculptStore {
             persisted = next
             next
         }
-        persisted?.let(::persistState)
+        persisted?.let {
+            persistState(it)
+            emitSound(GallerySoundCue.CHISEL_TAP)
+            if (wasCompat && !it.solved.compatibility.isCompatible) {
+                emitSound(GallerySoundCue.CONFLICT_WOOD_PULSE)
+            }
+        }
+    }
+
+    fun nudgeFace(face: Char, dCol: Int, dRowTopDown: Int) {
+        transformFace(face, "nudge($face,$dCol,$dRowTopDown)") { it.shifted(dCol, -dRowTopDown) }
+    }
+
+    fun centerFace(face: Char) {
+        transformFace(face, "center($face)") { it.centered() }
+    }
+
+    fun smoothFace(face: Char) {
+        transformFace(face, "smooth($face)") { it.morphSmooth() }
+    }
+
+    fun rotateFace90(face: Char) {
+        transformFace(face, "rotate90($face)") { it.rotated90CW() }
     }
 
     fun flipFaceHorizontal(face: Char) {
+        transformFace(face, "flip($face)") { it.flippedHorizontal() }
+    }
+
+    private fun transformFace(face: Char, reason: String, op: (SilhouetteGrid) -> SilhouetteGrid) {
+        cancelMagicTour(reason = reason, preserveWorkshopEdit = true)
         strokeActive = false
         strokeCheckpointPushed = false
         var persisted: ShadowSculptUiState? = null
         _state.update { cur ->
+            val newA = if (face == 'A') op(cur.faceA) else cur.faceA
+            val newB = if (face == 'B') op(cur.faceB) else cur.faceB
+            val newC = if (face == 'C') cur.faceC?.let(op) else cur.faceC
+            if (newA == cur.faceA && newB == cur.faceB && newC == cur.faceC) return@update cur
+
             val base = pushUndo(cur)
             val updated = when (face) {
-                'A' -> base.copy(faceA = cur.faceA.flippedHorizontal(), workshopDirty = true)
-                'B' -> base.copy(faceB = cur.faceB.flippedHorizontal(), workshopDirty = true)
-                'C' -> base.copy(faceC = cur.faceC?.flippedHorizontal(), workshopDirty = true)
+                'A' -> base.copy(faceA = newA, workshopDirty = true)
+                'B' -> base.copy(faceB = newB, workshopDirty = true)
+                'C' -> base.copy(faceC = newC, workshopDirty = true)
                 else -> base
             }
-            val next = rebuildSculpture(updated, reason = "flip($face)")
+            val next = rebuildSculpture(updated, reason = reason)
             persisted = next
             next
         }
-        persisted?.let(::persistState)
+        persisted?.let {
+            persistState(it)
+            emitSound(GallerySoundCue.UI_SOFT_TICK)
+        }
     }
 
     fun clearFace(face: Char) {
+        cancelMagicTour(reason = "clear", preserveWorkshopEdit = true)
         strokeActive = false
         strokeCheckpointPushed = false
         var persisted: ShadowSculptUiState? = null
@@ -785,10 +1420,14 @@ object ShadowSculptStore {
             persisted = next
             next
         }
-        persisted?.let(::persistState)
+        persisted?.let {
+            persistState(it)
+            emitSound(GallerySoundCue.ERASE_BRUSH)
+        }
     }
 
     fun autoAlignWorkshopEnvelopes() {
+        cancelMagicTour(reason = "auto_align", preserveWorkshopEdit = true)
         strokeActive = false
         strokeCheckpointPushed = false
         var persisted: ShadowSculptUiState? = null
@@ -804,8 +1443,17 @@ object ShadowSculptStore {
             persisted = next
             next
         }
-        persisted?.let(::persistState)
+        persisted?.let {
+            persistState(it)
+            if (it.solved.compatibility.isCompatible) {
+                emitSound(GallerySoundCue.AUTO_ALIGN_RESOLVE)
+            }
+        }
     }
+
+    // -------------------------------------------------------------------------
+    // Export / Import (Binary STL uses canonical max-compression conformal mesh)
+    // -------------------------------------------------------------------------
 
     fun exportBinaryStl(context: Context): String {
         val cur = _state.value
@@ -828,18 +1476,20 @@ object ShadowSculptStore {
         val validation = StlExporter.validateBinaryStl(bytes)
         file.writeBytes(bytes)
 
-        val msg = if (validation.isValid && validation.isWatertightManifold) {
-            "已导出闭水流形 STL (${validation.triangleCount}△ · 0缺陷 · ${bytes.size / 1024} KB)"
+        val msg = if (validation.isValid && validation.isWatertightManifold && validation.shellCount == 1) {
+            "已导出闭水流形 STL (${validation.triangleCount}△ · 单壳0缺陷 · ${bytes.size / 1024} KB)"
         } else {
             "导出校验异常: ${validation.reason}"
         }
         safeLog(
             "ExportSTL valid=${validation.isValid} manifold=${validation.isWatertightManifold} " +
-                "openEdges=${validation.openBoundaryEdgeCount} nonManifoldEdges=${validation.nonManifoldEdgeCount} " +
+                "shells=${validation.shellCount} openEdges=${validation.openBoundaryEdgeCount} " +
+                "nonManifoldEdges=${validation.nonManifoldEdgeCount} " +
                 "volMm3=${"%.1f".format(Locale.US, validation.signedVolumeMm3)} " +
                 "tris=${validation.triangleCount} bytes=${bytes.size} path=${file.absolutePath}"
         )
         _state.update { it.copy(lastExportMessage = msg, lastExportFilePath = file.absolutePath) }
+        emitSound(GallerySoundCue.AUTO_ALIGN_RESOLVE)
         return msg
     }
 
@@ -863,19 +1513,15 @@ object ShadowSculptStore {
         val json = ShadowBlueprintCodec.encode(blueprint)
         file.writeText(json, Charsets.UTF_8)
 
-        // Immediate round-trip sanity check
         val decoded = ShadowBlueprintCodec.decode(file.readText(Charsets.UTF_8))
         val ok = decoded.faceA == blueprint.faceA && decoded.faceB == blueprint.faceB
         val msg = "已导出蓝图 ${file.name} (${json.length} B · 校验${if (ok) "通过" else "异常"})"
         safeLog("ExportJSON ok=$ok bytes=${json.length} path=${file.absolutePath}")
         _state.update { it.copy(lastExportMessage = msg, lastExportFilePath = file.absolutePath) }
+        emitSound(GallerySoundCue.UI_SOFT_TICK)
         return msg
     }
 
-    /**
-     * Loads the most recently exported `.shadow.json` file back into Workshop mode,
-     * verifying full bidirectional blueprint persistence on device.
-     */
     fun importLatestBlueprintJson(context: Context): String {
         val dir = File(context.getExternalFilesDir("exports") ?: context.filesDir, "blueprints")
         val latest = dir.listFiles { f -> f.isFile && f.name.endsWith(".shadow.json") }
@@ -897,6 +1543,7 @@ object ShadowSculptStore {
     }
 
     fun importBlueprintJsonString(rawJson: String, sourceLabel: String = "blueprint.shadow.json"): String {
+        cancelMagicTour(reason = "import_json")
         val bp = ShadowBlueprintCodec.decode(rawJson)
         var persisted: ShadowSculptUiState? = null
         _state.update { cur ->
@@ -913,7 +1560,9 @@ object ShadowSculptStore {
                 pitchDeg = 0f,
                 rollDeg = 0f,
                 autoTurntable = false,
-                morphTargetYawDeg = null
+                morphTargetYawDeg = null,
+                angularVelYawDegPerSec = 0f,
+                angularVelPitchDegPerSec = 0f
             )
             val rebuilt = rebuildSculpture(updated, reason = "importBlueprint($sourceLabel)")
             val msg = "已载入蓝图 $sourceLabel (${rebuilt.solved.metrics.voxelCount} 体素 · 单连通)"
@@ -924,6 +1573,7 @@ object ShadowSculptStore {
         persisted?.let(::persistState)
         val finalMsg = _state.value.lastExportMessage ?: "已载入蓝图 $sourceLabel"
         safeLog("ImportJSON ok=true source=$sourceLabel vox=${_state.value.solved.metrics.voxelCount}")
+        emitSound(GallerySoundCue.AUTO_ALIGN_RESOLVE)
         return finalMsg
     }
 
@@ -937,6 +1587,7 @@ object ShadowSculptStore {
         )
 
     private fun rebuildSculpture(cur: ShadowSculptUiState, reason: String): ShadowSculptUiState {
+        val t0 = System.nanoTime()
         val solved = VisualHullSolver.solve(
             faceA = cur.faceA,
             faceB = cur.faceB,
@@ -944,12 +1595,15 @@ object ShadowSculptStore {
             carvingMode = cur.carvingMode,
             bridgePolicy = BridgePolicy.PRINTABLE_SINGLE_COMPONENT
         )
+        val displayMesh = buildDisplayMesh(solved)
+        val totalMs = (System.nanoTime() - t0) / 1_000_000.0
         val rot = Rotation3.fromYawPitchRollDeg(cur.yawDeg, cur.pitchDeg, cur.rollDeg)
         val align = SoftShadowProjector.evaluateLiveAlignment(solved, rot)
         safeLog(
             "Rebuild reason=$reason vox=${solved.metrics.voxelCount} comp=${solved.metrics.componentCount} " +
-                "tris=${solved.metrics.greedyTriangleCount} red=${"%.1f".format(Locale.US, solved.metrics.meshReductionRatio * 100f)}% " +
-                "ms=${"%.2f".format(Locale.US, solved.metrics.solveTimeMs + solved.metrics.meshTimeMs)}"
+                "tris=${solved.metrics.greedyTriangleCount} aoTris=${displayMesh.triangleCount} " +
+                "red=${"%.1f".format(Locale.US, solved.metrics.meshReductionRatio * 100f)}% " +
+                "ms=${"%.2f".format(Locale.US, totalMs)}"
         )
         val syncedDraft = if (cur.mode == AppMode.WORKSHOP && cur.workshopDirty) {
             WorkshopSnapshot(cur.faceA, cur.faceB, if (cur.triAxisEnabled) cur.faceC else null, cur.triAxisEnabled)
@@ -958,6 +1612,7 @@ object ShadowSculptStore {
         }
         return cur.copy(
             solved = solved,
+            displayMesh = displayMesh,
             sculptureRevision = cur.sculptureRevision + 1L,
             alignment = align,
             workshopDraft = syncedDraft
@@ -975,8 +1630,29 @@ object ShadowSculptStore {
         val align = SoftShadowProjector.evaluateLiveAlignment(cur.solved, rot)
         val levelId = cur.currentLevel.blueprint.id
         val wasLocked = cur.alignment.isLocked
+        val wasSwapped = cur.alignment.isSwapped90Locked
         val newlyUnlocked = cur.mode == AppMode.PUZZLE && align.isLocked && levelId !in cur.unlockedLevelIds
         val justSolvedTransition = cur.mode == AppMode.PUZZLE && align.isLocked && !wasLocked
+        val justSwappedTransition = align.isSwapped90Locked && !wasSwapped
+
+        // Acoustic feedback with hysteresis (zero chatter)
+        if (justSolvedTransition || justSwappedTransition) {
+            proximityBand = 2
+            emitSound(GallerySoundCue.SHADOW_LOCK_CHORD, cur.soundMuted)
+        } else if (cur.mode == AppMode.PUZZLE && !align.isLocked && !align.isSwapped90Locked) {
+            val score = max(align.combinedScore, align.wallAMatchSwappedB)
+            if (proximityBand < 2 && score >= 0.85f) {
+                proximityBand = 2
+                emitSound(GallerySoundCue.PROXIMITY_NEAR_85, cur.soundMuted)
+            } else if (proximityBand < 1 && score >= 0.70f) {
+                proximityBand = 1
+                emitSound(GallerySoundCue.PROXIMITY_WARM_70, cur.soundMuted)
+            } else if (proximityBand >= 2 && score < 0.80f) {
+                proximityBand = 1
+            } else if (proximityBand >= 1 && score < 0.65f) {
+                proximityBand = 0
+            }
+        }
 
         val unlocked = if (newlyUnlocked) {
             safeLog("LevelUnlocked id=$levelId score=${(align.combinedScore * 100).toInt()}%")
@@ -996,6 +1672,7 @@ object ShadowSculptStore {
             alignment = align,
             unlockedLevelIds = unlocked,
             justUnlockedLevelTitle = celebrationTitle,
+            hasSolvedScrambledOnce = cur.hasSolvedScrambledOnce || justSolvedTransition,
             autoTurntable = if (stopAnimations) false else cur.autoTurntable,
             morphTargetYawDeg = if (stopAnimations) null else cur.morphTargetYawDeg
         )

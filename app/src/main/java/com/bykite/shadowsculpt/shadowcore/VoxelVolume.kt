@@ -190,9 +190,7 @@ class VoxelVolume(
         val labels = IntArray(total) { -1 }
         val queue = IntArray(total)
         var compCount = 0
-        val dirsX = intArrayOf(-1, 1, 0, 0, 0, 0)
-        val dirsY = intArrayOf(0, 0, -1, 1, 0, 0)
-        val dirsZ = intArrayOf(0, 0, 0, 0, -1, 1)
+
 
         for (y in 0 until size) {
             for (z in 0 until size) {
@@ -362,6 +360,10 @@ class VoxelVolume(
     }
 
     companion object {
+        private val dirsX = intArrayOf(-1, 1, 0, 0, 0, 0)
+        private val dirsY = intArrayOf(0, 0, -1, 1, 0, 0)
+        private val dirsZ = intArrayOf(0, 0, 0, 0, -1, 1)
+
         /**
          * Exact 256-entry LUT for 2x2x2 voxel corner 2-manifoldness.
          * Bit index = `(oy shl 2) | (oz shl 1) | ox`.

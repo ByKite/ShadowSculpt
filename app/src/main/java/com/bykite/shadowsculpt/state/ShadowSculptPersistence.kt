@@ -73,7 +73,9 @@ data class PersistedGallerySnapshot(
     val materialPreset: GalleryMaterialPreset,
     val carvingMode: CarvingMode,
     val puzzleChallengeMode: Boolean,
-    val customWorkshopBlueprint: ShadowBlueprint?
+    val customWorkshopBlueprint: ShadowBlueprint?,
+    val soundMuted: Boolean = false,
+    val hasSolvedScrambledOnce: Boolean = false
 )
 
 object ShadowSculptPersistenceCodec {
@@ -85,6 +87,8 @@ object ShadowSculptPersistenceCodec {
     private const val KEY_CARVING = "carving_mode"
     private const val KEY_CHALLENGE = "puzzle_challenge_mode"
     private const val KEY_WORKSHOP_BP = "workshop_blueprint_json"
+    private const val KEY_SOUND_MUTED = "sound_muted"
+    private const val KEY_SOLVED_SCRAMBLED = "solved_scrambled_once"
 
     fun save(storage: ShadowSculptStorage, snapshot: PersistedGallerySnapshot) {
         storage.writeString(KEY_VERSION, "1")
@@ -96,6 +100,8 @@ object ShadowSculptPersistenceCodec {
         storage.writeString(KEY_CHALLENGE, snapshot.puzzleChallengeMode.toString())
         val bpJson = snapshot.customWorkshopBlueprint?.let { runCatching { ShadowBlueprintCodec.encode(it) }.getOrNull() }
         storage.writeString(KEY_WORKSHOP_BP, bpJson)
+        storage.writeString(KEY_SOUND_MUTED, snapshot.soundMuted.toString())
+        storage.writeString(KEY_SOLVED_SCRAMBLED, snapshot.hasSolvedScrambledOnce.toString())
     }
 
     fun load(storage: ShadowSculptStorage): PersistedGallerySnapshot? {
@@ -120,6 +126,8 @@ object ShadowSculptPersistenceCodec {
         val workshopBp = storage.readString(KEY_WORKSHOP_BP)?.let { raw ->
             runCatching { ShadowBlueprintCodec.decode(raw) }.getOrNull()
         }
+        val soundMuted = storage.readString(KEY_SOUND_MUTED)?.toBooleanStrictOrNull() ?: false
+        val solvedScrambled = storage.readString(KEY_SOLVED_SCRAMBLED)?.toBooleanStrictOrNull() ?: false
         return PersistedGallerySnapshot(
             mode = mode,
             currentLevelIndex = levelIdx,
@@ -127,7 +135,9 @@ object ShadowSculptPersistenceCodec {
             materialPreset = material,
             carvingMode = carving,
             puzzleChallengeMode = challenge,
-            customWorkshopBlueprint = workshopBp
+            customWorkshopBlueprint = workshopBp,
+            soundMuted = soundMuted,
+            hasSolvedScrambledOnce = solvedScrambled
         )
     }
 }

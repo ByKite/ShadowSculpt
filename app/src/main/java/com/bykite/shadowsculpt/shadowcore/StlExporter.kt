@@ -15,7 +15,11 @@ data class StlValidationResult(
     val nonManifoldEdgeCount: Int = 0,
     val degenerateTriangleCount: Int = 0,
     val signedVolumeMm3: Double = 0.0,
-    val isWatertightManifold: Boolean = false
+    val isWatertightManifold: Boolean = false,
+    val shellCount: Int = 1,
+    val invertedNormalCount: Int = 0,
+    val eulerCharacteristic: Int = 2,
+    val minZMm: Float = 0f
 )
 
 /**
@@ -122,8 +126,8 @@ object StlExporter {
         if (triCount <= 0) {
             return StlValidationResult(false, triCount, bytes.size, "Empty or invalid mesh ($triCount triangles)")
         }
-        val expectedBytes = HEADER_BYTES + 4 + triCount * BYTES_PER_TRIANGLE
-        if (bytes.size != expectedBytes) {
+        val expectedBytes = HEADER_BYTES + 4L + triCount.toLong() * BYTES_PER_TRIANGLE
+        if (bytes.size.toLong() != expectedBytes) {
             return StlValidationResult(
                 false,
                 triCount,
@@ -135,8 +139,13 @@ object StlExporter {
         data class QuantizedVertex(val x: Long, val y: Long, val z: Long)
 
         val vertexIds = HashMap<QuantizedVertex, Int>(triCount)
-        // Edge map: key = (minId << 32) | maxId, value = (bwdCount << 32) | fwdCount
-        val edgeCounts = HashMap<Long, Long>(triCount * 3)
+        class Edge(val first: Int, var forward: Int = 0, var backward: Int = 0)
+        val edges = HashMap<Long, Edge>(triCount * 2)
+        // Each edge owns a circular list of incident half-edges (normally just a twin pair).
+        val next = IntArray(triCount * 3) { it }
+        val tetra = DoubleArray(triCount)
+        var minZ = Float.POSITIVE_INFINITY
+        val reversed = BooleanArray(triCount)
         var degenerateCount = 0
         var signedVol6 = 0.0
 
@@ -149,17 +158,12 @@ object StlExporter {
             return vertexIds.getOrPut(q) { vertexIds.size }
         }
 
-        fun recordHalfEdge(a: Int, b: Int) {
-            val lo = minOf(a, b).toLong()
-            val hi = maxOf(a, b).toLong()
-            val key = (lo shl 32) or (hi and 0xFFFFFFFFL)
-            val prev = edgeCounts[key] ?: 0L
-            val next = if (a < b) {
-                prev + 1L
-            } else {
-                prev + (1L shl 32)
-            }
-            edgeCounts[key] = next
+        fun recordHalfEdge(a: Int, b: Int, half: Int) {
+            val key = (minOf(a, b).toLong() shl 32) or maxOf(a, b).toLong()
+            val edge = edges.getOrPut(key) { Edge(half) }
+            if (a < b) edge.forward++ else edge.backward++
+            next[half] = next[edge.first]
+            next[edge.first] = half
         }
 
         for (t in 0 until triCount) {
@@ -183,33 +187,33 @@ object StlExporter {
             val cy = e1z * e2x - e1x * e2z
             val cz = e1x * e2y - e1y * e2x
             val area2 = sqrt(cx * cx + cy * cy + cz * cz)
-            if (area2 < 1e-7) {
-                degenerateCount++
-            }
+            minZ = minOf(minZ, minOf(z0, z1, z2))
+            reversed[t] = area2 >= 1e-7 && nx * cx + ny * cy + nz * cz <= 0.0
 
             // 6 * signed tetrahedron volume relative to origin
             val v1x2x = y1.toDouble() * z2.toDouble() - z1.toDouble() * y2.toDouble()
             val v1x2y = z1.toDouble() * x2.toDouble() - x1.toDouble() * z2.toDouble()
             val v1x2z = x1.toDouble() * y2.toDouble() - y1.toDouble() * x2.toDouble()
-            signedVol6 += x0.toDouble() * v1x2x + y0.toDouble() * v1x2y + z0.toDouble() * v1x2z
+            tetra[t] = x0.toDouble() * v1x2x + y0.toDouble() * v1x2y + z0.toDouble() * v1x2z
 
+            signedVol6 += tetra[t]
             val id0 = vertId(x0, y0, z0)
             val id1 = vertId(x1, y1, z1)
             val id2 = vertId(x2, y2, z2)
-            if (id0 == id1 || id1 == id2 || id2 == id0) {
+            if (area2 < 1e-7 || id0 == id1 || id1 == id2 || id2 == id0) {
                 degenerateCount++
             } else {
-                recordHalfEdge(id0, id1)
-                recordHalfEdge(id1, id2)
-                recordHalfEdge(id2, id0)
+                recordHalfEdge(id0, id1, t * 3)
+                recordHalfEdge(id1, id2, t * 3 + 1)
+                recordHalfEdge(id2, id0, t * 3 + 2)
             }
         }
 
         var openBoundaryEdges = 0
         var nonManifoldEdges = 0
-        for (packed in edgeCounts.values) {
-            val fwd = (packed and 0xFFFFFFFFL).toInt()
-            val bwd = (packed ushr 32).toInt()
+        for (edge in edges.values) {
+            val fwd = edge.forward
+            val bwd = edge.backward
             if (fwd == 1 && bwd == 1) continue
             if (fwd + bwd > 2) {
                 nonManifoldEdges++
@@ -218,10 +222,36 @@ object StlExporter {
             }
         }
 
+        var shells = 0
+        val visited = BooleanArray(triCount)
+        val queue = IntArray(triCount)
+        var inverted = 0
+        for (start in 0 until triCount) {
+            if (visited[start]) continue
+            shells++
+            visited[start] = true
+            queue[0] = start
+            var head = 0
+            var tail = 1
+            var volume6 = 0.0
+            var wrongNormals = 0
+            while (head < tail) {
+                val t = queue[head++]
+                volume6 += tetra[t]
+                if (reversed[t]) wrongNormals++
+                for (k in 0..2) {
+                    val neighbor = next[t * 3 + k] / 3
+                    if (visited[neighbor]) continue
+                    visited[neighbor] = true
+                    queue[tail++] = neighbor
+                }
+            }
+            inverted += if (volume6 < 0.0 && openBoundaryEdges == 0) tail else wrongNormals
+        }
         val signedVolumeMm3 = signedVol6 / 6.0
         val watertight = openBoundaryEdges == 0 &&
             nonManifoldEdges == 0 &&
-            degenerateCount == 0 &&
+            degenerateCount == 0 && inverted == 0 &&
             signedVolumeMm3 > 0.0
 
         val reason = if (watertight) {
@@ -234,7 +264,7 @@ object StlExporter {
         } else {
             String.format(
                 Locale.US,
-                "Topology defect: open=%d nonManifold=%d degen=%d vol=%.1f mm^3",
+                "Topology defect: open=%d nonManifold=%d degen=%d inverted=$inverted vol=%.1f mm^3",
                 openBoundaryEdges,
                 nonManifoldEdges,
                 degenerateCount,
@@ -251,6 +281,10 @@ object StlExporter {
             nonManifoldEdgeCount = nonManifoldEdges,
             degenerateTriangleCount = degenerateCount,
             signedVolumeMm3 = signedVolumeMm3,
+            shellCount = shells,
+            invertedNormalCount = inverted,
+            eulerCharacteristic = vertexIds.size - edges.size + triCount,
+            minZMm = minZ,
             isWatertightManifold = watertight
         )
     }

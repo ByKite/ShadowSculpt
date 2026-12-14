@@ -32,7 +32,9 @@ data class Rotation3(
         w = w * other.w - x * other.x - y * other.y - z * other.z
     ).normalized()
 
-    fun toMatrix3x3(): FloatArray {
+    fun toMatrix3x3(): FloatArray = writeMatrix(FloatArray(9))
+
+    internal fun writeMatrix(out: FloatArray): FloatArray {
         val q = normalized()
         val xx = q.x * q.x
         val yy = q.y * q.y
@@ -43,11 +45,10 @@ data class Rotation3(
         val wx = q.w * q.x
         val wy = q.w * q.y
         val wz = q.w * q.z
-        return floatArrayOf(
-            1f - 2f * (yy + zz), 2f * (xy - wz), 2f * (xz + wy),
-            2f * (xy + wz), 1f - 2f * (xx + zz), 2f * (yz - wx),
-            2f * (xz - wy), 2f * (yz + wx), 1f - 2f * (xx + yy)
-        )
+        out[0] = 1f - 2f * (yy + zz); out[1] = 2f * (xy - wz); out[2] = 2f * (xz + wy)
+        out[3] = 2f * (xy + wz); out[4] = 1f - 2f * (xx + zz); out[5] = 2f * (yz - wx)
+        out[6] = 2f * (xz - wy); out[7] = 2f * (yz + wx); out[8] = 1f - 2f * (xx + yy)
+        return out
     }
 
     fun angularDistanceDeg(other: Rotation3): Float {
@@ -132,6 +133,106 @@ data class LiveAlignmentStatus(
     val isSwapped90Locked: Boolean
 )
 
+/** Single-owner buffers. No grid here escapes in a LiveAlignmentStatus. */
+class AlignmentScratch(val gridSize: Int = SilhouetteGrid.DEFAULT_GRID_SIZE) {
+    internal val matrix = FloatArray(9)
+    internal val nearest = FloatArray(gridSize * gridSize)
+    internal val a = BooleanArray(gridSize * gridSize)
+    internal val b = BooleanArray(a.size)
+    internal val c = BooleanArray(a.size)
+    internal val gridA = SilhouetteGrid(gridSize, a)
+    internal val gridB = SilhouetteGrid(gridSize, b)
+    internal val gridC = SilhouetteGrid(gridSize, c)
+}
+
+private fun mixRgb(a: Int, b: Int, weight: Int): Int {
+    val rb = ((a and 0xff00ff) * (256 - weight) + (b and 0xff00ff) * weight) ushr 8
+    val g = ((a and 0xff00) * (256 - weight) + (b and 0xff00) * weight) ushr 8
+    return (rb and 0xff00ff) or (g and 0xff00)
+}
+
+class WallSpotlightLut private constructor(wall: ProjectionWall, n: Int) {
+    internal val backgroundRgb = IntArray(n * n)
+    internal val borderDistance = IntArray(n * n)
+
+    init {
+        var seed = 0x61c88647
+        for (y in 0 until n) for (x in 0 until n) {
+            val dx = x * 2f / n - 1f
+            val dy = y * 2f / n - 1f
+            val t = (1f - sqrt(dx * dx + dy * dy) * 0.88f).coerceIn(0f, 1f)
+            val beam = t * t * (3f - 2f * t)
+            val rgb = if (beam >= 0.45f) {
+                mixRgb(wall.spotlightMidRgb, wall.spotlightCenterRgb, ((beam - 0.45f) * 256f / 0.55f).toInt())
+            } else mixRgb(wall.wallEdgeRgb, wall.spotlightMidRgb, (beam * 256f / 0.45f).toInt())
+            seed = seed * 1664525 + 1013904223
+            val grain = 0.975f + (seed ushr 24) * (0.05f / 255)
+            fun tint(c: Int) = (((c and 255) * grain + 0.5f).toInt()).coerceAtMost(255)
+            backgroundRgb[y * n + x] = (tint(rgb shr 16) shl 16) or (tint(rgb shr 8) shl 8) or tint(rgb)
+            borderDistance[y * n + x] = min(min(x, n - 1 - x), min(y, n - 1 - y))
+        }
+    }
+
+    companion object {
+        private val cache = LinkedHashMap<Int, WallSpotlightLut>(8, 0.75f, true)
+
+        @Synchronized fun get(wall: ProjectionWall, resolution: Int): WallSpotlightLut {
+            val key = resolution * 3 + wall.ordinal
+            return cache.getOrPut(key) {
+                if (cache.size >= 12) cache.remove(cache.keys.first())
+                WallSpotlightLut(wall, resolution)
+            }
+        }
+    }
+}
+
+/** Stage-owned scheduler. Signatures include non-occupancy inputs such as lights and ghost masks. */
+class WallDirtyTracker {
+    private val signatures = LongArray(3)
+    private val hashes = LongArray(3)
+    private val settled = BooleanArray(3)
+    private val valid = BooleanArray(3)
+    private var cursor = 0
+
+    fun invalidate() { valid.fill(false); cursor = 0 }
+
+    /** Call once per frame, then mark each successful upload. Bit i corresponds to wall ordinal i. */
+    fun dirtyMask(signatures: LongArray, occupancyHashes: LongArray, interactive: Boolean, activeMask: Int = 7): Int {
+        var mask = 0
+        for (offset in 0..2) {
+            val i = (cursor + offset) % 3
+            val bit = 1 shl i
+            if (activeMask and bit == 0) continue
+            if (valid[i] && signatures[i] == this.signatures[i] && hashes[i] == occupancyHashes[i] &&
+                (interactive || settled[i])) continue
+            if (interactive) {
+                cursor = (i + 1) % 3
+                return bit
+            }
+            mask = mask or bit
+        }
+        return mask
+    }
+
+    fun markRendered(wall: ProjectionWall, signature: Long, occupancyHash: Long, interactive: Boolean) {
+        val i = wall.ordinal
+        signatures[i] = signature
+        hashes[i] = occupancyHash
+        settled[i] = !interactive
+        valid[i] = true
+    }
+
+    companion object {
+        fun occupancyHash(grid: SilhouetteGrid): Long {
+            var hash = -3750763034362895579L
+            for (v in 0 until grid.size) for (u in 0 until grid.size) {
+                hash = (hash xor if (grid.get(u, v)) 1L else 0L) * 1099511628211L
+            }
+            return hash
+        }
+    }
+}
+
 /**
  * Deterministic offscreen soft-penumbra shadow projector.
  *
@@ -140,6 +241,15 @@ data class LiveAlignmentStatus(
  * PICO Emulator 6.3.0 and standalone headsets.
  */
 object SoftShadowProjector {
+    private val alignmentBuffers = ThreadLocal<AlignmentScratch>()
+    private val depthBuffers = ThreadLocal<FloatArray>()
+
+    private fun buffers(n: Int): AlignmentScratch {
+        val existing = alignmentBuffers.get()
+        if (existing != null && existing.gridSize == n) return existing
+        return AlignmentScratch(n).also { alignmentBuffers.set(it) }
+    }
+
 
     /** Default half-extent (> sqrt(3)/2 = 0.866 so arbitrary 3D rotations never clip). */
     const val CURTAIN_HALF_EXTENT = 0.885f
@@ -149,7 +259,7 @@ object SoftShadowProjector {
      * and current 3D [rotation].
      *
      * Pixel row `0` is the TOP of the image (`+v`), matching Android Bitmap top-down layout.
-     * Pass [reusableOcc] and [reusableBlurTmp] to achieve zero per-frame heap allocations.
+     * Pass the three reusable buffers to avoid allocating pixel arrays every frame.
      */
     fun renderWallShadow(
         gridSize: Int,
@@ -163,8 +273,14 @@ object SoftShadowProjector {
         curtainHalfExtent: Float = CURTAIN_HALF_EXTENT,
         reusableArgb: IntArray? = null,
         reusableOcc: FloatArray? = null,
-        reusableBlurTmp: FloatArray? = null
+        reusableBlurTmp: FloatArray? = null,
+        subpixelAa: Boolean = false,
+        depthGradedPenumbra: Boolean = false,
+        targetGhostOutline: SilhouetteGrid? = null,
+        targetGhostFill: SilhouetteGrid? = null,
+        lockRimGlow: Boolean = false
     ): ShadowImageBuffer {
+        require(resolution in 1..4096)
         val totalPixels = resolution * resolution
         val pixels = if (reusableArgb != null && reusableArgb.size == totalPixels) {
             reusableArgb
@@ -178,7 +294,8 @@ object SoftShadowProjector {
             return ShadowImageBuffer(resolution, resolution, pixels, 0f)
         }
 
-        val m = rotation.toMatrix3x3()
+        val scratch = buffers(gridSize)
+        val m = rotation.writeMatrix(scratch.matrix)
         val r00 = m[0]; val r01 = m[1]; val r02 = m[2]
         val r10 = m[3]; val r11 = m[4]; val r12 = m[5]
         val r20 = m[6]; val r21 = m[7]; val r22 = m[8]
@@ -207,14 +324,64 @@ object SoftShadowProjector {
             }
         }
         val diagBias = if (abs(r00) > 0.99f && abs(r11) > 0.99f && abs(r22) > 0.99f) 1.02f else 0.92f
-        val halfUPx = max(0.75f, projHalfUWorld * worldToPx * diagBias)
-        val halfVPx = max(0.75f, projHalfVWorld * worldToPx * diagBias)
+        val halfUPx = if (subpixelAa) projHalfUWorld * worldToPx else max(0.75f, projHalfUWorld * worldToPx * diagBias)
+        val halfVPx = if (subpixelAa) projHalfVWorld * worldToPx else max(0.75f, projHalfVWorld * worldToPx * diagBias)
 
         val occ = if (reusableOcc != null && reusableOcc.size == totalPixels) {
             reusableOcc.fill(0f)
             reusableOcc
         } else {
             FloatArray(totalPixels)
+        }
+
+        val depth = if (subpixelAa && depthGradedPenumbra && blurPasses > 0) {
+            val cached = depthBuffers.get()
+            if (cached != null && cached.size == totalPixels) cached.apply { fill(0f) }
+            else FloatArray(totalPixels).also { depthBuffers.set(it) }
+        } else null
+
+        // Axis-aligned footprints tile exactly. Collapse depth duplicates before summing shared pixels.
+        val tiled = subpixelAa && abs(projHalfUWorld - halfStep) < 1e-7f && abs(projHalfVWorld - halfStep) < 1e-7f
+        val nearest = scratch.nearest
+        if (tiled) nearest.fill(Float.POSITIVE_INFINITY)
+
+        fun splat(uWorld: Float, vWorld: Float, farWeight: Float) {
+            val cxPx = (uWorld + safeHalfExtent) * worldToPx
+            val cyPx = (safeHalfExtent - vWorld) * worldToPx // top-down image row
+
+            val rawMinX = floor(cxPx - halfUPx).toInt()
+            val rawMaxX = floor(cxPx + halfUPx).toInt()
+            val rawMinY = floor(cyPx - halfVPx).toInt()
+            val rawMaxY = floor(cyPx + halfVPx).toInt()
+
+            // Reject voxels completely outside the curtain so they never smear onto the border
+            if (rawMaxX < 0 || rawMinX >= resolution || rawMaxY < 0 || rawMinY >= resolution) return
+
+            val minX = rawMinX.coerceIn(0, resolution - 1)
+            val maxX = rawMaxX.coerceIn(0, resolution - 1)
+            val minY = rawMinY.coerceIn(0, resolution - 1)
+            val maxY = rawMaxY.coerceIn(0, resolution - 1)
+
+            for (py in minY..maxY) {
+                val rowOff = py * resolution
+                if (!subpixelAa) {
+                    occ.fill(1f, rowOff + minX, rowOff + maxX + 1)
+                    continue
+                }
+                val height = min(py + 1f, cyPx + halfVPx) - max(py.toFloat(), cyPx - halfVPx)
+                for (px in minX..maxX) {
+                    val width = min(px + 1f, cxPx + halfUPx) - max(px.toFloat(), cxPx - halfUPx)
+                    val area = width * height
+                    val i = rowOff + px
+                    if (tiled) {
+                        occ[i] = min(1f, occ[i] + area)
+                        if (depth != null) depth[i] = min(occ[i], depth[i] + area * farWeight)
+                    } else if (area > occ[i]) {
+                        occ[i] = area
+                        if (depth != null) depth[i] = area * farWeight
+                    } else if (depth != null && area == occ[i]) depth[i] = min(depth[i], area * farWeight)
+                }
+            }
         }
 
         for (packed in surfaceVoxels) {
@@ -234,118 +401,84 @@ object SoftShadowProjector {
                 ProjectionWall.WALL_C_LUNAR -> { uWorld = rx; vWorld = rz }
             }
 
-            val cxPx = (uWorld + safeHalfExtent) * worldToPx
-            val cyPx = (safeHalfExtent - vWorld) * worldToPx // top-down image row
-
-            val rawMinX = floor(cxPx - halfUPx).toInt()
-            val rawMaxX = floor(cxPx + halfUPx).toInt()
-            val rawMinY = floor(cyPx - halfVPx).toInt()
-            val rawMaxY = floor(cyPx + halfVPx).toInt()
-
-            // Reject voxels completely outside the curtain so they never smear onto the border
-            if (rawMaxX < 0 || rawMinX >= resolution || rawMaxY < 0 || rawMinY >= resolution) continue
-
-            val minX = rawMinX.coerceIn(0, resolution - 1)
-            val maxX = rawMaxX.coerceIn(0, resolution - 1)
-            val minY = rawMinY.coerceIn(0, resolution - 1)
-            val maxY = rawMaxY.coerceIn(0, resolution - 1)
-
-            for (py in minY..maxY) {
-                val rowOff = py * resolution
-                for (px in minX..maxX) {
-                    occ[rowOff + px] = 1f
-                }
+            val distance = when (wall) {
+                ProjectionWall.WALL_A_AMBER -> rz
+                ProjectionWall.WALL_B_CELADON -> -rx
+                ProjectionWall.WALL_C_LUNAR -> ry
             }
+            val farWeight = (distance + 0.5f).coerceIn(0f, 1f)
+            if (tiled) {
+                val u = ((uWorld + 0.5f) * gridSize).toInt().coerceIn(0, gridSize - 1)
+                val v = ((vWorld + 0.5f) * gridSize).toInt().coerceIn(0, gridSize - 1)
+                val cell = v * gridSize + u
+                nearest[cell] = min(nearest[cell], farWeight)
+            } else splat(uWorld, vWorld, farWeight)
+        }
+        if (tiled) for (i in nearest.indices) {
+            if (!nearest[i].isFinite()) continue
+            splat((i % gridSize + 0.5f) * invN - 0.5f, (i / gridSize + 0.5f) * invN - 0.5f, nearest[i])
         }
 
-        // Separable soft-penumbra blur (box-3 / Gaussian approximation)
-        var blurred = occ
         if (blurPasses > 0 && resolution >= 16) {
-            val tmp = if (reusableBlurTmp != null && reusableBlurTmp.size == totalPixels) {
-                reusableBlurTmp
-            } else {
-                FloatArray(totalPixels)
-            }
-            repeat(blurPasses) {
+            val tmp = reusableBlurTmp?.takeIf { it.size == totalPixels } ?: FloatArray(totalPixels)
+            if (depth != null) for (i in occ.indices) occ[i] -= depth[i]
+            repeat(if (subpixelAa) blurPasses else 1) {
                 blurHorizontal3(occ, tmp, resolution)
                 blurVertical3(tmp, occ, resolution)
             }
-            blurred = occ
+            if (depth != null) {
+                repeat(blurPasses + 3) {
+                    blurHorizontal3(depth, tmp, resolution)
+                    blurVertical3(tmp, depth, resolution)
+                }
+                for (i in occ.indices) occ[i] = (occ[i] + depth[i]).coerceIn(0f, 1f)
+            }
         }
 
-        // Compose gallery spotlight + velvety shadow umbra + optional golden lock halo
-        val cR = (wall.spotlightCenterRgb ushr 16) and 0xFF
-        val cG = (wall.spotlightCenterRgb ushr 8) and 0xFF
-        val cB = wall.spotlightCenterRgb and 0xFF
-
-        val mR = (wall.spotlightMidRgb ushr 16) and 0xFF
-        val mG = (wall.spotlightMidRgb ushr 8) and 0xFF
-        val mB = wall.spotlightMidRgb and 0xFF
-
-        val eR = (wall.wallEdgeRgb ushr 16) and 0xFF
-        val eG = (wall.wallEdgeRgb ushr 8) and 0xFF
-        val eB = wall.wallEdgeRgb and 0xFF
-
-        val uR = (wall.shadowUmbraRgb ushr 16) and 0xFF
-        val uG = (wall.shadowUmbraRgb ushr 8) and 0xFF
-        val uB = wall.shadowUmbraRgb and 0xFF
-
+        val lut = WallSpotlightLut.get(wall, resolution)
+        val frameWidth = max(2, resolution / 32) + 2
+        val outlineLitInk = when (wall) {
+            ProjectionWall.WALL_A_AMBER -> 0x6E3208
+            ProjectionWall.WALL_B_CELADON -> 0x064D49
+            ProjectionWall.WALL_C_LUNAR -> 0x203875
+        }
+        val outlineShadowGlow = when (wall) {
+            ProjectionWall.WALL_A_AMBER -> 0xFFF5D4
+            ProjectionWall.WALL_B_CELADON -> 0xD2FFF8
+            ProjectionWall.WALL_C_LUNAR -> 0xE6EEFF
+        }
+        val ghostFillTint = when (wall) {
+            ProjectionWall.WALL_A_AMBER -> 0x9E5510
+            ProjectionWall.WALL_B_CELADON -> 0x0E7E78
+            ProjectionWall.WALL_C_LUNAR -> 0x4E6BC4
+        }
+        val ghost = !lockedHalo && (targetGhostOutline != null || targetGhostFill != null)
         var shadowedPixels = 0
-        val invHalf = 2f / resolution.toFloat()
-
-        for (py in 0 until resolution) {
-            val ny = py * invHalf - 1f // [-1, 1]
-            val rowOff = py * resolution
-            for (px in 0 until resolution) {
-                val nx = px * invHalf - 1f
-                val dist = sqrt(nx * nx + ny * ny)
-                val radial = (1f - dist * 0.88f).coerceIn(0f, 1f)
-                val beam = radial * radial * (3f - 2f * radial) // smoothstep spotlight pool
-
-                // Background illuminated wall color
-                val bgR: Float
-                val bgG: Float
-                val bgB: Float
-                if (beam >= 0.45f) {
-                    val t = ((beam - 0.45f) / 0.55f).coerceIn(0f, 1f)
-                    bgR = mR + (cR - mR) * t
-                    bgG = mG + (cG - mG) * t
-                    bgB = mB + (cB - mB) * t
-                } else {
-                    val t = (beam / 0.45f).coerceIn(0f, 1f)
-                    bgR = eR + (mR - eR) * t
-                    bgG = eG + (mG - eG) * t
-                    bgB = eB + (mB - eB) * t
+        for (i in pixels.indices) {
+            val raw = occ[i]
+            if (raw > 0.5f) shadowedPixels++
+            var rgb = mixRgb(lut.backgroundRgb[i], wall.shadowUmbraRgb, (raw * 241f).toInt())
+            if (ghost) {
+                val u = floor(((i % resolution + 0.5f) / worldToPx - safeHalfExtent + 0.5f) * gridSize).toInt()
+                val v = floor((safeHalfExtent + 0.5f - (i / resolution + 0.5f) / worldToPx) * gridSize).toInt()
+                if (targetGhostOutline?.get(u, v) == true) {
+                    rgb = if (raw < 0.38f) {
+                        mixRgb(rgb, outlineLitInk, 212)
+                    } else {
+                        mixRgb(rgb, outlineShadowGlow, 218)
+                    }
+                } else if (raw < 0.5f && targetGhostFill?.get(u, v) == true) {
+                    rgb = mixRgb(rgb, ghostFillTint, (34 * (1f - raw)).toInt())
                 }
-
-                val shadowRaw = blurred[rowOff + px]
-                if (shadowRaw > 0.5f) shadowedPixels++
-                // Crisp umbra core with soft penumbra shoulder
-                val shadowStrength = (shadowRaw * 0.94f).coerceIn(0f, 0.94f)
-
-                var r = bgR + (uR - bgR) * shadowStrength
-                var g = bgG + (uG - bgG) * shadowStrength
-                var b = bgB + (uB - bgB) * shadowStrength
-
-                // Subtle gallery frame border / luminous golden halo when locked
-                val edgeDist = min(min(px, resolution - 1 - px), min(py, resolution - 1 - py))
-                val frameWidth = max(2, resolution / 32)
-                if (lockedHalo && edgeDist < frameWidth + 2) {
-                    val glow = 1f - edgeDist.toFloat() / (frameWidth + 2f)
-                    r = r + (248f - r) * glow * 0.88f
-                    g = g + (204f - g) * glow * 0.88f
-                    b = b + (108f - b) * glow * 0.88f
-                } else if (edgeDist < 2) {
-                    r *= 0.65f
-                    g *= 0.65f
-                    b *= 0.65f
-                }
-
-                val ir = r.toInt().coerceIn(0, 255)
-                val ig = g.toInt().coerceIn(0, 255)
-                val ib = b.toInt().coerceIn(0, 255)
-                pixels[rowOff + px] = (0xFF shl 24) or (ir shl 16) or (ig shl 8) or ib
             }
+            if (lockedHalo && lockRimGlow) {
+                rgb = mixRgb(rgb, 0xfff1bc, (raw * (1f - raw) * 800f).toInt())
+            }
+            val edge = lut.borderDistance[i]
+            if (lockedHalo && edge < frameWidth) {
+                rgb = mixRgb(rgb, 0xf8cc6c, 225 * (frameWidth - edge) / frameWidth)
+            } else if (edge < 2) rgb = mixRgb(rgb, 0, 90)
+            pixels[i] = (0xff shl 24) or rgb
         }
 
         return ShadowImageBuffer(
@@ -408,26 +541,45 @@ object SoftShadowProjector {
     fun evaluateLiveAlignment(
         sculpture: SolvedSculpture,
         rotation: Rotation3,
-        lockThreshold: Float = 0.90f
+        lockThreshold: Float = 0.90f,
+        scratch: AlignmentScratch = buffers(sculpture.volume.size)
     ): LiveAlignmentStatus {
         val n = sculpture.volume.size
-        val projA = projectDiscreteGrid(n, sculpture.surfaceVoxels, rotation, ProjectionWall.WALL_A_AMBER)
-        val projB = projectDiscreteGrid(n, sculpture.surfaceVoxels, rotation, ProjectionWall.WALL_B_CELADON)
-        val projC = if (sculpture.targetC != null) {
-            projectDiscreteGrid(n, sculpture.surfaceVoxels, rotation, ProjectionWall.WALL_C_LUNAR)
-        } else null
+        require(n == scratch.gridSize)
+        val m = rotation.writeMatrix(scratch.matrix)
+        val invN = 1f / n
+        val tri = sculpture.targetC != null
+        scratch.a.fill(false)
+        scratch.b.fill(false)
+        if (tri) scratch.c.fill(false)
+        for (packed in sculpture.surfaceVoxels) {
+            val x = (VoxelVolume.unpackX(packed) + 0.5f) * invN - 0.5f
+            val y = (VoxelVolume.unpackY(packed) + 0.5f) * invN - 0.5f
+            val z = (VoxelVolume.unpackZ(packed) + 0.5f) * invN - 0.5f
+            val rx = floor((m[0] * x + m[1] * y + m[2] * z + 0.5f) * n).toInt()
+            val ry = floor((m[3] * x + m[4] * y + m[5] * z + 0.5f) * n).toInt()
+            val rz = floor((m[6] * x + m[7] * y + m[8] * z + 0.5f) * n).toInt()
+            if (ry in 0 until n) {
+                if (rx in 0 until n) scratch.a[ry * n + rx] = true
+                if (rz in 0 until n) scratch.b[ry * n + rz] = true
+            }
+            if (tri && rz in 0 until n && rx in 0 until n) scratch.c[rz * n + rx] = true
+        }
+        val projA = scratch.gridA
+        val projB = scratch.gridB
+        val projC = scratch.gridC
 
         val matchA = projA.iouWith(sculpture.targetA)
         val matchB = projB.iouWith(sculpture.targetB)
-        val matchC = if (sculpture.targetC != null && projC != null) projC.iouWith(sculpture.targetC) else null
+        val matchC = if (sculpture.targetC != null) projC.iouWith(sculpture.targetC) else null
 
         // Strict +90° dual-wall swap verification:
         // At yaw=+90°, (x,y,z) -> (z,y,-x), so Wall A displays Target B and Wall B displays mirrored Target A.
         val swapPos90A = projA.iouWith(sculpture.targetB)
-        val swapPos90B = projB.iouWith(sculpture.targetA.flippedHorizontal())
+        val swapPos90B = projB.iouWithFlippedHorizontal(sculpture.targetA)
         val swapPos90Locked = swapPos90A >= lockThreshold && swapPos90B >= lockThreshold
 
-        val swapNeg90A = projA.iouWith(sculpture.targetB.flippedHorizontal())
+        val swapNeg90A = projA.iouWithFlippedHorizontal(sculpture.targetB)
         val swapNeg90B = projB.iouWith(sculpture.targetA)
         val swapNeg90Locked = swapNeg90A >= lockThreshold && swapNeg90B >= lockThreshold
 

@@ -91,8 +91,8 @@ class ShadowCoreTest {
     }
 
     @Test
-    fun t05_allTwelveCuratedLevelsAre100PercentRowCompatible() {
-        assertEquals(12, PresetCatalog.levels.size)
+    fun t05_allThirteenCuratedLevelsAre100PercentRowCompatible() {
+        assertEquals(13, PresetCatalog.levels.size)
         for (level in PresetCatalog.levels) {
             val bp = level.blueprint
             val compat = RowCompatibility.check(bp.faceA, bp.faceB, bp.faceC)
@@ -106,7 +106,7 @@ class ShadowCoreTest {
     }
 
     @Test
-    fun t06_allTwelveLevelsExactProjectionFidelityAndSingleComponent() {
+    fun t06_allThirteenLevelsExactProjectionFidelityAndSingleComponent() {
         for (level in PresetCatalog.levels) {
             val bp = level.blueprint
             for (mode in listOf(CarvingMode.SCULPTED, CarvingMode.MINIMAL_ILLUSION)) {
@@ -277,7 +277,7 @@ class ShadowCoreTest {
             for (idx in mesh.indices) assertTrue(idx in 0 until mesh.vertexCount)
         }
         val avgReduction = 1f - totalGreedy.toFloat() / totalNaive.toFloat()
-        assertTrue("Average greedy reduction across 12 curated levels should be >= 65%, got $avgReduction", avgReduction >= 0.65f)
+        assertTrue("Average greedy reduction across 13 curated levels should be >= 65%, got $avgReduction", avgReduction >= 0.65f)
     }
 
     @Test
@@ -593,7 +593,7 @@ class ShadowCoreTest {
     }
 
     @Test
-    fun t43_all12LevelsWatertight2ManifoldStlZeroDefects() {
+    fun t43_all13LevelsWatertight2ManifoldStlZeroDefects() {
         for (level in PresetCatalog.levels) {
             val bp = level.blueprint
             for (mode in CarvingMode.entries) {
@@ -662,6 +662,7 @@ class ShadowCoreTest {
 
         // 2. Exhaustive matrix: all 19x19 = 361 workshop stamp pairs x 3 carving modes = 1,083 sculptures
         val stamps = PresetCatalog.workshopStamps
+        assertEquals(19, stamps.size)
         var checked = 0
         var stlValidated = 0
         for (i in stamps.indices) {
@@ -682,17 +683,303 @@ class ShadowCoreTest {
                     assertEquals("$label nmE", 0, m.nonManifoldEdgeCount)
                     assertEquals("$label nmV", 0, m.nonManifoldVertexCount)
                     assertTrue("$label isWatertightManifold", m.isWatertightManifold)
-                    if (checked % 19 == 0) {
-                        val stlCheck = StlExporter.validateBinaryStl(StlExporter.toBinaryStl(solved.mesh))
-                        assertTrue("$label STL invalid: ${stlCheck.reason}", stlCheck.isValid && stlCheck.isWatertightManifold)
-                        stlValidated++
-                    }
+                    val stlCheck = StlExporter.validateBinaryStl(StlExporter.toBinaryStl(solved.mesh))
+                    assertTrue("$label STL invalid: ${stlCheck.reason}", stlCheck.isValid && stlCheck.isWatertightManifold)
+                    assertEquals(label, 1, stlCheck.shellCount)
+                    stlValidated++
                     checked++
                 }
             }
         }
         assertTrue("Expected >1000 non-empty stamp pair combinations checked, got $checked", checked > 1000)
-        assertTrue("Expected >=50 STL half-edge checks across stamp matrix, got $stlValidated", stlValidated >= 50)
+        assertEquals(checked, stlValidated)
+        println("Matrix STL checks: $stlValidated")
+    }
+
+    private fun validate(mesh: VoxelMesh): StlValidationResult {
+        val result = StlExporter.validateBinaryStl(StlExporter.toBinaryStl(mesh))
+        assertTrue(result.reason, result.isValid && result.isWatertightManifold)
+        assertEquals(0, result.invertedNormalCount)
+        assertEquals(0f, result.minZMm, 0f)
+        return result
+    }
+
+    @Test fun t47_bakedMeshPreservesGeometryAndTangentFrames() {
+        for (level in PresetCatalog.levels) {
+            val bp = level.blueprint
+            val s = VisualHullSolver.solve(bp.faceA, bp.faceB, bp.faceC)
+            assertTrue(s.mesh.uv1.isEmpty() && s.mesh.tangents.isEmpty() && s.mesh.colorBytes.isEmpty())
+            val mesh = GreedyMesher.buildMesh(s.volume, true, true)
+            val checked = validate(mesh)
+            assertEquals(1, checked.shellCount)
+            assertEquals(validate(s.mesh).signedVolumeMm3, checked.signedVolumeMm3, 0.01)
+            assertEquals(mesh.vertexCount * 2, mesh.uv1.size)
+            assertEquals(mesh.vertexCount * 4, mesh.tangents.size)
+            assertEquals(mesh.vertexCount * 4, mesh.colorBytes.size)
+            assertTrue(mesh.normals.any { abs(it) in 0.15f..0.19f })
+            for (i in 0 until mesh.vertexCount) {
+                val ao = mesh.uv1[2 * i]
+                assertTrue(ao in 0.46f..1f)
+                assertEquals(ao, (mesh.colorBytes[4 * i].toInt() and 255) / 255f, 0.002f)
+                assertEquals(255, mesh.colorBytes[4 * i + 3].toInt() and 255)
+                assertEquals(mesh.positions[3 * i + 1] + 0.5f, mesh.uv1[2 * i + 1], 1e-6f)
+                var dot = 0f
+                var normal = 0f
+                var tangent = 0f
+                for (k in 0..2) {
+                    val a = mesh.normals[3 * i + k]
+                    val b = mesh.tangents[4 * i + k]
+                    dot += a * b
+                    normal += a * a
+                    tangent += b * b
+                }
+                assertEquals(0f, dot, 1e-5f)
+                assertEquals(1f, normal, 1e-5f)
+                assertEquals(1f, tangent, 1e-5f)
+                assertEquals(1f, abs(mesh.tangents[4 * i + 3]), 0f)
+            }
+        }
+    }
+
+    @Test fun t48_conformalSplitVerticesInterpolateAoOnTerrace() {
+        val volume = VoxelVolume(12)
+        for (x in 1..10) for (z in 1..10) {
+            volume.set(x, 1, z, true)
+            if (x in 4..7 && z in 5..8) volume.set(x, 2, z, true)
+        }
+        val mesh = GreedyMesher.buildMesh(volume, bakeAo = true)
+        validate(mesh)
+        val top = mutableMapOf<Pair<Float, Float>, Float>()
+        var seams = 0
+        for (i in 0 until mesh.vertexCount) {
+            if (mesh.normals[3 * i + 1] < 0.9f || mesh.positions[3 * i + 1] > -0.3f) continue
+            val point = mesh.positions[3 * i] to mesh.positions[3 * i + 2]
+            val previous = top.put(point, mesh.uv1[2 * i])
+            if (previous != null) {
+                assertEquals(previous, mesh.uv1[2 * i], 1e-6f)
+                seams++
+            }
+        }
+        assertTrue(seams > 8)
+        assertTrue(top.values.min() < 0.9f && top.values.max() == 1f)
+        val unsplit = GreedyMesher.buildMesh(volume, conformal = false, bakeAo = true)
+        assertTrue(mesh.vertexCount > unsplit.vertexCount)
+        for (i in 0 until unsplit.vertexCount step 4) {
+            if (unsplit.normals[3 * i + 1] < 0.9f || unsplit.positions[3 * i + 1] > -0.3f) continue
+            val x0 = unsplit.positions[3 * i]; val z0 = unsplit.positions[3 * i + 2]
+            val x1 = unsplit.positions[3 * i + 6]; val z1 = unsplit.positions[3 * i + 8]
+            for ((p, ao) in top) {
+                if (p.first !in x0..x1 || p.second !in z0..z1) continue
+                val u = (p.second - z0) / (z1 - z0); val v = (p.first - x0) / (x1 - x0)
+                val a = unsplit.uv1
+                val expected = (1 - v) * ((1 - u) * a[i * 2] + u * a[i * 2 + 2]) +
+                    v * ((1 - u) * a[i * 2 + 6] + u * a[i * 2 + 4])
+                assertEquals(expected, ao, 1e-5f)
+            }
+        }
+    }
+
+    @Test fun t49_exteriorPeelingHasNoEnclosedShells() {
+        val rng = Random(478)
+        repeat(10) { run ->
+            fun blob(): SilhouetteGrid {
+                if (run == 0) return SilhouetteGrid.filled(16)
+                val span = IntArray(16) { rng.nextInt(4, 9) }
+                return SilhouetteGrid.fromFunction(16) { x, y -> x in 8 - span[y] until 8 + span[y] }
+            }
+            val a = blob(); val b = blob()
+            for (mode in CarvingMode.entries) {
+                val s = VisualHullSolver.solve(a, b, carvingMode = mode)
+                assertEquals(a, s.volume.projectA()); assertEquals(b, s.volume.projectB())
+                val check = validate(s.mesh)
+                assertEquals(1, check.shellCount)
+                if (run == 0 && mode == CarvingMode.FULL_HULL) assertEquals(2, check.eulerCharacteristic)
+                if (mode == CarvingMode.SCULPTED) assertTrue(s.metrics.carvedRatio in 0.55f..0.60f)
+            }
+        }
+    }
+
+    @Test fun t50_minimalPrioritizesUnsupportedSpans() {
+        var before = 0
+        var after = 0
+        for (level in PresetCatalog.levels) {
+            val b = level.blueprint
+            fun solve(mode: CarvingMode) = VisualHullSolver.solve(b.faceA, b.faceB, b.faceC, mode)
+            val full = solve(CarvingMode.FULL_HULL).metrics.overhangVoxelCount
+            val minimal = solve(CarvingMode.MINIMAL_ILLUSION).metrics.overhangVoxelCount
+            assertTrue(b.id, minimal <= full)
+            before += full; after += minimal
+        }
+        assertTrue("overhangs $before -> $after", after < before)
+        println("Overhangs: $before -> $after")
+    }
+
+    @Test fun t51_lutAndReusableAlignmentAgreeWithIndependentProjections() {
+        val bp = PresetCatalog.byId("geb_monogram").blueprint
+        val s = VisualHullSolver.solve(bp.faceA, bp.faceB, bp.faceC)
+        val scratch = AlignmentScratch(24)
+        val matrix = scratch.matrix
+        for (wall in ProjectionWall.entries) {
+            val lut = WallSpotlightLut.get(wall, 96)
+            assertTrue(lut === WallSpotlightLut.get(wall, 96))
+            assertEquals(47, lut.borderDistance[48 * 96 + 48])
+            for (shift in 0..16 step 8) {
+                val expected = (wall.spotlightCenterRgb shr shift) and 255
+                val actual = (lut.backgroundRgb[48 * 96 + 48] shr shift) and 255
+                assertEquals(expected.toFloat(), actual.toFloat(), 7f)
+            }
+        }
+        for (yaw in -90..90 step 15) {
+            val r = Rotation3.fromYawPitchRollDeg(yaw.toFloat(), 12f, 0f)
+            val status = SoftShadowProjector.evaluateLiveAlignment(s, r, scratch = scratch)
+            fun projection(w: ProjectionWall) = SoftShadowProjector.projectDiscreteGrid(24, s.surfaceVoxels, r, w)
+            assertEquals(projection(ProjectionWall.WALL_A_AMBER), scratch.gridA)
+            assertEquals(projection(ProjectionWall.WALL_B_CELADON), scratch.gridB)
+            assertEquals(projection(ProjectionWall.WALL_C_LUNAR), scratch.gridC)
+            assertTrue(matrix === scratch.matrix)
+            assertEquals(scratch.gridA.iouWith(bp.faceA), status.wallAMatchA, 0f)
+        }
+    }
+
+    @Test fun t52_fractionalSplatGhostAndLockedSilhouetteRim() {
+        val n = 256
+        val occ = FloatArray(n * n)
+        val target = SilhouetteGrid.fromFunction { x, y -> x in 4..15 && y in 6..15 }
+        val voxels = intArrayOf(VoxelVolume.packCoord(12, 12, 9))
+        fun render(blur: Int, ghost: Boolean = false, lock: Boolean = false, rim: Boolean = false,
+                   graded: Boolean = false) = SoftShadowProjector.renderWallShadow(
+            24, voxels, Rotation3.IDENTITY, ProjectionWall.WALL_A_AMBER, n, blur, lockedHalo = lock,
+            reusableOcc = occ, subpixelAa = true, depthGradedPenumbra = graded,
+            targetGhostOutline = if (ghost) target.extractOutline() else null,
+            targetGhostFill = if (ghost) target else null, lockRimGlow = rim).argbPixels
+        render(0)
+        val length = n / (24 * 2f * SoftShadowProjector.CURTAIN_HALF_EXTENT)
+        assertEquals(length * length, occ.sum(), 0.001f)
+        assertTrue(occ.any { it > 0f && it < 1f })
+        val pair = voxels + VoxelVolume.packCoord(13, 12, 9) + VoxelVolume.packCoord(12, 12, 10)
+        SoftShadowProjector.renderWallShadow(24, pair, Rotation3.IDENTITY, ProjectionWall.WALL_A_AMBER,
+            n, 0, reusableOcc = occ, subpixelAa = true)
+        assertEquals(2f * length * length, occ.sum(), 0.002f)
+        val normal = render(2)
+        val ghost = render(2, ghost = true)
+        assertTrue(normal.indices.count { normal[it] != ghost[it] } > 1000)
+        assertFalse(normal.contentEquals(render(2, graded = true)))
+        val locked = render(2, lock = true)
+        assertTrue(locked.contentEquals(render(2, ghost = true, lock = true)))
+        val rim = render(2, lock = true, rim = true)
+        assertTrue(locked.indices.count { luminance(rim[it]) > luminance(locked[it]) + 20 } > 5)
+    }
+
+    @Test fun t53_dirtyTrackerStaggersAndSettlesEachWallOnce() {
+        val tracker = WallDirtyTracker()
+        val signature = longArrayOf(4, 4, 4)
+        val hash = LongArray(3) { WallDirtyTracker.occupancyHash(SilhouetteGrid.empty()) }
+        fun frame(interactive: Boolean): Int {
+            val mask = tracker.dirtyMask(signature, hash, interactive)
+            for (w in ProjectionWall.entries) {
+                val i = w.ordinal
+                if (mask and (1 shl i) != 0) tracker.markRendered(w, signature[i], hash[i], interactive)
+            }
+            return mask
+        }
+        assertEquals(listOf(1, 2, 4, 0), List(4) { frame(true) })
+        assertEquals(7, frame(false)); assertEquals(0, frame(false))
+        signature[1]++
+        assertEquals(2, frame(true)); assertEquals(2, frame(false))
+        hash[0] = WallDirtyTracker.occupancyHash(SilhouetteGrid.empty().withPixel(1, 1, true))
+        assertEquals(1, frame(false)); assertEquals(0, frame(false))
+    }
+
+    @Test fun t54_monogramProjectsThreeLettersWithoutBridges() {
+        val level = PresetCatalog.levels[12]
+        val bp = level.blueprint
+        assertEquals("geb_monogram", bp.id)
+        assertEquals("三字奇观：G · E · B", bp.title)
+        assertEquals(0f, bp.scrambleRollDeg, 0f)
+        for (mode in CarvingMode.entries) {
+            val s = VisualHullSolver.solve(bp.faceA, bp.faceB, bp.faceC, mode, BridgePolicy.STRICT_SHADOW_ONLY)
+            assertEquals(bp.faceA, s.volume.projectA()); assertEquals(bp.faceB, s.volume.projectB())
+            assertEquals(bp.faceC, s.volume.projectC())
+            assertEquals(0, s.metrics.externalBridgeVoxelCount)
+            assertTrue(s.metrics.isPrintableSingleBody)
+            println("GEB $mode: ${s.metrics.surpriseIndex}")
+            assertTrue("$mode surprise=${s.metrics.surpriseIndex}", s.metrics.surpriseIndex >= 60)
+            assertEquals(1, validate(s.mesh).shellCount)
+        }
+    }
+
+    @Test fun t55_heroContrastAndPolishedRows() {
+        val hero = PresetCatalog.byId("bird_fish").blueprint
+        assertTrue(hero.faceA.iouWith(hero.faceB) < 0.5f)
+        for (id in listOf("bird_fish", "kong_jian", "crescent_sun", "cat_owl", "crown_castle")) {
+            val b = PresetCatalog.byId(id).blueprint
+            for (grid in listOf(b.faceA, b.faceB)) {
+                assertEquals(3..20, grid.activeRowRange())
+                assertTrue((3..20).all { grid.hasRow(it) })
+            }
+        }
+    }
+
+    @Test fun t56_gridToolsRespectScreenAndWorldCoordinates() {
+        val empty = SilhouetteGrid.empty(12)
+        val line = empty.withBrushLine(1, 1, 4, 9, 0, true, mirrorX = true)
+        assertEquals(18, line.filledCount()); assertEquals(line, line.flippedHorizontal())
+        assertTrue(line.getScreenPixel(1, 1) && line.getScreenPixel(7, 9))
+        assertTrue(line.withBrushLine(1, 1, 4, 9, 0, false, true).isEmpty())
+        val dot = empty.withPixel(1, 2, true)
+        assertEquals(10, empty.withBrushMirrored(1, 9, 1, true, true).filledCount())
+        assertTrue(dot.shifted(2, 3).get(3, 5)); assertTrue(dot.shifted(-2, 0).isEmpty())
+        assertTrue(dot.centered().get(5, 5)); assertTrue(dot.rotated90CW().get(2, 10))
+        assertEquals(line, line.rotated90CW().rotated90CW().rotated90CW().rotated90CW())
+        assertEquals(5, dot.dilated4().filledCount()); assertEquals(dot, dot.dilated4().eroded4())
+        assertEquals(4, dot.dilated4().extractOutline().filledCount())
+        assertTrue(dot.centered().morphSmooth().isEmpty())
+        assertEquals(dot.iouWith(line.flippedHorizontal()), dot.iouWithFlippedHorizontal(line), 0f)
+    }
+
+    @Test fun t57_bridgePreviewReportsOnlyActualSpill() {
+        val target = SilhouetteGrid.empty(12).withPixel(2, 2, true).withPixel(8, 8, true)
+        val solved = VisualHullSolver.solve(target, target, target)
+        val diff = solved.bridgePreviewDiff!!
+        fun extra(grid: SilhouetteGrid) = SilhouetteGrid.fromFunction(12) { u, v -> grid.get(u, v) && !target.get(u, v) }
+        assertEquals(extra(solved.volume.projectA()), diff.extraShadowA)
+        assertEquals(extra(solved.volume.projectB()), diff.extraShadowB)
+        assertEquals(extra(solved.volume.projectC()), diff.extraShadowC)
+        assertTrue(diff.totalExtraPixels > 0)
+        assertEquals(diff.extraShadowA.filledCount() + diff.extraShadowB.filledCount() + diff.extraShadowC!!.filledCount(), diff.totalExtraPixels)
+    }
+
+    @Test fun t58_validatorCountsShellsAndWrongNormals() {
+        val volume = VoxelVolume(8)
+        volume.set(1, 1, 1, true); volume.set(5, 5, 5, true)
+        val mesh = GreedyMesher.buildMesh(volume)
+        val result = validate(mesh)
+        assertEquals(2, result.shellCount); assertEquals(4, result.eulerCharacteristic)
+        val bytes = StlExporter.toBinaryStl(mesh)
+        val data = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+        for (i in 84..92 step 4) data.putFloat(i, -data.getFloat(i))
+        val broken = StlExporter.validateBinaryStl(bytes)
+        assertFalse(broken.isValid); assertEquals(1, broken.invertedNormalCount)
+    }
+
+    @Test fun t59_interactiveFrameJvmBudget() {
+        val bp = PresetCatalog.byId("bird_fish").blueprint
+        val solved = VisualHullSolver.solve(bp.faceA, bp.faceB)
+        val scratch = AlignmentScratch()
+        val argb = IntArray(96 * 96); val occ = FloatArray(argb.size); val tmp = FloatArray(argb.size)
+        fun frame(i: Int) {
+            val r = Rotation3.fromYawPitchRollDeg(i.toFloat(), 11f, 0f)
+            SoftShadowProjector.evaluateLiveAlignment(solved, r, scratch = scratch)
+            val image = SoftShadowProjector.renderWallShadow(24, solved.surfaceVoxels, r, ProjectionWall.WALL_A_AMBER,
+                96, reusableArgb = argb, reusableOcc = occ, reusableBlurTmp = tmp)
+            assertTrue(image.argbPixels === argb)
+        }
+        repeat(24, ::frame)
+        val start = System.nanoTime()
+        repeat(120, ::frame)
+        val ms = (System.nanoTime() - start) / 120e6
+        println("Interactive JVM frame: $ms ms")
+        assertTrue("$ms ms per frame", ms < 8.0)
     }
 
     private fun randomBlobGrid(rng: Random): SilhouetteGrid {

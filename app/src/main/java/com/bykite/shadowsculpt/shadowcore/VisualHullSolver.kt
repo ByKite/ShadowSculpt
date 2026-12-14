@@ -1,7 +1,7 @@
 package com.bykite.shadowsculpt.shadowcore
 
 import kotlin.math.abs
-import kotlin.math.cos
+import java.util.Arrays
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
@@ -16,7 +16,7 @@ enum class CarvingMode(val displayNameZh: String) {
 enum class BridgePolicy {
     /** Bridge strictly inside the Visual Hull (guarantees zero shadow distortion, may keep >1 component if hull itself is disjoint). */
     STRICT_SHADOW_ONLY,
-    /** First bridge inside the Visual Hull; if strictly disjoint islands remain, add minimum 26-connected MST bridge for 3D printing. */
+    /** First bridge inside the Visual Hull; if strictly disjoint islands remain, add minimum 6-connected MST bridge for 3D printing. */
     PRINTABLE_SINGLE_COMPONENT
 }
 
@@ -57,17 +57,22 @@ data class SolvedSculpture(
     val targetC: SilhouetteGrid?,
     val compatibility: CompatibilityReport,
     val carvingMode: CarvingMode,
-    val metrics: SculptureMetrics
+    val metrics: SculptureMetrics,
+    val bridgePreviewDiff: BridgePreviewDiff? = null
 )
 
 /**
  * Pure-Kotlin 24^3 Visual Hull solver with:
  * 1. Exact orthogonal Visual Hull intersection (2-face XY/ZY or 3-face XY/ZY/XZ)
- * 2. Local 3x3x3 26-connectivity simple-point redundant voxel carving (preserves shadow & topology)
- * 3. Two-phase 26-neighborhood Minimum Spanning Tree bridging for 100% single-body 3D printability
+ * 2. Local 3x3x3 6-connectivity simple-point redundant voxel carving (preserves shadow & topology)
+ * 3. Two-phase 6-neighborhood Minimum Spanning Tree bridging for 100% single-body 3D printability
  * 4. Integrated Greedy Meshing and quantitative telemetry
  */
 object VisualHullSolver {
+    private val dirsX = intArrayOf(-1, 1, 0, 0, 0, 0)
+    private val dirsY = intArrayOf(0, 0, -1, 1, 0, 0)
+    private val dirsZ = intArrayOf(0, 0, 0, 0, -1, 1)
+    private val faceBits = intArrayOf(4, 10, 12, 14, 16, 22)
 
     fun solve(
         faceA: SilhouetteGrid,
@@ -158,6 +163,26 @@ object VisualHullSolver {
             externalBridgeCount += extPinchFixes
         }
 
+        // A later bridge or pinch repair can close an air channel that was open while peeling.
+        var recheckAir = hullBridgeCount + externalBridgeCount > 0
+        while (recheckAir) {
+            val air = ExteriorAir(working)
+            var filled = false
+            for (y in 0 until n) for (z in 0 until n) for (x in 0 until n) {
+                if (working.get(x, y, z) || air.contains(air.index(x, y, z))) continue
+                if (!hull.get(x, y, z) && bridgePolicy == BridgePolicy.STRICT_SHADOW_ONLY) continue
+                working.set(x, y, z, true)
+                if (hull.get(x, y, z)) hullBridgeCount++ else externalBridgeCount++
+                filled = true
+            }
+            if (!filled) break
+            val (inside, outside) = repairNonManifoldPinches(working, hull, effA, effB, effC,
+                bridgePolicy == BridgePolicy.PRINTABLE_SINGLE_COMPONENT)
+            hullBridgeCount += inside
+            externalBridgeCount += outside
+            recheckAir = inside + outside > 0
+        }
+
         val solveEndNs = System.nanoTime()
 
         // Step 4: Conformal (T-junction-free) Greedy Meshing
@@ -220,17 +245,53 @@ object VisualHullSolver {
             targetC = effC,
             compatibility = effCompat,
             carvingMode = carvingMode,
-            metrics = metrics
+            metrics = metrics,
+            bridgePreviewDiff = RowCompatibility.bridgeDiff(projA, projB, projC, effA, effB, effC)
         )
     }
 
-    /**
-     * Carves redundant voxels (`countA > 1 && countB > 1 && (countC == null || countC > 1)`)
-     * while preserving local 26-connectivity via a fast 3x3x3 simple-point check.
-     *
-     * Aesthetic scoring prioritizes peeling outer blocky corners first while retaining a smooth
-     * helical sculptural ribbon so oblique views look abstract and mysterious.
-     */
+    // A connected one-cell moat makes every side of a completely filled grid accessible.
+    private class ExteriorAir(volume: VoxelVolume) {
+        private val stride = volume.size + 2
+        private val layer = stride * stride
+        private val air = BooleanArray(layer * stride)
+
+        init {
+            val queue = IntArray(air.size)
+            air[0] = true
+            var head = 0
+            var tail = 1
+            while (head < tail) {
+                val i = queue[head++]
+                val x = i % stride
+                val y = i / layer
+                val z = i / stride % stride
+                for (d in 0..5) {
+                    val a = x + dirsX[d]
+                    val b = y + dirsY[d]
+                    val c = z + dirsZ[d]
+                    if (a !in 0 until stride || b !in 0 until stride || c !in 0 until stride) continue
+                    val j = b * layer + c * stride + a
+                    if (air[j] || volume.get(a - 1, b - 1, c - 1)) continue
+                    air[j] = true
+                    queue[tail++] = j
+                }
+            }
+        }
+
+        fun index(x: Int, y: Int, z: Int) = (y + 1) * layer + (z + 1) * stride + x + 1
+        fun exposed(i: Int) = air[i - 1] || air[i + 1] || air[i - stride] || air[i + stride] ||
+            air[i - layer] || air[i + layer]
+        fun peel(i: Int) { air[i] = true }
+        fun contains(i: Int) = air[i]
+    }
+
+    private fun supportCount(v: VoxelVolume, x: Int, y: Int, z: Int): Int {
+        var count = 0
+        for (dz in -1..1) for (dx in -1..1) if (v.get(x + dx, y - 1, z + dz)) count++
+        return count
+    }
+
     private fun carveRedundantVoxels(
         volume: VoxelVolume,
         countA: IntArray,
@@ -239,80 +300,79 @@ object VisualHullSolver {
         carvingMode: CarvingMode
     ) {
         val n = volume.size
-        val candidates = ArrayList<Long>(volume.voxelCount())
+        val initial = volume.voxelCount()
+        val minimal = carvingMode == CarvingMode.MINIMAL_ILLUSION
+        val density = initial.toFloat() / (n * n * n)
+        val ratio = 0.43f + 0.15f * ((density - 0.11f) / 0.05f).coerceIn(0f, 1f)
+        val budget = if (minimal) initial else (initial * ratio).toInt()
+        val candidates = LongArray(initial)
+        val exterior = ExteriorAir(volume)
         val half = (n - 1) * 0.5f
-
-        for (y in 0 until n) {
-            val by = (y / 4) * 4 + 1.5f
-            val angle = (by / n.toFloat()) * 3.2f
-            val waveX = half + cos(angle) * (n * 0.18f)
-            val waveZ = half + sin(angle) * (n * 0.18f)
-            for (z in 0 until n) {
-                val bz = (z / 4) * 4 + 1.5f
-                for (x in 0 until n) {
+        val base = volume.data.indexOfFirst { it } / (n * n)
+        var removed = 0
+        for (wave in 0..1) {
+            var length = 0
+            for (y in base until n) {
+                val height = (y - half) / half
+                val bend = sin(height * 2.8f) * half * 0.28f
+                val t = (0.5f + height * half).coerceIn(0f, 1f)
+                val tilt = t * t * (3f - 2f * t)
+                for (z in 0 until n) for (x in 0 until n) {
                     if (!volume.get(x, y, z)) continue
-                    val bx = (x / 4) * 4 + 1.5f
-                    // Higher score = removed earlier
-                    val score = if (carvingMode == CarvingMode.MINIMAL_ILLUSION) {
-                        val ribbonTerm = abs((x - z).toFloat() * 0.7f - sin(y * 0.45f) * 4.5f)
-                        val cornerDist = sqrt((x - half) * (x - half) + (y - half) * (y - half) + (z - half) * (z - half))
-                        (ribbonTerm * 100f + cornerDist * 35f).toInt().coerceIn(0, 0xFFFF)
+                    if (countA[y * n + x] <= 1 || countB[y * n + z] <= 1) continue
+                    if (countC != null && countC[z * n + x] <= 1) continue
+                    val score = if (minimal) {
+                        val unsupported = y > base && supportCount(volume, x, y, z) == 0
+                        val distance = abs((x - z) * 0.7f - bend)
+                        val radius = sqrt((x - half) * (x - half) + (z - half) * (z - half))
+                        (if (unsupported) 100000 else 0) + (distance * 100 + radius * 35).toInt()
                     } else {
-                        // Architectural block-quantized carving keeps flat coplanar facets for
-                        // crisp gallery aesthetics and >=70% Greedy Meshing compression
-                        val dx = bx - waveX
-                        val dz = bz - waveZ
-                        val blockSpineDist = sqrt(dx * dx + dz * dz)
-                        val blockCornerDist = sqrt((bx - half) * (bx - half) + (by - half) * (by - half) + (bz - half) * (bz - half))
-                        val macroBand = (blockSpineDist * 90f + blockCornerDist * 40f).toInt()
-                        val microTie = (abs(x - half) + abs(z - half)).toInt()
-                        (macroBand + microTie).coerceIn(0, 0xFFFF)
+                        // The surviving ribbon follows -X/+Z. Its transverse tilt reverses at mid-height.
+                        val along = (x - z) * 0.5f
+                        val across = (x + z) * 0.5f - half - bend - height * along * 0.38f
+                        val energy = abs(across)
+                        var faces = 0
+                        for (d in 0..5) if (volume.get(x + dirsX[d], y + dirsY[d], z + dirsZ[d])) faces++
+                        val penalty = if (faces <= 1) n * 0.2f else 0f
+                        // Opposite flanks meet at the waist; equal-depth strips share a plane.
+                        val terrace = tilt * z + (1f - tilt) * (n - 1 - x)
+                        (terrace + energy * 0.1f + penalty).toInt()
                     }
-                    val packedCoord = VoxelVolume.packCoord(x, y, z).toLong() and 0xFFFFFFL
-                    candidates.add((score.toLong() shl 24) or packedCoord)
+                    candidates[length++] = (score.toLong() shl 24) or VoxelVolume.packCoord(x, y, z).toLong()
                 }
             }
-        }
-
-        // Sort descending by removal priority (highest score peeled first)
-        candidates.sortDescending()
-
-        val initialCount = candidates.size
-        val targetMinRemaining = if (carvingMode == CarvingMode.SCULPTED) {
-            (initialCount * 0.48f).toInt()
-        } else {
-            0
-        }
-
-        var remaining = initialCount
-        val maxPasses = if (carvingMode == CarvingMode.MINIMAL_ILLUSION) 2 else 1
-        for (pass in 0 until maxPasses) {
-            var removedThisPass = 0
-            for (entry in candidates) {
-                if (remaining <= targetMinRemaining) break
-                val packed = (entry and 0xFFFFFFL).toInt()
+            Arrays.sort(candidates, 0, length)
+            val limit = if (!minimal && wave == 0) budget * 2 / 3 else budget
+            for (k in length - 1 downTo 0) {
+                if (removed >= limit) break
+                val packed = candidates[k].toInt()
                 val x = VoxelVolume.unpackX(packed)
                 val y = VoxelVolume.unpackY(packed)
                 val z = VoxelVolume.unpackZ(packed)
-                if (!volume.get(x, y, z)) continue
-
                 val idxA = y * n + x
                 val idxB = y * n + z
                 val idxC = z * n + x
                 if (countA[idxA] <= 1 || countB[idxB] <= 1) continue
                 if (countC != null && countC[idxC] <= 1) continue
-
-                if (isLocallySimple6(volume, x, y, z) && preservesLocalManifold(volume, x, y, z)) {
-                    volume.set(x, y, z, false)
-                    countA[idxA]--
-                    countB[idxB]--
-                    if (countC != null) countC[idxC]--
-                    remaining--
-                    removedThisPass++
-                }
+                val airIndex = exterior.index(x, y, z)
+                if (!exterior.exposed(airIndex)) continue
+                if (minimal && removesLastSupport(volume, x, y, z)) continue
+                if (!isLocallySimple6(volume, x, y, z) || !preservesLocalManifold(volume, x, y, z)) continue
+                volume.set(x, y, z, false)
+                exterior.peel(airIndex)
+                countA[idxA]--
+                countB[idxB]--
+                if (countC != null) countC[idxC]--
+                removed++
             }
-            if (removedThisPass == 0 || remaining <= targetMinRemaining) break
         }
+    }
+
+    private fun removesLastSupport(volume: VoxelVolume, x: Int, y: Int, z: Int): Boolean {
+        for (dz in -1..1) for (dx in -1..1) {
+            if (volume.get(x + dx, y + 1, z + dz) && supportCount(volume, x + dx, y + 1, z + dz) == 1) return true
+        }
+        return false
     }
 
     /**
@@ -338,7 +398,6 @@ object VisualHullSolver {
         }
 
         // The 6 face-adjacent bit positions inside the 3x3x3 neighborhood (center is bit 13)
-        val faceBits = intArrayOf(4, 10, 12, 14, 16, 22)
         var faceMask = 0
         var firstFaceBit = -1
         var faceCount = 0
@@ -547,9 +606,6 @@ object VisualHullSolver {
         val n = volume.size
         val total = n * n * n
         var added = 0
-        val dirsX = intArrayOf(-1, 1, 0, 0, 0, 0)
-        val dirsY = intArrayOf(0, 0, -1, 1, 0, 0)
-        val dirsZ = intArrayOf(0, 0, 0, 0, -1, 1)
 
         while (true) {
             val (compCount, labels) = volume.labelComponents6()
@@ -713,9 +769,6 @@ object VisualHullSolver {
 
         var added = 0
         var guard = volume.size * 6
-        val dirsX = intArrayOf(-1, 1, 0, 0, 0, 0)
-        val dirsY = intArrayOf(0, 0, -1, 1, 0, 0)
-        val dirsZ = intArrayOf(0, 0, 0, 0, -1, 1)
 
         while ((cx != tx || cy != ty || cz != tz) && guard-- > 0) {
             val curL1 = abs(tx - cx) + abs(ty - cy) + abs(tz - cz)
@@ -767,7 +820,7 @@ object VisualHullSolver {
         volume: VoxelVolume
     ): Int {
         val crossDissimilarity = (1f - faceA.iouWith(faceB)).coerceIn(0f, 1f)
-        val mirroredDissimilarity = (1f - faceA.iouWith(faceB.flippedHorizontal())).coerceIn(0f, 1f)
+        val mirroredDissimilarity = (1f - faceA.iouWithFlippedHorizontal(faceB)).coerceIn(0f, 1f)
         val shapeContrast = min(crossDissimilarity, mirroredDissimilarity)
 
         val triBonus = if (faceC != null) {

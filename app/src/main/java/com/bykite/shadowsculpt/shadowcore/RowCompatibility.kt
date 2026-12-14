@@ -18,6 +18,13 @@ data class CompatibilityReport(
     val totalMissingPixels: Int get() = missingPixelsA + missingPixelsB + missingPixelsC
 }
 
+data class BridgePreviewDiff(
+    val extraShadowA: SilhouetteGrid,
+    val extraShadowB: SilhouetteGrid,
+    val extraShadowC: SilhouetteGrid?,
+    val totalExtraPixels: Int
+)
+
 data class AlignedSilhouettes(
     val faceA: SilhouetteGrid,
     val faceB: SilhouetteGrid,
@@ -31,6 +38,19 @@ data class AlignedSilhouettes(
  * heights that do not match row-for-row.
  */
 object RowCompatibility {
+    internal fun bridgeDiff(
+        a: SilhouetteGrid, b: SilhouetteGrid, c: SilhouetteGrid?,
+        targetA: SilhouetteGrid, targetB: SilhouetteGrid, targetC: SilhouetteGrid?
+    ): BridgePreviewDiff {
+        fun spill(actual: SilhouetteGrid, target: SilhouetteGrid) = SilhouetteGrid.fromFunction(actual.size) { u, v ->
+            actual.get(u, v) && !target.get(u, v)
+        }
+        val da = spill(a, targetA)
+        val db = spill(b, targetB)
+        val dc = if (c != null && targetC != null) spill(c, targetC) else null
+        return BridgePreviewDiff(da, db, dc, da.filledCount() + db.filledCount() + (dc?.filledCount() ?: 0))
+    }
+
 
     fun check(
         faceA: SilhouetteGrid,

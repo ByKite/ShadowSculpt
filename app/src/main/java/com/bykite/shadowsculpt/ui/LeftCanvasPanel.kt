@@ -13,17 +13,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -39,17 +43,18 @@ import kotlin.math.roundToInt
 
 /**
  * Left `Form.Planar` Companion Window:
- * - Puzzle / Gallery Mode: Live alignment gauges, 3-axis angle controls, and 12 curated levels
- * - Workshop Mode: Interactive 24x24 Face A (Warm Amber Curtain) silhouette painter + stamp shelf
+ * - Puzzle / Gallery Mode: Live alignment gauges, 3-axis angle controls, 15s Magic Tour trigger, and 13 curated levels
+ * - Workshop Mode: Interactive 24x24 Face A painter with symmetry mirror, Bresenham strokes, nudge/smooth, local auto-align & stamps
  */
 @Composable
 fun LeftCanvasPanel() {
     val state by ShadowSculptStore.state.collectAsState()
+    val totalLevels = PresetCatalog.levels.size
 
     GalleryPanelScaffold(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             // Header & Mode Switcher
             Row(
@@ -66,7 +71,7 @@ fun LeftCanvasPanel() {
                     )
                     Text(
                         text = if (state.mode == AppMode.PUZZLE) {
-                            "第 ${state.currentLevelIndex + 1}/12 展品 · ${state.currentLevel.blueprint.title}"
+                            "第 ${state.currentLevelIndex + 1}/$totalLevels 展品 · ${state.currentLevel.blueprint.title}"
                         } else {
                             "A 面暖金光幕画板 · 实时 Visual Hull 雕琢"
                         },
@@ -81,12 +86,14 @@ fun LeftCanvasPanel() {
                         label = "寻影解谜",
                         selected = state.mode == AppMode.PUZZLE,
                         accent = GalleryPalette.ChampagneGold,
+                        semanticId = "mode_puzzle",
                         onClick = { ShadowSculptStore.setMode(AppMode.PUZZLE) }
                     )
                     GalleryPillButton(
                         label = "造物工坊",
                         selected = state.mode == AppMode.WORKSHOP,
                         accent = GalleryPalette.CeladonJade,
+                        semanticId = "mode_workshop",
                         onClick = { ShadowSculptStore.setMode(AppMode.WORKSHOP) }
                     )
                 }
@@ -103,6 +110,8 @@ fun LeftCanvasPanel() {
 
 @Composable
 private fun PuzzleLeftContent(state: ShadowSculptUiState) {
+    val totalLevels = PresetCatalog.levels.size
+
     // Alignment Telemetry Card
     Column(
         modifier = Modifier
@@ -118,8 +127,8 @@ private fun PuzzleLeftContent(state: ShadowSculptUiState) {
                 },
                 RoundedCornerShape(16.dp)
             )
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(11.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -127,22 +136,26 @@ private fun PuzzleLeftContent(state: ShadowSculptUiState) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             val badgeText = when {
-                state.alignment.isLocked -> "✦ 光影合璧 · 双幕精准锁定"
+                state.magicTourActive -> "✦ 15秒光影导览进行中 (${state.magicTourStep}/5)"
+                state.alignment.isLocked -> "✦ 光影合璧 · 精准锁定"
                 state.alignment.isSwapped90Locked -> "✦ 90° 变影成立 · A 幕已幻化 B 影"
                 else -> "拖转中央雕塑或微调角度寻找真影"
             }
             Text(
                 text = badgeText,
-                color = if (state.alignment.isLocked || state.alignment.isSwapped90Locked) {
+                color = if (state.alignment.isLocked || state.alignment.isSwapped90Locked || state.magicTourActive) {
                     GalleryPalette.ChampagneGold
                 } else {
                     GalleryPalette.AlabasterText
                 },
                 fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
             Text(
-                text = "已解锁 ${state.unlockedLevelIds.size}/${PresetCatalog.levels.size}",
+                text = "已解锁 ${state.unlockedLevelIds.size}/$totalLevels",
                 color = GalleryPalette.CeladonJade,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium
@@ -191,6 +204,7 @@ private fun PuzzleLeftContent(state: ShadowSculptUiState) {
                     label = "下一展品 →",
                     accent = GalleryPalette.ChampagneGold,
                     filled = true,
+                    semanticId = "btn_next_level",
                     onClick = { ShadowSculptStore.selectNextLevel() }
                 )
             }
@@ -198,17 +212,19 @@ private fun PuzzleLeftContent(state: ShadowSculptUiState) {
             val yawDiff = (-state.yawDeg).roundToInt()
             val pitchDiff = (-state.pitchDeg).roundToInt()
             val guidance = if (state.alignment.combinedScore >= 0.80f) {
-                "✦ 逼近真影（${(state.alignment.combinedScore * 100).toInt()}%）· 继续微调可磁吸锁定"
+                "✦ 逼近真影（${(state.alignment.combinedScore * 100).toInt()}%）· 松手或微调将磁吸锁定"
             } else {
                 val yawHint = if (yawDiff >= 0) "右转 ${yawDiff}°" else "左转 ${-yawDiff}°"
                 val pitchHint = if (pitchDiff >= 0) "上抬 ${pitchDiff}°" else "下压 ${-pitchDiff}°"
-                "寻影罗盘：偏航$yawHint · 俯仰$pitchHint"
+                "寻影罗盘：偏航$yawHint · 俯仰$pitchHint（光幕虚线为目标轮廓）"
             }
             Text(
                 text = guidance,
                 color = if (state.alignment.combinedScore >= 0.80f) GalleryPalette.ChampagneGold else GalleryPalette.MutedStoneText,
                 fontSize = 11.sp,
-                fontWeight = FontWeight.Medium
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -220,8 +236,8 @@ private fun PuzzleLeftContent(state: ShadowSculptUiState) {
             .clip(RoundedCornerShape(16.dp))
             .background(GalleryPalette.GalleryCard)
             .border(1.dp, GalleryPalette.HairlineBorder, RoundedCornerShape(16.dp))
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+            .padding(11.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
         AngleSliderRow(
             label = "偏航 Yaw",
@@ -242,6 +258,7 @@ private fun PuzzleLeftContent(state: ShadowSculptUiState) {
             GalleryActionButton(
                 label = "0° 对齐",
                 accent = GalleryPalette.EmeraldValid,
+                semanticId = "btn_align_0",
                 modifier = Modifier.weight(1f),
                 onClick = { ShadowSculptStore.alignToIdentity() }
             )
@@ -249,26 +266,28 @@ private fun PuzzleLeftContent(state: ShadowSculptUiState) {
                 label = "90° 变影",
                 accent = GalleryPalette.ChampagneGold,
                 filled = true,
+                semanticId = "btn_morph_90",
                 modifier = Modifier.weight(1f),
                 onClick = { ShadowSculptStore.triggerMagicMorph90() }
             )
             GalleryActionButton(
-                label = "打乱挑战",
+                label = "打乱寻影",
                 accent = GalleryPalette.TerracottaAlert,
+                semanticId = "btn_scramble",
                 modifier = Modifier.weight(1f),
                 onClick = { ShadowSculptStore.scrambleCurrentLevel() }
             )
         }
     }
 
-    // 12-Level Gallery Catalog + Exhibition / Scramble Challenge Mode Switch
+    // 13-Level Gallery Catalog + Exhibition / Scramble Challenge / 15s Tour Controls
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "12 关美术馆典藏",
+            text = "$totalLevels 关美术馆典藏",
             color = GalleryPalette.MutedStoneText,
             fontSize = 11.sp,
             fontWeight = FontWeight.Medium
@@ -278,13 +297,22 @@ private fun PuzzleLeftContent(state: ShadowSculptUiState) {
                 label = "观赏 0°",
                 selected = !state.puzzleChallengeMode,
                 accent = GalleryPalette.ChampagneGold,
+                semanticId = "challenge_mode_off",
                 onClick = { ShadowSculptStore.setPuzzleChallengeMode(false) }
             )
             GalleryPillButton(
                 label = "寻影挑战",
                 selected = state.puzzleChallengeMode,
                 accent = GalleryPalette.TerracottaAlert,
+                semanticId = "challenge_mode_on",
                 onClick = { ShadowSculptStore.setPuzzleChallengeMode(true) }
+            )
+            GalleryPillButton(
+                label = if (state.magicTourActive) "停止导览" else "15s导览",
+                selected = state.magicTourActive,
+                accent = GalleryPalette.CeladonJade,
+                semanticId = "btn_magic_tour",
+                onClick = { ShadowSculptStore.toggleMagicTour() }
             )
         }
     }
@@ -351,6 +379,7 @@ private fun LevelCatalogRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .semantics { contentDescription = "level_${level.blueprint.id}" }
             .clip(RoundedCornerShape(12.dp))
             .background(bg)
             .border(1.dp, border, RoundedCornerShape(12.dp))
@@ -409,91 +438,203 @@ private fun WorkshopFaceAContent(state: ShadowSculptUiState) {
     val compat = state.solved.compatibility
     val conflictRows = compat.aOnlyRows.toSet()
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
-        verticalAlignment = Alignment.CenterVertically
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(7.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        GalleryPillButton(
-            label = "画笔",
-            selected = !state.workshopEraseMode,
-            accent = GalleryPalette.ChampagneGold,
-            onClick = { ShadowSculptStore.setWorkshopTool(eraseMode = false) }
-        )
-        GalleryPillButton(
-            label = "橡皮",
-            selected = state.workshopEraseMode,
-            accent = GalleryPalette.TerracottaAlert,
-            onClick = { ShadowSculptStore.setWorkshopTool(eraseMode = true) }
-        )
-        GalleryPillButton(
-            label = if (state.workshopBrushRadius == 0) "细笔" else "中笔",
-            selected = true,
-            accent = GalleryPalette.AlabasterText,
-            onClick = {
-                val nextRadius = if (state.workshopBrushRadius == 0) 1 else 0
-                ShadowSculptStore.setWorkshopTool(brushRadius = nextRadius)
-            }
-        )
-        Spacer(Modifier.weight(1f))
-        GalleryPillButton(
-            label = "撤销",
-            selected = state.canUndo,
-            accent = GalleryPalette.CeladonJade,
-            onClick = { ShadowSculptStore.undoWorkshop() }
-        )
-        GalleryPillButton(
-            label = "重做",
-            selected = state.canRedo,
-            accent = GalleryPalette.LunarSilver,
-            onClick = { ShadowSculptStore.redoWorkshop() }
-        )
-        GalleryPillButton(
-            label = "翻转",
-            selected = false,
-            onClick = { ShadowSculptStore.flipFaceHorizontal('A') }
-        )
-        GalleryPillButton(
-            label = "清空",
-            selected = false,
-            accent = GalleryPalette.TerracottaAlert,
-            onClick = { ShadowSculptStore.clearFace('A') }
-        )
-    }
-
-    // 24x24 Interactive Canvas A
-    InteractiveSilhouetteCanvas(
-        grid = state.faceA,
-        fillColor = GalleryPalette.ChampagneGold,
-        conflictRowsBottomUp = conflictRows,
-        onStrokeStart = { ShadowSculptStore.beginWorkshopStroke() },
-        onStrokeEnd = { ShadowSculptStore.endWorkshopStroke() },
-        onPaintCell = { col, row -> ShadowSculptStore.paintCell('A', col, row) }
-    )
-
-    if (conflictRows.isNotEmpty()) {
-        Text(
-            text = "⚠ 左侧红标行仅 A 面有像素（缺 B 面对应层），可在右窗一键对齐包络",
-            color = GalleryPalette.TerracottaAlert,
-            fontSize = 11.sp
-        )
-    } else {
-        Text(
-            text = "点选下方模板快速填充 A 面（每次落笔 2ms 实时重雕中央 3D 雕塑）",
-            color = GalleryPalette.MutedStoneText,
-            fontSize = 11.sp
-        )
-    }
-
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        items(PresetCatalog.workshopStamps, key = { "A_${it.id}" }) { stamp ->
+        // Row 1: Brush / Erase / Radius / Mirror / Undo(N) / Redo(N)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             GalleryPillButton(
-                label = stamp.label,
-                selected = false,
+                label = "画笔",
+                selected = !state.workshopEraseMode,
                 accent = GalleryPalette.ChampagneGold,
-                onClick = { ShadowSculptStore.applyStamp('A', stamp.grid, stamp.label) }
+                semanticId = "workshop_tool_brush",
+                onClick = { ShadowSculptStore.setWorkshopTool(eraseMode = false) }
+            )
+            GalleryPillButton(
+                label = "橡皮",
+                selected = state.workshopEraseMode,
+                accent = GalleryPalette.TerracottaAlert,
+                semanticId = "workshop_tool_erase",
+                onClick = { ShadowSculptStore.setWorkshopTool(eraseMode = true) }
+            )
+            GalleryPillButton(
+                label = if (state.workshopBrushRadius == 0) "细笔" else "中笔",
+                selected = true,
+                accent = GalleryPalette.AlabasterText,
+                semanticId = "workshop_tool_radius",
+                onClick = {
+                    val nextRadius = if (state.workshopBrushRadius == 0) 1 else 0
+                    ShadowSculptStore.setWorkshopTool(brushRadius = nextRadius)
+                }
+            )
+            GalleryPillButton(
+                label = "对称笔",
+                selected = state.workshopMirrorX,
+                accent = GalleryPalette.ChampagneGold,
+                semanticId = "workshop_mirror_x",
+                onClick = { ShadowSculptStore.toggleWorkshopMirrorX() }
+            )
+            Spacer(Modifier.weight(1f))
+            GalleryPillButton(
+                label = "撤(${state.undoHistory.size})",
+                selected = state.canUndo,
+                enabled = state.canUndo,
+                accent = GalleryPalette.CeladonJade,
+                semanticId = "workshop_undo",
+                onClick = { ShadowSculptStore.undoWorkshop() }
+            )
+            GalleryPillButton(
+                label = "重(${state.redoHistory.size})",
+                selected = state.canRedo,
+                enabled = state.canRedo,
+                accent = GalleryPalette.LunarSilver,
+                semanticId = "workshop_redo",
+                onClick = { ShadowSculptStore.redoWorkshop() }
             )
         }
+
+        // 24x24 Interactive Canvas A (capped width so tools + local align banner + stamps fit cleanly)
+        InteractiveSilhouetteCanvas(
+            grid = state.faceA,
+            fillColor = GalleryPalette.ChampagneGold,
+            conflictRowsBottomUp = conflictRows,
+            mirrorX = state.workshopMirrorX,
+            brushRadius = state.workshopBrushRadius,
+            eraseMode = state.workshopEraseMode,
+            bridgeSpillGrid = state.solved.bridgePreviewDiff?.extraShadowA,
+            semanticId = "canvas_face_a",
+            modifier = Modifier.widthIn(max = 356.dp),
+            onStrokeStart = { ShadowSculptStore.beginWorkshopStroke() },
+            onStrokeEnd = { ShadowSculptStore.endWorkshopStroke() },
+            onPaintCell = { col, row -> ShadowSculptStore.paintCell('A', col, row) },
+            onPaintSegment = { fc, fr, tc, tr -> ShadowSculptStore.paintStrokeSegment('A', fc, fr, tc, tr) }
+        )
+
+        // Row 2: Compact Nudge & Geometry Helpers
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            GalleryPillButton(
+                label = "←",
+                selected = false,
+                semanticId = "nudge_a_left",
+                onClick = { ShadowSculptStore.nudgeFace('A', -1, 0) }
+            )
+            GalleryPillButton(
+                label = "↑",
+                selected = false,
+                semanticId = "nudge_a_up",
+                onClick = { ShadowSculptStore.nudgeFace('A', 0, -1) }
+            )
+            GalleryPillButton(
+                label = "↓",
+                selected = false,
+                semanticId = "nudge_a_down",
+                onClick = { ShadowSculptStore.nudgeFace('A', 0, 1) }
+            )
+            GalleryPillButton(
+                label = "→",
+                selected = false,
+                semanticId = "nudge_a_right",
+                onClick = { ShadowSculptStore.nudgeFace('A', 1, 0) }
+            )
+            Spacer(Modifier.weight(1f))
+            GalleryPillButton(
+                label = "居中",
+                selected = false,
+                accent = GalleryPalette.ChampagneGold,
+                semanticId = "center_a",
+                onClick = { ShadowSculptStore.centerFace('A') }
+            )
+            GalleryPillButton(
+                label = "润色",
+                selected = false,
+                accent = GalleryPalette.CeladonJade,
+                semanticId = "smooth_a",
+                onClick = { ShadowSculptStore.smoothFace('A') }
+            )
+            GalleryPillButton(
+                label = "翻转",
+                selected = false,
+                semanticId = "flip_a",
+                onClick = { ShadowSculptStore.flipFaceHorizontal('A') }
+            )
+            GalleryPillButton(
+                label = "清空",
+                selected = false,
+                accent = GalleryPalette.TerracottaAlert,
+                semanticId = "clear_a",
+                onClick = { ShadowSculptStore.clearFace('A') }
+            )
+        }
+
+        // Local 1-Tap Auto-Align Banner when any row/tri-axis conflict exists (no cross-panel hunt!)
+        if (!compat.isCompatible) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(GalleryPalette.TerracottaSoft)
+                    .border(1.dp, GalleryPalette.TerracottaAlert, RoundedCornerShape(12.dp))
+                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "⚠ 红标行包络冲突（A缺${compat.missingPixelsA} · B缺${compat.missingPixelsB}）",
+                    color = GalleryPalette.AlabasterText,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                GalleryActionButton(
+                    label = "一键对齐包络",
+                    accent = GalleryPalette.ChampagneGold,
+                    filled = true,
+                    semanticId = "workshop_auto_align_left",
+                    onClick = { ShadowSculptStore.autoAlignWorkshopEnvelopes() }
+                )
+            }
+        } else {
+            val spillCount = state.solved.bridgePreviewDiff?.totalExtraPixels ?: 0
+            val tipText = if (spillCount > 0) {
+                "✦ 金框格为 6-邻域单壳桥接的额外投影（+$spillCount 像素）· 落笔实时重雕"
+            } else {
+                "点选下方模板快速填充 A 面，落笔即可在中央画廊实时重雕 3D 雕塑"
+            }
+            Text(
+                text = tipText,
+                color = if (spillCount > 0) GalleryPalette.ChampagneGold else GalleryPalette.MutedStoneText,
+                fontSize = 11.sp,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            items(PresetCatalog.workshopStamps, key = { "A_${it.id}" }) { stamp ->
+                GalleryPillButton(
+                    label = stamp.label,
+                    selected = false,
+                    accent = GalleryPalette.ChampagneGold,
+                    semanticId = "stamp_a_${stamp.id}",
+                    onClick = { ShadowSculptStore.applyStamp('A', stamp.grid, stamp.label) }
+                )
+            }
+        }
+        Spacer(Modifier.height(2.dp))
     }
-    Spacer(Modifier.height(2.dp))
 }

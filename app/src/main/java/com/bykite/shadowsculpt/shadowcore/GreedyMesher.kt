@@ -1,7 +1,13 @@
 package com.bykite.shadowsculpt.shadowcore
 
+import kotlin.math.abs
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
 import kotlin.math.max
 import kotlin.math.min
+
+private val EMPTY_FLOATS = FloatArray(0)
+private val EMPTY_BYTES = ByteArray(0)
 
 /**
  * Pure-Kotlin triangle mesh produced by [GreedyMesher].
@@ -17,7 +23,10 @@ class VoxelMesh(
     val uvs: FloatArray,
     val indices: IntArray,
     val minBounds: FloatArray,
-    val maxBounds: FloatArray
+    val maxBounds: FloatArray,
+    val uv1: FloatArray = EMPTY_FLOATS,
+    val tangents: FloatArray = EMPTY_FLOATS,
+    val colorBytes: ByteArray = EMPTY_BYTES
 ) {
     val vertexCount: Int get() = positions.size / 3
     val triangleCount: Int get() = indices.size / 3
@@ -46,10 +55,16 @@ class VoxelMesh(
  */
 object GreedyMesher {
 
+    private val light = floatArrayOf(0.46f, 0.64f, 0.80f, 0.94f, 1f)
+
+    fun buildMesh(volume: VoxelVolume, conformal: Boolean = true, bakeAo: Boolean = false): VoxelMesh =
+        buildMesh(volume, 1f, conformal, bakeAo)
+
     fun buildMesh(
         volume: VoxelVolume,
-        extent: Float = 1.0f,
-        conformal: Boolean = true
+        extent: Float,
+        conformal: Boolean = true,
+        bakeAo: Boolean = false
     ): VoxelMesh {
         val n = volume.size
         if (volume.isEmpty()) return VoxelMesh.empty()
@@ -57,6 +72,8 @@ object GreedyMesher {
         val posList = FloatArrayBuilder(4096)
         val normList = FloatArrayBuilder(4096)
         val uvList = FloatArrayBuilder(2048)
+        val secondary = if (bakeAo) FloatArrayBuilder(2048) else null
+        val tangents = if (bakeAo) FloatArrayBuilder(4096) else null
         val idxList = IntArrayBuilder(6144)
 
         var minX = Float.POSITIVE_INFINITY
@@ -92,6 +109,23 @@ object GreedyMesher {
             return usedVerts[(coord[1] * strideV + coord[2]) * strideV + coord[0]]
         }
 
+        fun occupied(d: Int, depth: Int, a: Int, b: Int): Boolean = when (d) {
+            0 -> volume.get(depth, a, b)
+            1 -> volume.get(b, depth, a)
+            else -> volume.get(a, b, depth)
+        }
+
+        fun corner(d: Int, back: Int, side: Int, a: Int, b: Int, da: Int, db: Int): Int {
+            val front = back + side
+            val left = occupied(d, front, a + da, b)
+            val up = occupied(d, front, a, b + db)
+            if (left && up) return 0
+            val diagonal = occupied(d, front, a + da, b + db)
+            if (left || up) return if (diagonal) 1 else 2
+            if (diagonal) return 2
+            return if (!occupied(d, back, a + da, b) || !occupied(d, back, a, b + db)) 4 else 3
+        }
+
         // Cyclic axis triples (d, u, v) always satisfy e_u x e_v = +e_d
         for (d in 0 until 3) {
             val u = (d + 1) % 3
@@ -110,10 +144,18 @@ object GreedyMesher {
                         coord[d] = slice + 1
                         val frontFilled = if (slice + 1 < n) volume.get(coord[0], coord[1], coord[2]) else false
 
-                        mask[maskIdx++] = when {
+                        val sign = when {
                             backFilled && !frontFilled -> 1   // outward +e_d
                             !backFilled && frontFilled -> -1  // outward -e_d
                             else -> 0
+                        }
+                        // Signed mask: orientation plus four 3-bit corner levels, ordered 00,10,01,11.
+                        mask[maskIdx++] = if (!bakeAo || sign == 0) sign else {
+                            val back = if (sign > 0) slice else slice + 1
+                            sign * (4096 or corner(d, back, sign, i, j, -1, -1) or
+                                (corner(d, back, sign, i, j, 1, -1) shl 3) or
+                                (corner(d, back, sign, i, j, -1, 1) shl 6) or
+                                (corner(d, back, sign, i, j, 1, 1) shl 9))
                         }
                     }
                 }
@@ -128,13 +170,16 @@ object GreedyMesher {
                             continue
                         }
 
+                        val code = abs(side)
+                        val flatU = !bakeAo || ((code xor (code shr 3)) and 0x1c7) == 0
+                        val flatV = !bakeAo || ((code xor (code shr 6)) and 63) == 0
                         var w = 1
-                        while (i + w < n && mask[j * n + i + w] == side) {
+                        while (flatU && i + w < n && mask[j * n + i + w] == side) {
                             w++
                         }
 
                         var h = 1
-                        outer@ while (j + h < n) {
+                        outer@ while (flatV && j + h < n) {
                             val rowBase = (j + h) * n
                             for (k in 0 until w) {
                                 if (mask[rowBase + i + k] != side) break@outer
@@ -206,7 +251,8 @@ object GreedyMesher {
             val off = q * 7
             val d = quadInts[off]
             val plane = quadInts[off + 1]
-            val side = quadInts[off + 2]
+            val code = abs(quadInts[off + 2])
+            val side = if (quadInts[off + 2] > 0) 1 else -1
             val i = quadInts[off + 3]
             val j = quadInts[off + 4]
             val w = quadInts[off + 5]
@@ -262,8 +308,44 @@ object GreedyMesher {
             }
 
             val baseVert = posList.size / 3
+            val ao00 = light[code and 7]
+            val ao10 = light[(code shr 3) and 7]
+            val ao01 = light[(code shr 6) and 7]
+            val ao11 = light[(code shr 9) and 7]
             for (p in 0 until pCount) {
-                emitGridVertex(d, plane, u, v, perimU[p], perimV[p], i, j, nx, ny, nz)
+                val cu = perimU[p]
+                val cv = perimV[p]
+                if (!bakeAo) {
+                    emitGridVertex(d, plane, u, v, cu, cv, i, j, nx, ny, nz)
+                    continue
+                }
+                val fu = (cu - i).toFloat() / w
+                val fv = (cv - j).toFloat() / h
+                val bottom = ao00 + (ao10 - ao00) * fu
+                val top = ao01 + (ao11 - ao01) * fu
+                val ao = bottom + (top - bottom) * fv
+                val back = if (side > 0) plane - 1 else plane
+                val a = min(cu, i + w - 1)
+                val b = min(cv, j + h - 1)
+                val du = if (cu == i) -1 else 1
+                val dv = if (cv == j) -1 else 1
+                val nu = if ((cu == i || cu == i + w) && !occupied(d, back, a + du, b)) 0.18f * du else 0f
+                val nv = if ((cv == j || cv == j + h) && !occupied(d, back, a, b + dv)) 0.18f * dv else 0f
+                val inv = 1f / sqrt(1f + nu * nu + nv * nv)
+                val ax = (nx + if (u == 0) nu else if (v == 0) nv else 0f) * inv
+                val ay = (ny + if (u == 1) nu else if (v == 1) nv else 0f) * inv
+                val az = (nz + if (u == 2) nu else if (v == 2) nv else 0f) * inv
+                coord[d] = plane; coord[u] = cu; coord[v] = cv
+                emitVertex(coord[0] * scale - halfExtent, coord[1] * scale - halfExtent,
+                    coord[2] * scale - halfExtent, ax, ay, az, cu * 2f / n, cv * 2f / n)
+                secondary!!.add(ao, coord[1].toFloat() / n)
+                // Gram-Schmidt the world U axis against the gently tilted normal.
+                val dot = nu * inv
+                val len = sqrt(1f - dot * dot)
+                tangents!!.add(((if (u == 0) 1f else 0f) - dot * ax) / len,
+                    ((if (u == 1) 1f else 0f) - dot * ay) / len,
+                    ((if (u == 2) 1f else 0f) - dot * az) / len)
+                tangents.add(side.toFloat())
             }
 
             fun emitTri(v0: Int, v1: Int, v2: Int) {
@@ -275,9 +357,13 @@ object GreedyMesher {
             }
 
             if (pCount == 4) {
-                // Fast unsplit rectangle (2 triangles)
-                emitTri(baseVert, baseVert + 1, baseVert + 2)
-                emitTri(baseVert, baseVert + 2, baseVert + 3)
+                if (bakeAo && ao00 + ao11 >= ao10 + ao01) {
+                    emitTri(baseVert, baseVert + 1, baseVert + 3)
+                    emitTri(baseVert + 1, baseVert + 2, baseVert + 3)
+                } else {
+                    emitTri(baseVert, baseVert + 1, baseVert + 2)
+                    emitTri(baseVert, baseVert + 2, baseVert + 3)
+                }
             } else {
                 // Exact minimal (pCount - 2) triangulation without interior vertices:
                 // split rectangle along diagonal C0 -> C2 into strictly convex Lower-Right and Upper-Left sub-polygons.
@@ -313,7 +399,19 @@ object GreedyMesher {
 
         if (idxList.size == 0) return VoxelMesh.empty()
 
+        val uv1 = secondary?.toArray() ?: EMPTY_FLOATS
+        val colors = if (bakeAo) ByteArray(uv1.size * 2) else EMPTY_BYTES
+        for (i in uv1.indices step 2) {
+            val value = (uv1[i] * 255f).roundToInt().toByte()
+            colors[2 * i] = value
+            colors[2 * i + 1] = value
+            colors[2 * i + 2] = value
+            colors[2 * i + 3] = 0xff.toByte()
+        }
         return VoxelMesh(
+            uv1 = uv1,
+            tangents = tangents?.toArray() ?: EMPTY_FLOATS,
+            colorBytes = colors,
             positions = posList.toArray(),
             normals = normList.toArray(),
             uvs = uvList.toArray(),
@@ -332,6 +430,11 @@ object GreedyMesher {
             if (size + extra > buf.size) {
                 buf = buf.copyOf(max(buf.size * 2, size + extra))
             }
+        }
+
+        fun add(a: Float) {
+            ensure(1)
+            buf[size++] = a
         }
 
         fun add(a: Float, b: Float) {

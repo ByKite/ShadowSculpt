@@ -1,5 +1,6 @@
 package com.bykite.shadowsculpt.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -27,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -44,9 +48,9 @@ import java.util.Locale
 
 /**
  * Right `Form.Planar` Companion Window:
- * - Puzzle Mode: Gallery spotlight switches, 4 museum PBR materials, 3 carving modes & target hint previews
- * - Workshop Mode: Interactive 24x24 Face B / Face C canvas, 3-axis toggle & one-tap Envelope Alignment
- * - Always visible footer: Quantitative `shadowcore` Geometry Inspector + Real `.STL` / `.shadow.json` Export Deck
+ * - Puzzle Mode: Gallery spotlight switches, 4 museum procedural PBR materials, 3 carving modes & target hint previews
+ * - Workshop Mode: Interactive 24x24 Face B / Face C canvas with symmetry, Bresenham strokes, right-side Undo/Redo, nudge/rotate90 & auto-align
+ * - Two-Tier Museum Export Deck: compact single-bar topology seal + 1-tap expandable `shadowcore` telemetry drawer + Real `.STL` / `.shadow.json` Export
  */
 @Composable
 fun RightInspectorPanel() {
@@ -66,8 +70,8 @@ fun RightInspectorPanel() {
                 PuzzleCuratorControls(state)
             }
 
-            // Always visible: Geometry Telemetry & Export Deck
-            GeometryInspectorAndExportCard(
+            // Two-Tier Compact Museum Export Deck & Expandable Telemetry Drawer
+            CompactMuseumExportCard(
                 state = state,
                 onExportStl = { ShadowSculptStore.exportBinaryStl(context) },
                 onExportJson = { ShadowSculptStore.exportBlueprintJson(context) },
@@ -96,7 +100,7 @@ private fun PuzzleCuratorControls(state: ShadowSculptUiState) {
             .padding(9.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Text(text = "正交聚光灯控制", color = GalleryPalette.MutedStoneText, fontSize = 11.sp)
+        Text(text = "正交聚光灯控制（亦可直点 3D 光幕切换）", color = GalleryPalette.MutedStoneText, fontSize = 11.sp)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -105,6 +109,7 @@ private fun PuzzleCuratorControls(state: ShadowSculptUiState) {
                 label = "暖金光 A",
                 selected = state.lightAEnabled,
                 accent = GalleryPalette.ChampagneGold,
+                semanticId = "light_a_toggle",
                 modifier = Modifier.weight(1f),
                 onClick = { ShadowSculptStore.setLights(a = !state.lightAEnabled) }
             )
@@ -112,6 +117,7 @@ private fun PuzzleCuratorControls(state: ShadowSculptUiState) {
                 label = "青瓷光 B",
                 selected = state.lightBEnabled,
                 accent = GalleryPalette.CeladonJade,
+                semanticId = "light_b_toggle",
                 modifier = Modifier.weight(1f),
                 onClick = { ShadowSculptStore.setLights(b = !state.lightBEnabled) }
             )
@@ -119,6 +125,7 @@ private fun PuzzleCuratorControls(state: ShadowSculptUiState) {
                 label = "月银地光 C",
                 selected = state.lightCEnabled,
                 accent = GalleryPalette.LunarSilver,
+                semanticId = "light_c_toggle",
                 modifier = Modifier.weight(1f),
                 onClick = { ShadowSculptStore.setLights(c = !state.lightCEnabled) }
             )
@@ -135,7 +142,7 @@ private fun PuzzleCuratorControls(state: ShadowSculptUiState) {
             .padding(9.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Text(text = "雕塑馆藏材质（4 套 PBR 质感）", color = GalleryPalette.MutedStoneText, fontSize = 11.sp)
+        Text(text = "雕塑馆藏材质（4 套程序化 PBR 质感）", color = GalleryPalette.MutedStoneText, fontSize = 11.sp)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -145,6 +152,7 @@ private fun PuzzleCuratorControls(state: ShadowSculptUiState) {
                 Column(
                     modifier = Modifier
                         .weight(1f)
+                        .semantics { contentDescription = "mat_${preset.name.lowercase(Locale.US)}" }
                         .clip(RoundedCornerShape(10.dp))
                         .background(if (selected) GalleryPalette.ChampagneGoldSoft else GalleryPalette.GalleryCardElevated)
                         .border(
@@ -153,7 +161,7 @@ private fun PuzzleCuratorControls(state: ShadowSculptUiState) {
                             RoundedCornerShape(10.dp)
                         )
                         .clickable { ShadowSculptStore.setMaterial(preset) }
-                        .padding(vertical = 5.dp, horizontal = 4.dp),
+                        .padding(vertical = 6.dp, horizontal = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
@@ -195,6 +203,7 @@ private fun PuzzleCuratorControls(state: ShadowSculptUiState) {
                     label = mode.displayNameZh,
                     selected = state.carvingMode == mode,
                     accent = GalleryPalette.ChampagneGold,
+                    semanticId = "carve_${mode.name.lowercase(Locale.US)}",
                     modifier = Modifier.weight(1f),
                     onClick = { ShadowSculptStore.setCarvingMode(mode) }
                 )
@@ -221,6 +230,7 @@ private fun PuzzleCuratorControls(state: ShadowSculptUiState) {
             GalleryPillButton(
                 label = if (state.showTargetHints) "隐藏提示" else "显示提示",
                 selected = state.showTargetHints,
+                semanticId = "toggle_target_hints",
                 onClick = { ShadowSculptStore.toggleTargetHints() }
             )
         }
@@ -284,12 +294,14 @@ private fun WorkshopFaceBCContent(state: ShadowSculptUiState) {
                 label = WorkshopFaceTab.FACE_B.labelZh,
                 selected = state.rightFaceTab == WorkshopFaceTab.FACE_B,
                 accent = GalleryPalette.CeladonJade,
+                semanticId = "tab_face_b",
                 onClick = { ShadowSculptStore.setRightFaceTab(WorkshopFaceTab.FACE_B) }
             )
             GalleryPillButton(
                 label = WorkshopFaceTab.FACE_C.labelZh,
                 selected = state.rightFaceTab == WorkshopFaceTab.FACE_C,
                 accent = GalleryPalette.LunarSilver,
+                semanticId = "tab_face_c",
                 onClick = {
                     if (!state.triAxisEnabled) ShadowSculptStore.toggleTriAxisWorkshop(true)
                     ShadowSculptStore.setRightFaceTab(WorkshopFaceTab.FACE_C)
@@ -300,6 +312,7 @@ private fun WorkshopFaceBCContent(state: ShadowSculptUiState) {
             label = if (state.triAxisEnabled) "三面体开" else "开启三面",
             selected = state.triAxisEnabled,
             accent = GalleryPalette.LunarSilver,
+            semanticId = "toggle_tri_axis",
             onClick = { ShadowSculptStore.toggleTriAxisWorkshop(!state.triAxisEnabled) }
         )
     }
@@ -309,15 +322,104 @@ private fun WorkshopFaceBCContent(state: ShadowSculptUiState) {
     val activeGrid = if (editingC) (state.faceC ?: SilhouetteGrid.empty(24)) else state.faceB
     val activeColor = if (editingC) GalleryPalette.LunarSilver else GalleryPalette.CeladonJade
     val conflictRows = if (editingC) emptySet() else state.solved.compatibility.bOnlyRows.toSet()
+    val spillGrid = if (editingC) state.solved.bridgePreviewDiff?.extraShadowC else state.solved.bridgePreviewDiff?.extraShadowB
 
-    InteractiveSilhouetteCanvas(
-        grid = activeGrid,
-        fillColor = activeColor,
-        conflictRowsBottomUp = conflictRows,
-        onStrokeStart = { ShadowSculptStore.beginWorkshopStroke() },
-        onStrokeEnd = { ShadowSculptStore.endWorkshopStroke() },
-        onPaintCell = { col, row -> ShadowSculptStore.paintCell(activeFaceChar, col, row) }
-    )
+    // Right-panel ergonomic quick toolbar (Undo / Redo / Mirror / Flip / Clear)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        GalleryPillButton(
+            label = "撤(${state.undoHistory.size})",
+            selected = state.canUndo,
+            enabled = state.canUndo,
+            accent = GalleryPalette.CeladonJade,
+            semanticId = "workshop_undo_right",
+            onClick = { ShadowSculptStore.undoWorkshop() }
+        )
+        GalleryPillButton(
+            label = "重(${state.redoHistory.size})",
+            selected = state.canRedo,
+            enabled = state.canRedo,
+            accent = GalleryPalette.LunarSilver,
+            semanticId = "workshop_redo_right",
+            onClick = { ShadowSculptStore.redoWorkshop() }
+        )
+        GalleryPillButton(
+            label = "对称笔",
+            selected = state.workshopMirrorX,
+            accent = GalleryPalette.ChampagneGold,
+            semanticId = "workshop_mirror_right",
+            onClick = { ShadowSculptStore.toggleWorkshopMirrorX() }
+        )
+        Spacer(Modifier.weight(1f))
+        GalleryPillButton(
+            label = "翻转",
+            selected = false,
+            semanticId = "flip_bc",
+            onClick = { ShadowSculptStore.flipFaceHorizontal(activeFaceChar) }
+        )
+        GalleryPillButton(
+            label = "清空",
+            selected = false,
+            accent = GalleryPalette.TerracottaAlert,
+            semanticId = "clear_bc",
+            onClick = { ShadowSculptStore.clearFace(activeFaceChar) }
+        )
+    }
+
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        InteractiveSilhouetteCanvas(
+            grid = activeGrid,
+            fillColor = activeColor,
+            conflictRowsBottomUp = conflictRows,
+            mirrorX = state.workshopMirrorX,
+            brushRadius = state.workshopBrushRadius,
+            eraseMode = state.workshopEraseMode,
+            bridgeSpillGrid = spillGrid,
+            semanticId = "canvas_face_bc",
+            modifier = Modifier.widthIn(max = 316.dp),
+            onStrokeStart = { ShadowSculptStore.beginWorkshopStroke() },
+            onStrokeEnd = { ShadowSculptStore.endWorkshopStroke() },
+            onPaintCell = { col, row -> ShadowSculptStore.paintCell(activeFaceChar, col, row) },
+            onPaintSegment = { fc, fr, tc, tr -> ShadowSculptStore.paintStrokeSegment(activeFaceChar, fc, fr, tc, tr) }
+        )
+    }
+
+    // Nudge / Center / Smooth / Rotate 90° (especially useful for Face C top-down orientation)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        GalleryPillButton(label = "←", selected = false, onClick = { ShadowSculptStore.nudgeFace(activeFaceChar, -1, 0) })
+        GalleryPillButton(label = "↑", selected = false, onClick = { ShadowSculptStore.nudgeFace(activeFaceChar, 0, -1) })
+        GalleryPillButton(label = "↓", selected = false, onClick = { ShadowSculptStore.nudgeFace(activeFaceChar, 0, 1) })
+        GalleryPillButton(label = "→", selected = false, onClick = { ShadowSculptStore.nudgeFace(activeFaceChar, 1, 0) })
+        Spacer(Modifier.weight(1f))
+        GalleryPillButton(
+            label = "居中",
+            selected = false,
+            accent = activeColor,
+            onClick = { ShadowSculptStore.centerFace(activeFaceChar) }
+        )
+        GalleryPillButton(
+            label = "润色",
+            selected = false,
+            accent = GalleryPalette.ChampagneGold,
+            onClick = { ShadowSculptStore.smoothFace(activeFaceChar) }
+        )
+        if (editingC) {
+            GalleryPillButton(
+                label = "旋90°",
+                selected = false,
+                accent = GalleryPalette.LunarSilver,
+                semanticId = "rotate_c_90",
+                onClick = { ShadowSculptStore.rotateFace90('C') }
+            )
+        }
+    }
 
     // Row Compatibility Banner + One-Tap Auto-Align Envelope
     val compat = state.solved.compatibility
@@ -328,7 +430,7 @@ private fun WorkshopFaceBCContent(state: ShadowSculptUiState) {
                 .clip(RoundedCornerShape(12.dp))
                 .background(GalleryPalette.TerracottaSoft)
                 .border(1.dp, GalleryPalette.TerracottaAlert, RoundedCornerShape(12.dp))
-                .padding(10.dp),
+                .padding(horizontal = 10.dp, vertical = 7.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -346,6 +448,7 @@ private fun WorkshopFaceBCContent(state: ShadowSculptUiState) {
                 label = "一键对齐包络",
                 accent = GalleryPalette.ChampagneGold,
                 filled = true,
+                semanticId = "workshop_auto_align_right",
                 onClick = { ShadowSculptStore.autoAlignWorkshopEnvelopes() }
             )
         }
@@ -358,6 +461,7 @@ private fun WorkshopFaceBCContent(state: ShadowSculptUiState) {
                 label = stamp.label,
                 selected = false,
                 accent = activeColor,
+                semanticId = "stamp_${activeFaceChar.lowercaseChar()}_${stamp.id}",
                 onClick = { ShadowSculptStore.applyStamp(activeFaceChar, stamp.grid, stamp.label) }
             )
         }
@@ -380,80 +484,68 @@ private fun WorkshopFaceBCContent(state: ShadowSculptUiState) {
 }
 
 @Composable
-private fun GeometryInspectorAndExportCard(
+private fun CompactMuseumExportCard(
     state: ShadowSculptUiState,
     onExportStl: () -> Unit,
     onExportJson: () -> Unit,
     onImportJson: () -> Unit
 ) {
     val m = state.solved.metrics
+    val expanded = state.topologyDrawerExpanded
+    val sealOk = m.isWatertightManifold && m.componentCount == 1
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(GalleryPalette.GalleryCard)
             .border(1.dp, GalleryPalette.HairlineBorder, RoundedCornerShape(14.dp))
-            .padding(9.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+            .padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
+        // Tier 1: Compact Museum Topology Seal + 1-Tap Drawer Toggle
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { contentDescription = "topology_drawer_toggle" }
+                .clip(RoundedCornerShape(10.dp))
+                .background(GalleryPalette.GalleryCardElevated)
+                .clickable { ShadowSculptStore.toggleTopologyDrawer() }
+                .padding(horizontal = 9.dp, vertical = 7.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Text(
+                    text = if (sealOk) "✦ 闭水流形 · 单壳0缺陷" else "⚠ ${m.componentCount}块 / ${m.nonManifoldEdgeCount}异边",
+                    color = if (sealOk) GalleryPalette.EmeraldValid else GalleryPalette.TerracottaAlert,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = String.format(
+                        Locale.US,
+                        "共形降面 -%.1f%% · %d△ · 重雕 %.1fms",
+                        m.meshReductionRatio * 100f,
+                        m.greedyTriangleCount,
+                        m.solveTimeMs + m.meshTimeMs
+                    ),
+                    color = GalleryPalette.MutedStoneText,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             Text(
-                text = "shadowcore 几何体检与 3D 导出",
+                text = if (expanded) "收起 ▴" else "几何体检 ▾",
                 color = GalleryPalette.ChampagneGold,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = String.format(Locale.US, "重雕 %.1f ms", m.solveTimeMs + m.meshTimeMs),
-                color = GalleryPalette.CeladonJade,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold
             )
         }
 
-        // 2x2 Telemetry Grid
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            MetricTile(
-                title = "2-流形单实体",
-                value = if (m.isWatertightManifold) "闭水流形 · 0缺陷" else "${m.componentCount}块 / ${m.nonManifoldEdgeCount}异边",
-                sub = if (m.externalBridgeVoxelCount > 0) "6邻域面桥接 +${m.externalBridgeVoxelCount}" else "6邻域单连通 · 0捏合边",
-                accent = if (m.isWatertightManifold) GalleryPalette.EmeraldValid else GalleryPalette.TerracottaAlert,
-                modifier = Modifier.weight(1f)
-            )
-            MetricTile(
-                title = "共形 Greedy 降面",
-                value = String.format(Locale.US, "-%.1f%%", m.meshReductionRatio * 100f),
-                sub = "${m.greedyTriangleCount}△ / 原 ${m.naiveTriangleCount}△",
-                accent = GalleryPalette.CeladonJade,
-                modifier = Modifier.weight(1f)
-            )
-        }
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            val fidelityStr = buildString {
-                append("A ${(m.exactMatchRatioA * 100).toInt()}% · B ${(m.exactMatchRatioB * 100).toInt()}%")
-                m.exactMatchRatioC?.let { append(" · C ${(it * 100).toInt()}%") }
-            }
-            MetricTile(
-                title = "正交投影保真",
-                value = fidelityStr,
-                sub = "体素 ${m.voxelCount} (雕除 ${(m.carvedRatio * 100).toInt()}%)",
-                accent = GalleryPalette.ChampagneGold,
-                modifier = Modifier.weight(1f)
-            )
-            MetricTile(
-                title = "视错觉惊奇度",
-                value = "${m.surpriseIndex} / 100",
-                sub = "悬垂体素 ${m.overhangVoxelCount}",
-                accent = GalleryPalette.LunarSilver,
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        // Export & Blueprint Round-Trip Buttons
+        // Export & Blueprint Round-Trip Buttons (Always accessible above the expandable drawer!)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -462,6 +554,7 @@ private fun GeometryInspectorAndExportCard(
                 label = "导出 3D 打印 .STL",
                 accent = GalleryPalette.ChampagneGold,
                 filled = true,
+                semanticId = "export_stl_btn",
                 modifier = Modifier.weight(1f),
                 onClick = onExportStl
             )
@@ -469,7 +562,8 @@ private fun GeometryInspectorAndExportCard(
                 label = "导出蓝图",
                 accent = GalleryPalette.CeladonJade,
                 filled = false,
-                modifier = Modifier.weight(if (state.mode == AppMode.WORKSHOP) 0.72f else 1f),
+                semanticId = "export_json_btn",
+                modifier = Modifier.weight(if (state.mode == AppMode.WORKSHOP) 0.72f else 0.9f),
                 onClick = onExportJson
             )
             if (state.mode == AppMode.WORKSHOP) {
@@ -477,6 +571,7 @@ private fun GeometryInspectorAndExportCard(
                     label = "载入蓝图",
                     accent = GalleryPalette.LunarSilver,
                     filled = false,
+                    semanticId = "import_json_btn",
                     modifier = Modifier.weight(0.72f),
                     onClick = onImportJson
                 )
@@ -491,6 +586,48 @@ private fun GeometryInspectorAndExportCard(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
+        }
+
+        // Tier 2: Collapsible Quantitative shadowcore 2x2 Telemetry Drawer
+        AnimatedVisibility(visible = expanded) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    MetricTile(
+                        title = "2-流形单实体",
+                        value = if (sealOk) "单壳闭水 · 0缺陷" else "${m.componentCount}块 / ${m.nonManifoldEdgeCount}异边",
+                        sub = if (m.externalBridgeVoxelCount > 0) "6邻域面桥接 +${m.externalBridgeVoxelCount}" else "6邻域单连通 · 0捏合边",
+                        accent = if (sealOk) GalleryPalette.EmeraldValid else GalleryPalette.TerracottaAlert,
+                        modifier = Modifier.weight(1f)
+                    )
+                    MetricTile(
+                        title = "共形 Greedy 降面",
+                        value = String.format(Locale.US, "-%.1f%%", m.meshReductionRatio * 100f),
+                        sub = "${m.greedyTriangleCount}△ / 原 ${m.naiveTriangleCount}△",
+                        accent = GalleryPalette.CeladonJade,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val fidelityStr = buildString {
+                        append("A ${(m.exactMatchRatioA * 100).toInt()}% · B ${(m.exactMatchRatioB * 100).toInt()}%")
+                        m.exactMatchRatioC?.let { append(" · C ${(it * 100).toInt()}%") }
+                    }
+                    MetricTile(
+                        title = "正交投影保真",
+                        value = fidelityStr,
+                        sub = "体素 ${m.voxelCount} (雕除 ${(m.carvedRatio * 100).toInt()}%)",
+                        accent = GalleryPalette.ChampagneGold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    MetricTile(
+                        title = "视错觉惊奇度",
+                        value = "${m.surpriseIndex} / 100",
+                        sub = "悬垂体素 ${m.overhangVoxelCount}",
+                        accent = GalleryPalette.LunarSilver,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
         }
     }
     Spacer(Modifier.height(4.dp))

@@ -14,9 +14,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -79,27 +82,31 @@ fun GalleryPillButton(
     label: String,
     selected: Boolean,
     accent: Color = GalleryPalette.ChampagneGold,
+    enabled: Boolean = true,
+    semanticId: String? = null,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val bg = if (selected) accent.copy(alpha = 0.22f) else GalleryPalette.GalleryCardElevated
-    val borderColor = if (selected) accent else GalleryPalette.HairlineBorder
-    val textColor = if (selected) GalleryPalette.AlabasterText else GalleryPalette.MutedStoneText
+    val bg = if (selected && enabled) accent.copy(alpha = 0.22f) else GalleryPalette.GalleryCardElevated
+    val borderColor = if (selected && enabled) accent else GalleryPalette.HairlineBorder
+    val textColor = if (selected && enabled) GalleryPalette.AlabasterText else GalleryPalette.MutedStoneText
 
     Box(
         modifier = modifier
+            .alpha(if (enabled) 1f else 0.36f)
+            .then(if (semanticId != null) Modifier.semantics { contentDescription = semanticId } else Modifier)
             .clip(RoundedCornerShape(12.dp))
             .background(bg)
             .border(1.dp, borderColor, RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 7.dp),
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 9.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = label,
             color = textColor,
             fontSize = 12.sp,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            fontWeight = if (selected && enabled) FontWeight.SemiBold else FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -115,6 +122,8 @@ fun GalleryToolbarChip(
     selected: Boolean,
     accent: Color = GalleryPalette.ChampagneGold,
     primaryFilled: Boolean = false,
+    enabled: Boolean = true,
+    semanticId: String? = null,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
@@ -135,17 +144,19 @@ fun GalleryToolbarChip(
     }
     Box(
         modifier = modifier
+            .alpha(if (enabled) 1f else 0.36f)
+            .then(if (semanticId != null) Modifier.semantics { contentDescription = semanticId } else Modifier)
             .clip(RoundedCornerShape(12.dp))
             .background(bg)
             .border(if (selected || primaryFilled) 1.5.dp else 1.dp, borderColor, RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 11.dp, vertical = 7.dp),
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = label,
             color = textColor,
-            fontSize = 12.sp,
+            fontSize = 13.sp,
             fontWeight = if (selected || primaryFilled) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -158,6 +169,8 @@ fun GalleryActionButton(
     label: String,
     accent: Color = GalleryPalette.ChampagneGold,
     filled: Boolean = false,
+    enabled: Boolean = true,
+    semanticId: String? = null,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
@@ -165,11 +178,13 @@ fun GalleryActionButton(
     val fg = if (filled) Color(0xFF15120E) else accent
     Box(
         modifier = modifier
+            .alpha(if (enabled) 1f else 0.36f)
+            .then(if (semanticId != null) Modifier.semantics { contentDescription = semanticId } else Modifier)
             .clip(RoundedCornerShape(12.dp))
             .background(bg)
             .border(1.dp, accent.copy(alpha = if (filled) 1f else 0.55f), RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 9.dp),
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 11.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(

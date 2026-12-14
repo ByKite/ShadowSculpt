@@ -30,7 +30,7 @@
                 android:value="2" />
             <meta-data
                 android:name="pico.spatial.windowcontainer.defaultsize"
-                android:value="1200x1200x1200" />
+                android:value="1300x1200x1360" />
             <meta-data
                 android:name="pico.spatial.windowcontainer.resizetype"
                 android:value="2" />
@@ -41,6 +41,13 @@
                 android:name="pico.spatial.windowcontainer.materialbackground"
                 android:value="0" />
         </activity>
+
+        <meta-data
+            android:name="icon.3d.list"
+            android:resource="@array/icon_3d_list" />
+        <meta-data
+            android:name="icon.sdf.list"
+            android:resource="@array/icon_sdf_list" />
     </application>
 
 </manifest>

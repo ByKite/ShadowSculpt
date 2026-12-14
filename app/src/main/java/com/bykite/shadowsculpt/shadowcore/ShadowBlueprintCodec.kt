@@ -20,7 +20,7 @@ data class ShadowBlueprint(
     val faceC: SilhouetteGrid? = null,
     val scrambleYawDeg: Float = 38f,
     val scramblePitchDeg: Float = 22f,
-    val scrambleRollDeg: Float = -14f
+    val scrambleRollDeg: Float = 0f
 ) {
     val isTriAxis: Boolean get() = faceC != null
 
@@ -60,7 +60,7 @@ object ShadowBlueprintCodec {
         val carvingMode = CarvingMode.entries.firstOrNull { it.name == modeName } ?: CarvingMode.SCULPTED
         val yaw = extractFloat(json, "scrambleYawDeg") ?: 38f
         val pitch = extractFloat(json, "scramblePitchDeg") ?: 22f
-        val roll = extractFloat(json, "scrambleRollDeg") ?: -14f
+        val roll = extractFloat(json, "scrambleRollDeg") ?: 0f
 
         val rowsA = extractStringArray(json, "faceA")
             ?: throw IllegalArgumentException("Missing 'faceA' array in blueprint JSON")

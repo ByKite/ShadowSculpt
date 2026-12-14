@@ -1,5 +1,6 @@
 package com.bykite.shadowsculpt.shadowcore
 
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -39,23 +40,66 @@ data class SilhouetteGrid(
     fun withScreenPixel(col: Int, rowTopDown: Int, filled: Boolean): SilhouetteGrid =
         withPixel(col, size - 1 - rowTopDown, filled)
 
-    fun withBrush(col: Int, rowTopDown: Int, radius: Int, filled: Boolean): SilhouetteGrid {
+    fun withBrush(col: Int, rowTopDown: Int, radius: Int, filled: Boolean): SilhouetteGrid =
+        withBrushMirrored(col, rowTopDown, radius, filled, false)
+
+    fun withBrushMirrored(col: Int, rowTopDown: Int, radius: Int, filled: Boolean, mirrorX: Boolean) =
+        withBrushLine(col, rowTopDown, col, rowTopDown, radius, filled, mirrorX)
+
+    fun withBrushLine(
+        fromCol: Int, fromRowTopDown: Int, toCol: Int, toRowTopDown: Int,
+        radius: Int, filled: Boolean, mirrorX: Boolean = false
+    ): SilhouetteGrid {
         val copy = bits.copyOf()
-        val vCenter = size - 1 - rowTopDown
-        val r2 = radius * radius
-        for (dv in -radius..radius) {
-            for (du in -radius..radius) {
-                if (du * du + dv * dv <= r2) {
-                    val u = col + du
-                    val v = vCenter + dv
-                    if (u in 0 until size && v in 0 until size) {
-                        copy[v * size + u] = filled
-                    }
+        var x = fromCol
+        var y = fromRowTopDown
+        val dx = abs(toCol - x)
+        val dy = -abs(toRowTopDown - y)
+        val sx = if (x < toCol) 1 else -1
+        val sy = if (y < toRowTopDown) 1 else -1
+        var error = dx + dy
+        while (true) {
+            for (dv in -radius..radius) {
+                val v = size - 1 - y + dv
+                if (v !in 0 until size) continue
+                for (du in -radius..radius) {
+                    val u = x + du
+                    if (u !in 0 until size || du * du + dv * dv > radius * radius) continue
+                    copy[v * size + u] = filled
+                    if (mirrorX) copy[v * size + size - 1 - u] = filled
                 }
             }
+            if (x == toCol && y == toRowTopDown) break
+            val twice = 2 * error
+            if (twice >= dy) { error += dy; x += sx }
+            if (twice <= dx) { error += dx; y += sy }
         }
         return SilhouetteGrid(size, copy)
     }
+
+    fun shifted(du: Int, dv: Int) = fromFunction(size) { u, v -> get(u - du, v - dv) }
+
+    fun centered(): SilhouetteGrid {
+        val x = activeColRange() ?: return this
+        val y = activeRowRange() ?: return this
+        return shifted((size - 1 - x.last + x.first) / 2 - x.first, (size - 1 - y.last + y.first) / 2 - y.first)
+    }
+
+    private fun surrounded(u: Int, v: Int) =
+        get(u - 1, v) && get(u + 1, v) && get(u, v - 1) && get(u, v + 1)
+
+    fun dilated4() = fromFunction(size) { u, v ->
+        get(u, v) || get(u - 1, v) || get(u + 1, v) || get(u, v - 1) || get(u, v + 1)
+    }
+
+    fun eroded4() = fromFunction(size) { u, v -> get(u, v) && surrounded(u, v) }
+
+    /** Close pinholes, then open isolated specks with the same cross-shaped brush. */
+    fun morphSmooth() = dilated4().eroded4().eroded4().dilated4()
+
+    fun rotated90CW() = fromFunction(size) { u, v -> get(size - 1 - v, u) }
+
+    fun extractOutline() = fromFunction(size) { u, v -> get(u, v) && !surrounded(u, v) }
 
     fun filledCount(): Int {
         var c = 0
@@ -130,13 +174,17 @@ data class SilhouetteGrid(
         }
     }
 
-    fun iouWith(other: SilhouetteGrid): Float {
+    fun iouWith(other: SilhouetteGrid): Float = iou(other, false)
+
+    fun iouWithFlippedHorizontal(other: SilhouetteGrid): Float = iou(other, true)
+
+    private fun iou(other: SilhouetteGrid, flip: Boolean): Float {
         require(size == other.size) { "Grid sizes differ: $size vs ${other.size}" }
         var inter = 0
         var union = 0
         for (i in bits.indices) {
             val a = bits[i]
-            val b = other.bits[i]
+            val b = other.bits[if (flip) i + size - 1 - 2 * (i % size) else i]
             if (a && b) inter++
             if (a || b) union++
         }

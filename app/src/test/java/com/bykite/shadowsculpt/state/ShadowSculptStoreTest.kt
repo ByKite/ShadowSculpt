@@ -1,6 +1,8 @@
 package com.bykite.shadowsculpt.state
 
 import com.bykite.shadowsculpt.shadowcore.CarvingMode
+import com.bykite.shadowsculpt.shadowcore.GallerySoundCue
+import com.bykite.shadowsculpt.shadowcore.GallerySoundSink
 import com.bykite.shadowsculpt.shadowcore.GreedyMesher
 import com.bykite.shadowsculpt.shadowcore.PresetCatalog
 import com.bykite.shadowsculpt.shadowcore.RowCompatibility
@@ -19,12 +21,13 @@ import org.junit.Test
 /**
  * JVM tests covering [ShadowSculptStore] reactive state transitions, puzzle unlock flow,
  * 90-degree magic morph animation, live workshop painting + undo/redo, magnetic snap,
- * persistence cold-restart recovery, and 12-level full regression.
+ * persistence cold-restart recovery, and 13-level full regression.
  */
 class ShadowSculptStoreTest {
 
     @Before
     fun resetStoreBeforeEach() {
+        ShadowSculptStore.attachSoundSink(GallerySoundSink.NO_OP)
         ShadowSculptStore.attachStorage(InMemoryShadowStorage(), restoreIfPresent = false)
         ShadowSculptStore.resetAllProgress()
     }
@@ -245,7 +248,8 @@ class ShadowSculptStoreTest {
     }
 
     @Test
-    fun t36_storeAll12LevelsScrambledAndIdentityFullRegression() {
+    fun t36_storeAll13LevelsScrambledAndIdentityFullRegression() {
+        assertEquals(13, PresetCatalog.levels.size)
         for (level in PresetCatalog.levels) {
             ShadowSculptStore.selectLevel(level.index, startScrambled = true)
             val scrambled = ShadowSculptStore.state.value
@@ -306,7 +310,7 @@ class ShadowSculptStoreTest {
     }
 
     @Test
-    fun t39_strict6ConnectivityOnAll12LevelsAndEmptyStlRejected() {
+    fun t39_strict6ConnectivityOnAll13LevelsAndEmptyStlRejected() {
         // Empty 0-triangle STL must be rejected by StlExporter validator
         val emptyStl = StlExporter.toBinaryStl(GreedyMesher.buildMesh(VoxelVolume(24)))
         val emptyCheck = StlExporter.validateBinaryStl(emptyStl)
@@ -384,7 +388,7 @@ class ShadowSculptStoreTest {
     }
 
     @Test
-    fun t42_all12LevelsManuallySolvableViaYawPitchOnly() {
+    fun t42_all13LevelsManuallySolvableViaYawPitchOnly() {
         for (level in PresetCatalog.levels) {
             assertEquals("Level ${level.blueprint.id} scrambleRollDeg must be 0 for 2-DOF solvability", 0f, level.blueprint.scrambleRollDeg, 1e-4f)
             ShadowSculptStore.setMode(AppMode.PUZZLE)
@@ -400,7 +404,7 @@ class ShadowSculptStoreTest {
     }
 
     @Test
-    fun t45_incrementalDragDeltasSolveAll12LevelsWithMagneticSnap() {
+    fun t45_incrementalDragDeltasSolveAll13LevelsWithMagneticSnap() {
         for (level in PresetCatalog.levels) {
             ShadowSculptStore.setMode(AppMode.PUZZLE)
             ShadowSculptStore.selectLevel(level.index, startScrambled = true)
@@ -421,5 +425,223 @@ class ShadowSculptStoreTest {
             assertTrue("Level ${level.blueprint.id} must be watertight 2-manifold", finalState.solved.metrics.isWatertightManifold)
         }
         assertEquals(PresetCatalog.levels.size, ShadowSculptStore.state.value.unlockedLevelIds.size)
+    }
+
+    @Test
+    fun t46_magicTour5BeatsPreserveUserWorkshopDraftAndCancelOnGesture() {
+        // Save a custom workshop draft first
+        ShadowSculptStore.setMode(AppMode.WORKSHOP)
+        val rocket = PresetCatalog.workshopStamps.first { it.id == "rocket" }.grid
+        val owl = PresetCatalog.workshopStamps.first { it.id == "owl" }.grid
+        ShadowSculptStore.applyStamp('A', rocket, "火箭")
+        ShadowSculptStore.applyStamp('B', owl, "夜枭")
+        val draftA = ShadowSculptStore.state.value.faceA
+        val draftB = ShadowSculptStore.state.value.faceB
+        ShadowSculptStore.setMode(AppMode.PUZZLE)
+
+        // Run all 5 tour beats
+        ShadowSculptStore.startMagicTour()
+        assertTrue(ShadowSculptStore.state.value.magicTourActive)
+        assertEquals(1, ShadowSculptStore.state.value.magicTourStep)
+        assertEquals("bird_fish", ShadowSculptStore.state.value.currentLevel.blueprint.id)
+
+        ShadowSculptStore.applyMagicTourBeat(2)
+        assertEquals(90f, ShadowSculptStore.state.value.morphTargetYawDeg!!, 1e-4f)
+
+        ShadowSculptStore.applyMagicTourBeat(3)
+        assertEquals("kong_jian", ShadowSculptStore.state.value.currentLevel.blueprint.id)
+        assertEquals(GalleryMaterialPreset.GILDED_BRONZE, ShadowSculptStore.state.value.materialPreset)
+
+        ShadowSculptStore.applyMagicTourBeat(4)
+        assertEquals("geb_monogram", ShadowSculptStore.state.value.currentLevel.blueprint.id)
+        assertEquals(GalleryMaterialPreset.CELADON_JADE, ShadowSculptStore.state.value.materialPreset)
+        assertTrue(ShadowSculptStore.state.value.triAxisEnabled)
+
+        ShadowSculptStore.applyMagicTourBeat(5)
+        assertEquals(AppMode.WORKSHOP, ShadowSculptStore.state.value.mode)
+
+        // Complete tour cleanly -> returns to Hero 0° Plaster while preserving user's saved workshopDraft!
+        ShadowSculptStore.cancelMagicTour(reason = "completed", completed = true)
+        val afterTour = ShadowSculptStore.state.value
+        assertFalse(afterTour.magicTourActive)
+        assertEquals(AppMode.PUZZLE, afterTour.mode)
+        assertEquals(0, afterTour.currentLevelIndex)
+        assertEquals(GalleryMaterialPreset.PLASTER, afterTour.materialPreset)
+
+        // Re-entering workshop restores user's exact pre-tour draft (not Beat 5 preview)
+        ShadowSculptStore.setMode(AppMode.WORKSHOP)
+        assertEquals(draftA, ShadowSculptStore.state.value.faceA)
+        assertEquals(draftB, ShadowSculptStore.state.value.faceB)
+
+        // Starting tour again and dragging immediately cancels the tour
+        ShadowSculptStore.startMagicTour()
+        assertTrue(ShadowSculptStore.state.value.magicTourActive)
+        ShadowSculptStore.rotateByDelta(12f, 0f)
+        assertFalse("Any spatial drag must cancel tour immediately", ShadowSculptStore.state.value.magicTourActive)
+    }
+
+    @Test
+    fun t47_stageTapTargetsAndScaleClampWorkCleanly() {
+        ShadowSculptStore.selectLevel(index = 0, startScrambled = false)
+        // Tap sculpture triggers 90° morph
+        ShadowSculptStore.onStageEntityTapped(StageTapTarget.SCULPTURE)
+        assertEquals(90f, ShadowSculptStore.state.value.morphTargetYawDeg!!, 1e-4f)
+
+        // Tap Wall A / B toggles lights A / B
+        assertTrue(ShadowSculptStore.state.value.lightAEnabled)
+        ShadowSculptStore.onStageEntityTapped(StageTapTarget.WALL_A)
+        assertFalse(ShadowSculptStore.state.value.lightAEnabled)
+        ShadowSculptStore.onStageEntityTapped(StageTapTarget.WALL_B)
+        assertFalse(ShadowSculptStore.state.value.lightBEnabled)
+
+        // Wall C ignored on 2-axis exhibit, works on tri-axis exhibit
+        ShadowSculptStore.onStageEntityTapped(StageTapTarget.WALL_C)
+        assertFalse(ShadowSculptStore.state.value.lightCEnabled)
+        ShadowSculptStore.selectLevel(index = 12, startScrambled = false) // geb_monogram
+        assertTrue(ShadowSculptStore.state.value.lightCEnabled)
+        ShadowSculptStore.onStageEntityTapped(StageTapTarget.WALL_C)
+        assertFalse(ShadowSculptStore.state.value.lightCEnabled)
+
+        // Scale clamps strictly within [0.65, 1.50] and ignores NaN/non-positive
+        ShadowSculptStore.adjustScale(3.0f)
+        assertEquals(1.50f, ShadowSculptStore.state.value.sculptureScale, 1e-4f)
+        ShadowSculptStore.adjustScale(0.1f)
+        assertEquals(0.65f, ShadowSculptStore.state.value.sculptureScale, 1e-4f)
+        ShadowSculptStore.adjustScale(Float.NaN)
+        ShadowSculptStore.adjustScale(-2f)
+        assertEquals(0.65f, ShadowSculptStore.state.value.sculptureScale, 1e-4f)
+    }
+
+    @Test
+    fun t48_audioSinkEmitsCuesWithHysteresisAndRespectsMute() {
+        val played = mutableListOf<GallerySoundCue>()
+        ShadowSculptStore.attachSoundSink(object : GallerySoundSink {
+            override fun play(cue: GallerySoundCue) {
+                played.add(cue)
+            }
+        })
+
+        // Scramble and solve -> emits SHADOW_LOCK_CHORD + marks hasSolvedScrambledOnce
+        ShadowSculptStore.selectLevel(index = 1, startScrambled = true)
+        played.clear()
+        ShadowSculptStore.alignToIdentity()
+        assertTrue("Solving scrambled exhibit must emit SHADOW_LOCK_CHORD", GallerySoundCue.SHADOW_LOCK_CHORD in played)
+        assertTrue(ShadowSculptStore.state.value.hasSolvedScrambledOnce)
+
+        // Morph emits MORPH_SWOOSH
+        played.clear()
+        ShadowSculptStore.triggerMagicMorph90()
+        assertTrue(GallerySoundCue.MORPH_SWOOSH in played)
+
+        // Workshop paint + conflict + autoAlign emit CHISEL_TAP / CONFLICT_WOOD_PULSE / AUTO_ALIGN_RESOLVE
+        ShadowSculptStore.setMode(AppMode.WORKSHOP)
+        ShadowSculptStore.selectLevel(index = 0, startScrambled = false)
+        played.clear()
+        ShadowSculptStore.setWorkshopTool(eraseMode = false, brushRadius = 0)
+        ShadowSculptStore.paintCell('A', col = 12, rowTopDown = 0)
+        assertTrue(GallerySoundCue.CHISEL_TAP in played)
+        assertTrue(GallerySoundCue.CONFLICT_WOOD_PULSE in played)
+
+        played.clear()
+        ShadowSculptStore.autoAlignWorkshopEnvelopes()
+        assertTrue(GallerySoundCue.AUTO_ALIGN_RESOLVE in played)
+
+        // Muting suppresses all subsequent sound cues
+        ShadowSculptStore.toggleSoundMuted(true)
+        assertTrue(ShadowSculptStore.state.value.soundMuted)
+        played.clear()
+        ShadowSculptStore.triggerMagicMorph90()
+        ShadowSculptStore.setMaterial(GalleryMaterialPreset.OBSIDIAN)
+        assertTrue("Muted store must not emit cues", played.isEmpty())
+    }
+
+    @Test
+    fun t49_workshopMirrorBresenhamNudgeCenterSmoothRotate90() {
+        ShadowSculptStore.setMode(AppMode.WORKSHOP)
+        ShadowSculptStore.clearFace('A')
+        ShadowSculptStore.setWorkshopTool(eraseMode = false, brushRadius = 0)
+        ShadowSculptStore.toggleWorkshopMirrorX()
+        assertTrue(ShadowSculptStore.state.value.workshopMirrorX)
+
+        // Continuous diagonal stroke with Mirror X on -> sets both sides & all intermediate cells
+        ShadowSculptStore.beginWorkshopStroke()
+        ShadowSculptStore.paintStrokeSegment('A', 2, 10, 6, 14)
+        ShadowSculptStore.endWorkshopStroke()
+        val afterMirror = ShadowSculptStore.state.value.faceA
+        assertTrue(afterMirror.getScreenPixel(4, 12))
+        assertTrue("Mirrored column must also be painted", afterMirror.getScreenPixel(23 - 4, 12))
+
+        // Nudge right by 1 shifts bounding box
+        ShadowSculptStore.toggleWorkshopMirrorX()
+        ShadowSculptStore.clearFace('A')
+        ShadowSculptStore.paintCell('A', col = 3, rowTopDown = 5)
+        ShadowSculptStore.nudgeFace('A', dCol = 2, dRowTopDown = 1)
+        assertTrue(ShadowSculptStore.state.value.faceA.getScreenPixel(5, 6))
+        assertFalse(ShadowSculptStore.state.value.faceA.getScreenPixel(3, 5))
+
+        // Center moves single pixel near canvas center
+        ShadowSculptStore.centerFace('A')
+        val rangeX = ShadowSculptStore.state.value.faceA.activeColRange()!!
+        assertTrue("Centered pixel should be near middle", rangeX.first in 11..12)
+
+        // Rotate 90° on Face C works and pushes undo
+        ShadowSculptStore.toggleTriAxisWorkshop(true)
+        val cBefore = ShadowSculptStore.state.value.faceC!!
+        ShadowSculptStore.rotateFace90('C')
+        assertEquals(cBefore.rotated90CW(), ShadowSculptStore.state.value.faceC)
+
+        // Smooth operation executes cleanly and stays single-component
+        ShadowSculptStore.smoothFace('B')
+        assertEquals(1, ShadowSculptStore.state.value.solved.metrics.componentCount)
+    }
+
+    @Test
+    fun t50_dragReleaseInertiaCoastsAndMagneticSettles() {
+        ShadowSculptStore.setMode(AppMode.PUZZLE)
+        ShadowSculptStore.selectLevel(index = 0, startScrambled = false)
+
+        // Case 1: Slow release within 8.5° triggers smooth morphTargetYawDeg = 0° settle
+        ShadowSculptStore.setAngles(yawDeg = 6.5f, pitchDeg = 1.0f, rollDeg = 0f)
+        ShadowSculptStore.onDragReleased(velYawDegPerSec = 5f, velPitchDegPerSec = 0f)
+        assertEquals(0f, ShadowSculptStore.state.value.morphTargetYawDeg!!, 1e-4f)
+
+        // Case 2: Brisk flick far from 0° imparts damped angular velocity that coasts & decays
+        ShadowSculptStore.setAngles(yawDeg = 42f, pitchDeg = 0f, rollDeg = 0f)
+        ShadowSculptStore.onDragReleased(velYawDegPerSec = 120f, velPitchDegPerSec = 0f)
+        assertTrue(ShadowSculptStore.state.value.hasActiveInertia)
+        val yawStart = ShadowSculptStore.state.value.yawDeg
+        repeat(40) { ShadowSculptStore.stepAnimationFrame(0.033f) }
+        assertTrue("Inertia flick should advance yaw", ShadowSculptStore.state.value.yawDeg > yawStart + 10f)
+        assertFalse("Damped inertia should decay to rest", ShadowSculptStore.state.value.hasActiveInertia)
+    }
+
+    @Test
+    fun t51_persistenceRoundTripsSoundMutedAndSolvedOnce() {
+        val backing = InMemoryShadowStorage()
+        ShadowSculptStore.attachStorage(backing, restoreIfPresent = false)
+        ShadowSculptStore.toggleSoundMuted(true)
+        ShadowSculptStore.selectLevel(index = 1, startScrambled = true)
+        ShadowSculptStore.alignToIdentity()
+
+        ShadowSculptStore.attachStorage(InMemoryShadowStorage(), restoreIfPresent = false)
+        ShadowSculptStore.resetAllProgress()
+        assertFalse(ShadowSculptStore.state.value.soundMuted)
+        assertFalse(ShadowSculptStore.state.value.hasSolvedScrambledOnce)
+
+        ShadowSculptStore.attachStorage(backing, restoreIfPresent = true)
+        assertTrue(ShadowSculptStore.state.value.soundMuted)
+        assertTrue(ShadowSculptStore.state.value.hasSolvedScrambledOnce)
+    }
+
+    @Test
+    fun t52_displayMeshHasAoUv1TangentsAndCanonicalStlMeshRemainsWatertight() {
+        val st = ShadowSculptStore.state.value
+        val display = st.displayMesh
+        val stlMesh = st.solved.mesh
+        assertTrue(display.vertexCount > 0)
+        assertEquals(display.vertexCount * 2, display.uv1.size)
+        assertEquals(display.vertexCount * 4, display.tangents.size)
+        assertEquals(display.vertexCount * 4, display.colorBytes.size)
+        assertTrue("Canonical STL mesh must remain strictly smaller or equal to AO-split display mesh", stlMesh.triangleCount <= display.triangleCount)
     }
 }

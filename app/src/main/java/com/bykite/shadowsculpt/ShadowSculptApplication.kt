@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.content.pm.ApplicationInfo
 import android.os.Process
 import android.util.Log
+import com.bykite.shadowsculpt.audio.ShadowSoundEngine
 import com.bykite.shadowsculpt.shadowcore.CarvingMode
 import com.bykite.shadowsculpt.shadowcore.PresetCatalog
 import com.bykite.shadowsculpt.state.AppMode
@@ -23,6 +24,8 @@ class ShadowSculptApplication : Application() {
         super.onCreate()
         Log.e(TAG_SHADOW, "ShadowSculptApplication onCreate: booting PICO Spatial app pid=${Process.myPid()}")
         ShadowSculptStore.attachStorage(SharedPrefsShadowStorage(this), restoreIfPresent = true)
+        ShadowSoundEngine.muted = ShadowSculptStore.state.value.soundMuted
+        ShadowSculptStore.attachSoundSink(ShadowSoundEngine)
         registerDebugProbeIfDebuggable()
         launch(::mainApp)
     }
@@ -65,7 +68,6 @@ class ShadowSculptApplication : Application() {
                             ShadowSculptStore.rotateByDelta(dy, dp, dr)
                         }
                         "drag_solve" -> {
-                            // Incremental 2-DOF spatial drag simulation (exercises rotateByDelta + magnetic soft-snap without jumping via align)
                             val steps = intent.getIntExtra("steps", 12).coerceIn(4, 30)
                             repeat(steps) { idx ->
                                 val cur = ShadowSculptStore.state.value
@@ -82,6 +84,12 @@ class ShadowSculptApplication : Application() {
                         "align" -> ShadowSculptStore.alignToIdentity()
                         "scramble" -> ShadowSculptStore.scrambleCurrentLevel()
                         "turntable" -> ShadowSculptStore.toggleAutoTurntable()
+                        "tour" -> ShadowSculptStore.toggleMagicTour()
+                        "mute" -> {
+                            val muted = intent.getBooleanExtra("muted", !ShadowSculptStore.state.value.soundMuted)
+                            ShadowSculptStore.toggleSoundMuted(muted)
+                            ShadowSoundEngine.muted = ShadowSculptStore.state.value.soundMuted
+                        }
                         "material" -> {
                             val mat = intent.getStringExtra("value") ?: "PLASTER"
                             GalleryMaterialPreset.entries.firstOrNull { it.name.equals(mat, true) }
@@ -134,6 +142,7 @@ class ShadowSculptApplication : Application() {
                             "mode=${st.mode.name} level=${st.currentLevel.blueprint.id} unlocked=${st.unlockedLevelIds.size} " +
                             "rev=${st.sculptureRevision} yaw=${"%.1f".format(Locale.US, st.yawDeg)} pitch=${"%.1f".format(Locale.US, st.pitchDeg)} " +
                             "morph=${st.morphTargetYawDeg?.let { "%.0f".format(Locale.US, it) } ?: "none"} " +
+                            "tour=${st.magicTourActive} step=${st.magicTourStep} muted=${st.soundMuted} " +
                             "mat=${st.materialPreset.name} carve=${st.carvingMode.name} " +
                             "canUndo=${st.canUndo} canRedo=${st.canRedo} " +
                             "matchA=${(st.alignment.wallAMatchA * 100).toInt()}% " +

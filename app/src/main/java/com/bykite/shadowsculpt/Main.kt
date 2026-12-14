@@ -24,7 +24,7 @@ const val WINDOW_RIGHT_PANEL_ID = "shadow_right_panel"
 /**
  * Shared Space 3-Window Gallery Entry Point for ShadowSculpt:
  * 1. Center `DefaultWindowContainer` (`shadow_stage`, Form.Volumetric): 3D light gallery stage + floating Toolbar
- * 2. Left `WindowContainer` (`shadow_left_panel`, Form.Planar): Puzzle deck / 12-level catalog / Face A painter
+ * 2. Left `WindowContainer` (`shadow_left_panel`, Form.Planar): Puzzle deck / 13-level catalog / Face A painter
  * 3. Right `WindowContainer` (`shadow_right_panel`, Form.Planar): Curator controls / Face B-C painter / Geometry & STL Export
  */
 fun mainApp(scope: SpatialAppScope) = with(scope) {
