@@ -31,6 +31,8 @@ fun InteractiveSilhouetteCanvas(
     fillColor: Color,
     conflictRowsBottomUp: Set<Int> = emptySet(),
     modifier: Modifier = Modifier,
+    onStrokeStart: () -> Unit = {},
+    onStrokeEnd: () -> Unit = {},
     onPaintCell: (col: Int, rowTopDown: Int) -> Unit
 ) {
     val n = grid.size
@@ -41,15 +43,26 @@ fun InteractiveSilhouetteCanvas(
             .clip(RoundedCornerShape(14.dp))
             .background(Color(0xFF0E0D11))
             .border(1.dp, GalleryPalette.HairlineBorder, RoundedCornerShape(14.dp))
-            .pointerInput(n, onPaintCell) {
+            .pointerInput(n, onStrokeStart, onStrokeEnd, onPaintCell) {
                 detectTapGestures { pos ->
+                    onStrokeStart()
                     val col = floor(pos.x / size.width * n).toInt().coerceIn(0, n - 1)
                     val row = floor(pos.y / size.height * n).toInt().coerceIn(0, n - 1)
                     onPaintCell(col, row)
+                    onStrokeEnd()
                 }
             }
-            .pointerInput(n, onPaintCell) {
-                detectDragGestures { change, _ ->
+            .pointerInput(n, onStrokeStart, onStrokeEnd, onPaintCell) {
+                detectDragGestures(
+                    onDragStart = { startPos ->
+                        onStrokeStart()
+                        val col = floor(startPos.x / size.width * n).toInt().coerceIn(0, n - 1)
+                        val row = floor(startPos.y / size.height * n).toInt().coerceIn(0, n - 1)
+                        onPaintCell(col, row)
+                    },
+                    onDragEnd = { onStrokeEnd() },
+                    onDragCancel = { onStrokeEnd() }
+                ) { change, _ ->
                     change.consume()
                     val pos = change.position
                     val col = floor(pos.x / size.width * n).toInt().coerceIn(0, n - 1)

@@ -182,6 +182,53 @@ class VoxelVolume(
     }
 
     /**
+     * Labels strict 6-connected (face-adjacent) solid components using iterative BFS.
+     * Required for physical 3D-printable single-body verification (rejects edge-only or vertex-only contacts).
+     */
+    fun labelComponents6(): Pair<Int, IntArray> {
+        val total = size * size * size
+        val labels = IntArray(total) { -1 }
+        val queue = IntArray(total)
+        var compCount = 0
+        val dirsX = intArrayOf(-1, 1, 0, 0, 0, 0)
+        val dirsY = intArrayOf(0, 0, -1, 1, 0, 0)
+        val dirsZ = intArrayOf(0, 0, 0, 0, -1, 1)
+
+        for (y in 0 until size) {
+            for (z in 0 until size) {
+                for (x in 0 until size) {
+                    val startIdx = index(x, y, z)
+                    if (!data[startIdx] || labels[startIdx] != -1) continue
+                    val compId = compCount++
+                    var head = 0
+                    var tail = 0
+                    labels[startIdx] = compId
+                    queue[tail++] = packCoord(x, y, z)
+
+                    while (head < tail) {
+                        val packed = queue[head++]
+                        val cx = unpackX(packed)
+                        val cy = unpackY(packed)
+                        val cz = unpackZ(packed)
+                        for (d in 0 until 6) {
+                            val nx = cx + dirsX[d]
+                            val ny = cy + dirsY[d]
+                            val nz = cz + dirsZ[d]
+                            if (nx !in 0 until size || ny !in 0 until size || nz !in 0 until size) continue
+                            val nIdx = index(nx, ny, nz)
+                            if (data[nIdx] && labels[nIdx] == -1) {
+                                labels[nIdx] = compId
+                                queue[tail++] = packCoord(nx, ny, nz)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return compCount to labels
+    }
+
+    /**
      * Labels 26-connected components using iterative BFS.
      * Returns `(componentCount, labels)` where `labels[index]` is `-1` for empty or `0 until componentCount`.
      */

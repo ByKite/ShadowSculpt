@@ -127,16 +127,16 @@ object VisualHullSolver {
             )
         }
 
-        // Step 3: 26-neighbor component verification & two-phase MST bridging
+        // Step 3: Strict 6-neighbor (face-adjacent) component verification & two-phase MST bridging
         var hullBridgeCount = 0
         var externalBridgeCount = 0
         if (!working.isEmpty()) {
-            val (c0, _) = working.labelComponents26()
+            val (c0, _) = working.labelComponents6()
             if (c0 > 1) {
-                hullBridgeCount = bridgeWithinHull(working, hull)
-                val (c1, _) = working.labelComponents26()
+                hullBridgeCount = bridgeWithinHull6(working, hull)
+                val (c1, _) = working.labelComponents6()
                 if (c1 > 1 && bridgePolicy == BridgePolicy.PRINTABLE_SINGLE_COMPONENT) {
-                    externalBridgeCount = bridgeViaMst26(working, effA, effB, effC)
+                    externalBridgeCount = bridgeViaMst6(working, effA, effB, effC)
                 }
             }
         }
@@ -149,7 +149,7 @@ object VisualHullSolver {
         val meshEndNs = System.nanoTime()
 
         val finalVoxels = working.voxelCount()
-        val (compCount, _) = working.labelComponents26()
+        val (compCount, _) = working.labelComponents6()
         val surface = working.extractSurfaceVoxels()
         val exposedFaces = working.countExposedFaces()
         val naiveTris = exposedFaces * 2
@@ -281,7 +281,7 @@ object VisualHullSolver {
                 if (countA[idxA] <= 1 || countB[idxB] <= 1) continue
                 if (countC != null && countC[idxC] <= 1) continue
 
-                if (isLocallySimple26(volume, x, y, z)) {
+                if (isLocallySimple6(volume, x, y, z)) {
                     volume.set(x, y, z, false)
                     countA[idxA]--
                     countB[idxB]--
@@ -295,36 +295,44 @@ object VisualHullSolver {
     }
 
     /**
-     * Checks whether all occupied 26-neighbors of `(x, y, z)` remain mutually 26-connected
-     * inside the local 3x3x3 neighborhood when `(x, y, z)` is removed.
+     * Checks whether all occupied 6-neighbors (face-adjacent neighbors) of `(x, y, z)` remain
+     * mutually 6-connected inside the local 3x3x3 neighborhood when `(x, y, z)` is removed.
      *
-     * Because any global path passing through `(x, y, z)` enters and exits through its
-     * 3x3x3 neighborhood, local connectivity of those neighbors is a sufficient condition
-     * guaranteeing that global 26-connectivity cannot decrease.
+     * Any global 6-connected path passing through `(x, y, z)` enters and exits through its
+     * 6-neighbors, so preserving their mutual 6-connectivity inside `3x3x3 \ {center}` is a
+     * sufficient condition guaranteeing that global face-adjacent 6-connectivity never decreases.
      */
-    private fun isLocallySimple26(volume: VoxelVolume, x: Int, y: Int, z: Int): Boolean {
-        var neighborMask = 0
-        var firstBit = -1
-        var neighborCount = 0
-
+    private fun isLocallySimple6(volume: VoxelVolume, x: Int, y: Int, z: Int): Boolean {
+        var localOccMask = 0
         for (dy in -1..1) {
             for (dz in -1..1) {
                 for (dx in -1..1) {
                     if (dx == 0 && dy == 0 && dz == 0) continue
                     if (volume.get(x + dx, y + dy, z + dz)) {
                         val bit = (dy + 1) * 9 + (dz + 1) * 3 + (dx + 1)
-                        neighborMask = neighborMask or (1 shl bit)
-                        if (firstBit < 0) firstBit = bit
-                        neighborCount++
+                        localOccMask = localOccMask or (1 shl bit)
                     }
                 }
             }
         }
-        // Keep isolated singletons from being deleted if somehow reached; 1 neighbor is always a leaf
-        if (neighborCount <= 1) return neighborCount == 1
 
-        // BFS inside 27-bit local grid excluding center bit 13
-        var visited = 1 shl firstBit
+        // The 6 face-adjacent bit positions inside the 3x3x3 neighborhood (center is bit 13)
+        val faceBits = intArrayOf(4, 10, 12, 14, 16, 22)
+        var faceMask = 0
+        var firstFaceBit = -1
+        var faceCount = 0
+        for (b in faceBits) {
+            if ((localOccMask and (1 shl b)) != 0) {
+                faceMask = faceMask or (1 shl b)
+                if (firstFaceBit < 0) firstFaceBit = b
+                faceCount++
+            }
+        }
+        // Isolated voxel (0 face neighbors) must not be removed; leaf (1 face neighbor) is always simple
+        if (faceCount <= 1) return faceCount == 1
+
+        // 6-connected BFS inside localOccMask excluding center bit 13
+        var visited = 1 shl firstFaceBit
         var frontier = visited
         while (frontier != 0) {
             var nextFrontier = 0
@@ -337,40 +345,72 @@ object VisualHullSolver {
                 val bz = rem / 3
                 val bx = rem % 3
 
-                for (ny in max(0, by - 1)..min(2, by + 1)) {
-                    for (nz in max(0, bz - 1)..min(2, bz + 1)) {
-                        for (nx in max(0, bx - 1)..min(2, bx + 1)) {
-                            val nBit = ny * 9 + nz * 3 + nx
-                            if (nBit == 13) continue
-                            val maskBit = 1 shl nBit
-                            if ((neighborMask and maskBit) != 0 && (visited and maskBit) == 0) {
-                                visited = visited or maskBit
-                                nextFrontier = nextFrontier or maskBit
-                            }
-                        }
+                // 6-neighbors within [0..2]^3
+                if (bx > 0) {
+                    val nb = bit - 1
+                    val m = 1 shl nb
+                    if (nb != 13 && (localOccMask and m) != 0 && (visited and m) == 0) {
+                        visited = visited or m; nextFrontier = nextFrontier or m
+                    }
+                }
+                if (bx < 2) {
+                    val nb = bit + 1
+                    val m = 1 shl nb
+                    if (nb != 13 && (localOccMask and m) != 0 && (visited and m) == 0) {
+                        visited = visited or m; nextFrontier = nextFrontier or m
+                    }
+                }
+                if (bz > 0) {
+                    val nb = bit - 3
+                    val m = 1 shl nb
+                    if (nb != 13 && (localOccMask and m) != 0 && (visited and m) == 0) {
+                        visited = visited or m; nextFrontier = nextFrontier or m
+                    }
+                }
+                if (bz < 2) {
+                    val nb = bit + 3
+                    val m = 1 shl nb
+                    if (nb != 13 && (localOccMask and m) != 0 && (visited and m) == 0) {
+                        visited = visited or m; nextFrontier = nextFrontier or m
+                    }
+                }
+                if (by > 0) {
+                    val nb = bit - 9
+                    val m = 1 shl nb
+                    if (nb != 13 && (localOccMask and m) != 0 && (visited and m) == 0) {
+                        visited = visited or m; nextFrontier = nextFrontier or m
+                    }
+                }
+                if (by < 2) {
+                    val nb = bit + 9
+                    val m = 1 shl nb
+                    if (nb != 13 && (localOccMask and m) != 0 && (visited and m) == 0) {
+                        visited = visited or m; nextFrontier = nextFrontier or m
                     }
                 }
             }
             frontier = nextFrontier
         }
 
-        return visited == neighborMask
+        return (visited and faceMask) == faceMask
     }
 
     /**
-     * Phase 1 bridging: tries to reconnect separate components strictly by restoring voxels
-     * inside [hull] (zero shadow error).
+     * Phase 1 bridging: reconnects separate 6-connected components strictly by restoring voxels
+     * inside [hull] via 6-adjacent shortest paths (zero shadow distortion).
      */
-    private fun bridgeWithinHull(volume: VoxelVolume, hull: VoxelVolume): Int {
+    private fun bridgeWithinHull6(volume: VoxelVolume, hull: VoxelVolume): Int {
         val n = volume.size
         val total = n * n * n
         var added = 0
+        val dirsX = intArrayOf(-1, 1, 0, 0, 0, 0)
+        val dirsY = intArrayOf(0, 0, -1, 1, 0, 0)
+        val dirsZ = intArrayOf(0, 0, 0, 0, -1, 1)
 
         while (true) {
-            val (compCount, labels) = volume.labelComponents26()
+            val (compCount, labels) = volume.labelComponents6()
             if (compCount <= 1) break
 
-            // Multi-source BFS from component 0 through hull voxels to reach any other component
             val parent = IntArray(total) { -1 }
             val visited = BooleanArray(total)
             val queue = IntArray(total)
@@ -396,35 +436,25 @@ object VisualHullSolver {
                 val cz = (cur / n) % n
                 val cy = cur / (n * n)
 
-                for (dy in -1..1) {
-                    val ny = cy + dy
-                    if (ny !in 0 until n) continue
-                    for (dz in -1..1) {
-                        val nz = cz + dz
-                        if (nz !in 0 until n) continue
-                        for (dx in -1..1) {
-                            if (dx == 0 && dy == 0 && dz == 0) continue
-                            val nx = cx + dx
-                            if (nx !in 0 until n) continue
-                            val nIdx = volume.index(nx, ny, nz)
-                            if (visited[nIdx] || !hull.data[nIdx]) continue
-                            visited[nIdx] = true
-                            parent[nIdx] = cur
-                            if (labels[nIdx] > 0) {
-                                reachedIdx = nIdx
-                                break
-                            }
-                            queue[tail++] = nIdx
-                        }
-                        if (reachedIdx >= 0) break
+                for (d in 0 until 6) {
+                    val nx = cx + dirsX[d]
+                    val ny = cy + dirsY[d]
+                    val nz = cz + dirsZ[d]
+                    if (nx !in 0 until n || ny !in 0 until n || nz !in 0 until n) continue
+                    val nIdx = volume.index(nx, ny, nz)
+                    if (visited[nIdx] || !hull.data[nIdx]) continue
+                    visited[nIdx] = true
+                    parent[nIdx] = cur
+                    if (labels[nIdx] > 0) {
+                        reachedIdx = nIdx
+                        break
                     }
-                    if (reachedIdx >= 0) break
+                    queue[tail++] = nIdx
                 }
             }
 
-            if (reachedIdx < 0) break // Remaining components live in disjoint hull islands
+            if (reachedIdx < 0) break
 
-            // Backtrack and restore voxels inside hull
             var trace = parent[reachedIdx]
             while (trace >= 0 && !volume.data[trace]) {
                 volume.data[trace] = true
@@ -436,17 +466,17 @@ object VisualHullSolver {
     }
 
     /**
-     * Phase 2 bridging: Prim's Minimum Spanning Tree over remaining 26-connected components
-     * using exact nearest-voxel Euclidean distance, connected via 26-connected 3D Bresenham paths
-     * that prefer voxels already inside Face A or Face B silhouettes.
+     * Phase 2 bridging: Prim's Minimum Spanning Tree over remaining 6-connected components
+     * connected via strict 6-adjacent (face-to-face) Manhattan steps so exported STLs never
+     * rely on non-manifold edge-only or vertex-only contacts.
      */
-    private fun bridgeViaMst26(
+    private fun bridgeViaMst6(
         volume: VoxelVolume,
         faceA: SilhouetteGrid,
         faceB: SilhouetteGrid,
         faceC: SilhouetteGrid?
     ): Int {
-        val (compCount, labels) = volume.labelComponents26()
+        val (compCount, labels) = volume.labelComponents6()
         if (compCount <= 1) return 0
 
         val n = volume.size
@@ -456,7 +486,6 @@ object VisualHullSolver {
                 for (x in 0 until n) {
                     val c = labels[volume.index(x, y, z)]
                     if (c >= 0) {
-                        // Only boundary voxels need to participate in closest-pair search
                         val exposed = !volume.get(x - 1, y, z) || !volume.get(x + 1, y, z) ||
                             !volume.get(x, y - 1, z) || !volume.get(x, y + 1, z) ||
                             !volume.get(x, y, z - 1) || !volume.get(x, y, z + 1)
@@ -468,9 +497,8 @@ object VisualHullSolver {
             }
         }
 
-        // Prim's MST with incremental frontier min-distance cache (O(K^2) component pairs instead of O(K^3))
         val inTree = BooleanArray(compCount)
-        val minDist2 = IntArray(compCount) { Int.MAX_VALUE }
+        val minDist = IntArray(compCount) { Int.MAX_VALUE }
         val bestFrom = IntArray(compCount)
         val bestTo = IntArray(compCount)
 
@@ -483,19 +511,18 @@ object VisualHullSolver {
             for (c2 in 0 until compCount) {
                 if (inTree[c2]) continue
                 val list2 = compVoxels[c2]
-                var curMin = minDist2[c2]
+                var curMin = minDist[c2]
                 for (p1 in newlyAddedList) {
                     val x1 = VoxelVolume.unpackX(p1)
                     val y1 = VoxelVolume.unpackY(p1)
                     val z1 = VoxelVolume.unpackZ(p1)
                     for (p2 in list2) {
-                        val dx = x1 - VoxelVolume.unpackX(p2)
-                        val dy = y1 - VoxelVolume.unpackY(p2)
-                        val dz = z1 - VoxelVolume.unpackZ(p2)
-                        val d2 = dx * dx + dy * dy + dz * dz
-                        if (d2 < curMin) {
-                            curMin = d2
-                            minDist2[c2] = d2
+                        val d1 = abs(x1 - VoxelVolume.unpackX(p2)) +
+                            abs(y1 - VoxelVolume.unpackY(p2)) +
+                            abs(z1 - VoxelVolume.unpackZ(p2))
+                        if (d1 < curMin) {
+                            curMin = d1
+                            minDist[c2] = d1
                             bestFrom[c2] = p1
                             bestTo[c2] = p2
                         }
@@ -506,8 +533,8 @@ object VisualHullSolver {
             var bestTargetComp = -1
             var globalMin = Int.MAX_VALUE
             for (c in 0 until compCount) {
-                if (!inTree[c] && minDist2[c] < globalMin) {
-                    globalMin = minDist2[c]
+                if (!inTree[c] && minDist[c] < globalMin) {
+                    globalMin = minDist[c]
                     bestTargetComp = c
                 }
             }
@@ -515,17 +542,17 @@ object VisualHullSolver {
             if (bestTargetComp >= 0) {
                 inTree[bestTargetComp] = true
                 lastAdded = bestTargetComp
-                added += rasterizeBridge26(volume, bestFrom[bestTargetComp], bestTo[bestTargetComp], faceA, faceB, faceC)
+                added += rasterizeBridge6(volume, bestFrom[bestTargetComp], bestTo[bestTargetComp], faceA, faceB, faceC)
             }
         }
         return added
     }
 
     /**
-     * Connects [fromPacked] to [toPacked] using a 26-connected voxel step sequence,
-     * picking tie-breaking steps that satisfy silhouette masks when possible.
+     * Connects [fromPacked] to [toPacked] using strict 6-connected face-adjacent voxel steps
+     * (1 axis moved per step), picking tie-breaking axes that stay inside target silhouettes when possible.
      */
-    private fun rasterizeBridge26(
+    private fun rasterizeBridge6(
         volume: VoxelVolume,
         fromPacked: Int,
         toPacked: Int,
@@ -541,48 +568,42 @@ object VisualHullSolver {
         val tz = VoxelVolume.unpackZ(toPacked)
 
         var added = 0
-        var guard = volume.size * 4
-        while ((cx != tx || cy != ty || cz != tz) && guard-- > 0) {
-            val sx = (tx - cx).coerceIn(-1, 1)
-            val sy = (ty - cy).coerceIn(-1, 1)
-            val sz = (tz - cz).coerceIn(-1, 1)
+        var guard = volume.size * 6
+        val dirsX = intArrayOf(-1, 1, 0, 0, 0, 0)
+        val dirsY = intArrayOf(0, 0, -1, 1, 0, 0)
+        val dirsZ = intArrayOf(0, 0, 0, 0, -1, 1)
 
-            // Evaluate candidate 26-steps that reduce Chebyshev/L2 distance to target
-            var bestX = cx + sx
-            var bestY = cy + sy
-            var bestZ = cz + sz
+        while ((cx != tx || cy != ty || cz != tz) && guard-- > 0) {
+            val curL1 = abs(tx - cx) + abs(ty - cy) + abs(tz - cz)
+            var bestX = cx
+            var bestY = cy
+            var bestZ = cz
             var bestCost = Int.MAX_VALUE
 
-            val curD2 = (tx - cx) * (tx - cx) + (ty - cy) * (ty - cy) + (tz - cz) * (tz - cz)
-            for (dy in -1..1) {
-                val ny = cy + dy
-                if (ny !in 0 until volume.size) continue
-                for (dz in -1..1) {
-                    val nz = cz + dz
-                    if (nz !in 0 until volume.size) continue
-                    for (dx in -1..1) {
-                        if (dx == 0 && dy == 0 && dz == 0) continue
-                        val nx = cx + dx
-                        if (nx !in 0 until volume.size) continue
-                        val nd2 = (tx - nx) * (tx - nx) + (ty - ny) * (ty - ny) + (tz - nz) * (tz - nz)
-                        if (nd2 >= curD2) continue
+            for (d in 0 until 6) {
+                val nx = cx + dirsX[d]
+                val ny = cy + dirsY[d]
+                val nz = cz + dirsZ[d]
+                if (nx !in 0 until volume.size || ny !in 0 until volume.size || nz !in 0 until volume.size) continue
+                val nL1 = abs(tx - nx) + abs(ty - ny) + abs(tz - nz)
+                if (nL1 >= curL1) continue
 
-                        // Shadow penalty: prefer voxels already inside Face A / B / C silhouettes
-                        var shadowPenalty = 0
-                        if (!faceA.get(nx, ny)) shadowPenalty += 3
-                        if (!faceB.get(nz, ny)) shadowPenalty += 3
-                        if (faceC != null && !faceC.get(nx, nz)) shadowPenalty += 3
-                        val cost = nd2 * 10 + shadowPenalty
-                        if (cost < bestCost) {
-                            bestCost = cost
-                            bestX = nx
-                            bestY = ny
-                            bestZ = nz
-                        }
-                    }
+                var shadowPenalty = 0
+                if (!faceA.get(nx, ny)) shadowPenalty += 4
+                if (!faceB.get(nz, ny)) shadowPenalty += 4
+                if (faceC != null && !faceC.get(nx, nz)) shadowPenalty += 4
+                val occupiedBonus = if (volume.get(nx, ny, nz)) -2 else 0
+                val nL2 = (tx - nx) * (tx - nx) + (ty - ny) * (ty - ny) + (tz - nz) * (tz - nz)
+                val cost = shadowPenalty * 20 + nL2 + occupiedBonus
+                if (cost < bestCost) {
+                    bestCost = cost
+                    bestX = nx
+                    bestY = ny
+                    bestZ = nz
                 }
             }
 
+            if (bestX == cx && bestY == cy && bestZ == cz) break
             cx = bestX
             cy = bestY
             cz = bestZ

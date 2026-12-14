@@ -1,19 +1,33 @@
 package com.bykite.shadowsculpt.state
 
 import com.bykite.shadowsculpt.shadowcore.CarvingMode
+import com.bykite.shadowsculpt.shadowcore.GreedyMesher
 import com.bykite.shadowsculpt.shadowcore.PresetCatalog
-import com.bykite.shadowsculpt.shadowcore.SilhouetteGrid
+import com.bykite.shadowsculpt.shadowcore.RowCompatibility
+import com.bykite.shadowsculpt.shadowcore.ShadowBlueprint
+import com.bykite.shadowsculpt.shadowcore.ShadowBlueprintCodec
+import com.bykite.shadowsculpt.shadowcore.StlExporter
+import com.bykite.shadowsculpt.shadowcore.VoxelVolume
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 /**
  * JVM tests covering [ShadowSculptStore] reactive state transitions, puzzle unlock flow,
- * 90-degree magic morph animation, and live workshop painting + envelope auto-alignment.
+ * 90-degree magic morph animation, live workshop painting + undo/redo, magnetic snap,
+ * persistence cold-restart recovery, and 12-level full regression.
  */
 class ShadowSculptStoreTest {
+
+    @Before
+    fun resetStoreBeforeEach() {
+        ShadowSculptStore.attachStorage(InMemoryShadowStorage(), restoreIfPresent = false)
+        ShadowSculptStore.resetAllProgress()
+    }
 
     @Test
     fun t27_storeLevelSelectScrambleAndUnlockFlow() {
@@ -90,10 +104,298 @@ class ShadowSculptStoreTest {
         assertEquals(GalleryMaterialPreset.GILDED_BRONZE, updated.materialPreset)
         assertEquals(CarvingMode.MINIMAL_ILLUSION, updated.carvingMode)
         assertEquals(1, updated.solved.metrics.componentCount)
+    }
 
-        // Reset cleanly to hero exhibit for subsequent callers
+    @Test
+    fun t31_storeWorkshopUndoRedoAndStrokeCoalescing() {
+        ShadowSculptStore.setMode(AppMode.WORKSHOP)
+        val initialA = ShadowSculptStore.state.value.faceA
+        assertFalse(ShadowSculptStore.state.value.canUndo)
+        assertFalse(ShadowSculptStore.state.value.canRedo)
+
+        // Simulate a 3-cell continuous stroke -> must push exactly 1 undo checkpoint
+        ShadowSculptStore.setWorkshopTool(eraseMode = false, brushRadius = 0)
+        ShadowSculptStore.beginWorkshopStroke()
+        ShadowSculptStore.paintCell('A', col = 1, rowTopDown = 1)
+        ShadowSculptStore.paintCell('A', col = 2, rowTopDown = 1)
+        ShadowSculptStore.paintCell('A', col = 3, rowTopDown = 1)
+        ShadowSculptStore.endWorkshopStroke()
+
+        val afterStroke = ShadowSculptStore.state.value
+        assertEquals("Continuous stroke must coalesce into 1 undo step", 1, afterStroke.undoHistory.size)
+        assertTrue(afterStroke.canUndo)
+        assertFalse(afterStroke.canRedo)
+        assertTrue(afterStroke.faceA.getScreenPixel(3, 1))
+
+        // Undo reverts all 3 cells in one step
+        ShadowSculptStore.undoWorkshop()
+        val afterUndo = ShadowSculptStore.state.value
+        assertEquals(initialA, afterUndo.faceA)
+        assertFalse(afterUndo.canUndo)
+        assertTrue(afterUndo.canRedo)
+
+        // Redo restores the stroke cleanly
+        ShadowSculptStore.redoWorkshop()
+        val afterRedo = ShadowSculptStore.state.value
+        assertEquals(afterStroke.faceA, afterRedo.faceA)
+        assertTrue(afterRedo.canUndo)
+        assertFalse(afterRedo.canRedo)
+    }
+
+    @Test
+    fun t32_storePersistenceColdRestartRoundTrip() {
+        val backing = InMemoryShadowStorage()
+        ShadowSculptStore.attachStorage(backing, restoreIfPresent = false)
+
+        // Perform user progress: unlock level 2, switch to Gilded Bronze + Minimal carving, stamp custom Workshop
+        ShadowSculptStore.selectLevel(index = 2, startScrambled = false)
+        ShadowSculptStore.setMaterial(GalleryMaterialPreset.GILDED_BRONZE)
+        ShadowSculptStore.setCarvingMode(CarvingMode.MINIMAL_ILLUSION)
+        ShadowSculptStore.setPuzzleChallengeMode(true)
+        ShadowSculptStore.setMode(AppMode.WORKSHOP)
+        val sunStamp = PresetCatalog.workshopStamps.first { it.id == "sun" }
+        val moonStamp = PresetCatalog.workshopStamps.first { it.id == "crescent" }
+        ShadowSculptStore.applyStamp('A', sunStamp.grid, sunStamp.label)
+        ShadowSculptStore.applyStamp('B', moonStamp.grid, moonStamp.label)
+        val savedA = ShadowSculptStore.state.value.faceA
+        val savedB = ShadowSculptStore.state.value.faceB
+
+        // Simulate process death: attach a dummy storage + reset memory, then re-attach real backing storage
+        ShadowSculptStore.attachStorage(InMemoryShadowStorage(), restoreIfPresent = false)
+        ShadowSculptStore.resetAllProgress()
+        assertEquals(GalleryMaterialPreset.PLASTER, ShadowSculptStore.state.value.materialPreset)
+        assertEquals(AppMode.PUZZLE, ShadowSculptStore.state.value.mode)
+
+        // Cold restart restore
+        ShadowSculptStore.attachStorage(backing, restoreIfPresent = true)
+        val restored = ShadowSculptStore.state.value
+        assertEquals(AppMode.WORKSHOP, restored.mode)
+        assertEquals(2, restored.currentLevelIndex)
+        assertTrue("heart_bolt" in restored.unlockedLevelIds)
+        assertEquals(GalleryMaterialPreset.GILDED_BRONZE, restored.materialPreset)
+        assertEquals(CarvingMode.MINIMAL_ILLUSION, restored.carvingMode)
+        assertTrue(restored.puzzleChallengeMode)
+        assertEquals(savedA, restored.faceA)
+        assertEquals(savedB, restored.faceB)
+        assertEquals(1, restored.solved.metrics.componentCount)
+    }
+
+    @Test
+    fun t33_storeMagneticSoftSnapApproachesWithoutSticking() {
+        ShadowSculptStore.setMode(AppMode.PUZZLE)
         ShadowSculptStore.selectLevel(index = 0, startScrambled = false)
-        ShadowSculptStore.setMaterial(GalleryMaterialPreset.PLASTER)
-        assertEquals(PresetCatalog.levels.first().blueprint.id, ShadowSculptStore.state.value.currentLevel.blueprint.id)
+
+        // Start 7 deg away and drag 3 deg toward 0 -> enters <=5 deg snap zone -> snaps to exact 0
+        ShadowSculptStore.setAngles(yawDeg = 7f, pitchDeg = 0f, rollDeg = 0f)
+        ShadowSculptStore.rotateByDelta(deltaYawDeg = -3f, deltaPitchDeg = 0f)
+        assertEquals(0f, ShadowSculptStore.state.value.yawDeg, 1e-4f)
+        assertTrue(ShadowSculptStore.state.value.alignment.isLocked)
+
+        // Drag AWAY from 0 by +3 deg -> must NOT stick back to 0!
+        ShadowSculptStore.rotateByDelta(deltaYawDeg = 3f, deltaPitchDeg = 0f)
+        assertEquals(3f, ShadowSculptStore.state.value.yawDeg, 1e-4f)
+    }
+
+    @Test
+    fun t34_storePuzzleUnlockCelebrationAndNextLevel() {
+        ShadowSculptStore.setMode(AppMode.PUZZLE)
+        ShadowSculptStore.setPuzzleChallengeMode(true)
+        ShadowSculptStore.selectLevel(index = 3, startScrambled = true)
+        assertNull(ShadowSculptStore.state.value.justUnlockedLevelTitle)
+
+        // Solving triggers unlock banner
+        ShadowSculptStore.alignToIdentity()
+        val solved = ShadowSculptStore.state.value
+        assertEquals(PresetCatalog.levels[3].blueprint.title, solved.justUnlockedLevelTitle)
+        assertTrue(PresetCatalog.levels[3].blueprint.id in solved.unlockedLevelIds)
+
+        // Next level advances to index 4 (scrambled because challenge mode is on) and clears banner
+        ShadowSculptStore.selectNextLevel()
+        val next = ShadowSculptStore.state.value
+        assertEquals(4, next.currentLevelIndex)
+        assertNull(next.justUnlockedLevelTitle)
+        assertFalse("Challenge mode next level should start scrambled", next.alignment.isLocked)
+    }
+
+    @Test
+    fun t35_storeBlueprintJsonImportRoundTrip() {
+        val level = PresetCatalog.byId("geb_trinity")
+        val bp = ShadowBlueprint(
+            id = "custom_tri",
+            title = "三面导入测试",
+            subtitle = "单元测试",
+            gridSize = 24,
+            carvingMode = CarvingMode.FULL_HULL,
+            faceA = level.blueprint.faceA,
+            faceB = level.blueprint.faceB,
+            faceC = level.blueprint.faceC
+        )
+        val encoded = ShadowBlueprintCodec.encode(bp)
+
+        val msg = ShadowSculptStore.importBlueprintJsonString(encoded, "custom_tri.shadow.json")
+        val st = ShadowSculptStore.state.value
+        assertTrue(msg.contains("custom_tri.shadow.json"))
+        assertEquals(AppMode.WORKSHOP, st.mode)
+        assertTrue(st.triAxisEnabled)
+        assertEquals(CarvingMode.FULL_HULL, st.carvingMode)
+        assertEquals(bp.faceA, st.faceA)
+        assertEquals(bp.faceB, st.faceB)
+        assertEquals(bp.faceC, st.faceC)
+        assertEquals(1, st.solved.metrics.componentCount)
+    }
+
+    @Test
+    fun t36_storeAll12LevelsScrambledAndIdentityFullRegression() {
+        for (level in PresetCatalog.levels) {
+            ShadowSculptStore.selectLevel(level.index, startScrambled = true)
+            val scrambled = ShadowSculptStore.state.value
+            assertFalse("Level ${level.blueprint.id} scrambled must not start locked", scrambled.alignment.isLocked)
+
+            ShadowSculptStore.alignToIdentity()
+            val aligned = ShadowSculptStore.state.value
+            assertTrue("Level ${level.blueprint.id} identity must lock", aligned.alignment.isLocked)
+            assertEquals("Level ${level.blueprint.id} must be single-body", 1, aligned.solved.metrics.componentCount)
+            assertEquals(1.0f, aligned.solved.metrics.exactMatchRatioA, 1e-4f)
+            assertEquals(1.0f, aligned.solved.metrics.exactMatchRatioB, 1e-4f)
+
+            val stl = StlExporter.toBinaryStl(aligned.solved.mesh, physicalSizeMm = 80f)
+            val check = StlExporter.validateBinaryStl(stl)
+            assertTrue("Level ${level.blueprint.id} Binary STL must validate: ${check.reason}", check.isValid)
+        }
+        assertEquals(PresetCatalog.levels.size, ShadowSculptStore.state.value.unlockedLevelIds.size)
+    }
+
+    @Test
+    fun t37_storeCorruptedStorageFallsBackSafely() {
+        val corrupted = InMemoryShadowStorage().apply {
+            writeString("schema_ver", "1")
+            writeString("app_mode", "NON_EXISTENT_MODE")
+            writeString("level_index", "not_a_number")
+            writeString("material_preset", "BROKEN_MAT")
+            writeString("carving_mode", "BROKEN_CARVE")
+            writeString("workshop_blueprint_json", "{not valid json!!!")
+        }
+        ShadowSculptStore.attachStorage(corrupted, restoreIfPresent = true)
+        val st = ShadowSculptStore.state.value
+        assertEquals(AppMode.PUZZLE, st.mode)
+        assertEquals(0, st.currentLevelIndex)
+        assertEquals(GalleryMaterialPreset.PLASTER, st.materialPreset)
+        assertEquals(1, st.solved.metrics.componentCount)
+    }
+
+    @Test
+    fun t38_storeNoOpPaintCellSkipsRedundantSolve() {
+        ShadowSculptStore.setMode(AppMode.WORKSHOP)
+        ShadowSculptStore.setWorkshopTool(eraseMode = false, brushRadius = 0)
+        // Find an already-filled pixel on Face A
+        val gridA = ShadowSculptStore.state.value.faceA
+        var filledCol = -1
+        var filledRow = -1
+        outer@ for (r in 0 until gridA.size) {
+            for (c in 0 until gridA.size) {
+                if (gridA.getScreenPixel(c, r)) {
+                    filledCol = c; filledRow = r; break@outer
+                }
+            }
+        }
+        assertTrue(filledCol >= 0)
+        val revBefore = ShadowSculptStore.state.value.sculptureRevision
+        ShadowSculptStore.paintCell('A', filledCol, filledRow)
+        assertEquals(revBefore, ShadowSculptStore.state.value.sculptureRevision)
+        assertFalse("No-op paint must not push undo snapshot", ShadowSculptStore.state.value.canUndo)
+    }
+
+    @Test
+    fun t39_strict6ConnectivityOnAll12LevelsAndEmptyStlRejected() {
+        // Empty 0-triangle STL must be rejected by StlExporter validator
+        val emptyStl = StlExporter.toBinaryStl(GreedyMesher.buildMesh(VoxelVolume(24)))
+        val emptyCheck = StlExporter.validateBinaryStl(emptyStl)
+        assertFalse("0-triangle STL must fail validation", emptyCheck.isValid)
+
+        // Every single curated level (including heart_bolt and kong_jian) must be strictly 6-connected
+        for (level in PresetCatalog.levels) {
+            ShadowSculptStore.selectLevel(level.index, startScrambled = false)
+            val st = ShadowSculptStore.state.value
+            val (comp6, _) = st.solved.volume.labelComponents6()
+            assertEquals("Level ${level.blueprint.id} must be strictly 6-connected (face-adjacent)", 1, comp6)
+            assertEquals(1, st.solved.metrics.componentCount)
+            assertEquals(1.0f, st.solved.metrics.exactMatchRatioA, 1e-4f)
+            assertEquals(1.0f, st.solved.metrics.exactMatchRatioB, 1e-4f)
+            st.solved.metrics.exactMatchRatioC?.let { assertEquals(1.0f, it, 1e-4f) }
+        }
+    }
+
+    @Test
+    fun t40_triAxisAutoAlignResolvesAuditCounterexamples() {
+        val triC = PresetCatalog.byId("geb_trinity").blueprint.faceC!!
+
+        // Counterexample 1: Hero Bird/Fish + Triangle C
+        val hero = PresetCatalog.byId("bird_fish").blueprint
+        val alignedHero = RowCompatibility.autoAlignEnvelopes(hero.faceA, hero.faceB, triC)
+        assertTrue(
+            "Hero + Triangle C must reach 0 missing pixels after align (got A=${alignedHero.reportAfterAlign.missingPixelsA}, B=${alignedHero.reportAfterAlign.missingPixelsB}, C=${alignedHero.reportAfterAlign.missingPixelsC})",
+            alignedHero.reportAfterAlign.isCompatible
+        )
+
+        // Counterexample 2: Sun/Crescent + Triangle C
+        val sun = PresetCatalog.workshopStamps.first { it.id == "sun" }.grid
+        val crescent = PresetCatalog.workshopStamps.first { it.id == "crescent" }.grid
+        val alignedSun = RowCompatibility.autoAlignEnvelopes(sun, crescent, triC)
+        assertTrue(
+            "Sun + Crescent + Triangle C must reach 0 missing pixels after align (got total=${alignedSun.reportAfterAlign.totalMissingPixels})",
+            alignedSun.reportAfterAlign.isCompatible
+        )
+    }
+
+    @Test
+    fun t41_workshopDraftSurvivesPuzzleSwitchAndColdRestart() {
+        val backing = InMemoryShadowStorage()
+        ShadowSculptStore.attachStorage(backing, restoreIfPresent = false)
+
+        // Edit custom draft in Workshop
+        ShadowSculptStore.setMode(AppMode.WORKSHOP)
+        val rocket = PresetCatalog.workshopStamps.first { it.id == "rocket" }.grid
+        val owl = PresetCatalog.workshopStamps.first { it.id == "owl" }.grid
+        ShadowSculptStore.applyStamp('A', rocket, "火箭")
+        ShadowSculptStore.applyStamp('B', owl, "夜枭")
+        val draftA = ShadowSculptStore.state.value.faceA
+        val draftB = ShadowSculptStore.state.value.faceB
+
+        // Switch to PUZZLE and browse another exhibit -> must NOT clobber Workshop draft
+        ShadowSculptStore.setMode(AppMode.PUZZLE)
+        ShadowSculptStore.selectLevel(index = 4, startScrambled = false)
+        assertEquals("butterfly_hourglass", ShadowSculptStore.state.value.currentLevel.blueprint.id)
+
+        // Return to WORKSHOP in same session -> exact draft restored
+        ShadowSculptStore.setMode(AppMode.WORKSHOP)
+        assertEquals(draftA, ShadowSculptStore.state.value.faceA)
+        assertEquals(draftB, ShadowSculptStore.state.value.faceB)
+
+        // Switch back to PUZZLE, simulate cold restart, then open WORKSHOP -> draft STILL intact!
+        ShadowSculptStore.setMode(AppMode.PUZZLE)
+        ShadowSculptStore.attachStorage(InMemoryShadowStorage(), restoreIfPresent = false)
+        ShadowSculptStore.resetAllProgress()
+        ShadowSculptStore.attachStorage(backing, restoreIfPresent = true)
+        assertEquals(AppMode.PUZZLE, ShadowSculptStore.state.value.mode)
+
+        ShadowSculptStore.setMode(AppMode.WORKSHOP)
+        assertEquals(draftA, ShadowSculptStore.state.value.faceA)
+        assertEquals(draftB, ShadowSculptStore.state.value.faceB)
+    }
+
+    @Test
+    fun t42_all12LevelsManuallySolvableViaYawPitchOnly() {
+        for (level in PresetCatalog.levels) {
+            assertEquals("Level ${level.blueprint.id} scrambleRollDeg must be 0 for 2-DOF solvability", 0f, level.blueprint.scrambleRollDeg, 1e-4f)
+            ShadowSculptStore.setMode(AppMode.PUZZLE)
+            ShadowSculptStore.selectLevel(level.index, startScrambled = true)
+            val scrambled = ShadowSculptStore.state.value
+            assertFalse("Scrambled ${level.blueprint.id} should not start locked", scrambled.alignment.isLocked)
+
+            // Solve using ONLY yaw and pitch adjustments (leaving roll untouched)
+            ShadowSculptStore.setAngles(yawDeg = 0f, pitchDeg = 0f, rollDeg = scrambled.rollDeg)
+            val solved = ShadowSculptStore.state.value
+            assertTrue("Level ${level.blueprint.id} must lock using Yaw+Pitch alone", solved.alignment.isLocked)
+        }
     }
 }

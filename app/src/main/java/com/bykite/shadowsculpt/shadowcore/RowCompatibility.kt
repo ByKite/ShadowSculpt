@@ -159,11 +159,118 @@ object RowCompatibility {
             val dstY = min(rangeYA.first, rangeYB.first)..max(rangeYA.last, rangeYB.last)
             val dstZ = min(rangeZB.first, rangeZC.first)..max(rangeZB.last, rangeZC.last)
 
-            val alignedA = SilhouetteGrid.remapBox(faceA, dstX, dstY)
-            val alignedB = SilhouetteGrid.remapBox(faceB, dstZ, dstY)
-            val alignedC = SilhouetteGrid.remapBox(faceC, dstX, dstZ)
+            val bitsA = SilhouetteGrid.remapBox(faceA, dstX, dstY).rawBitsCopy()
+            val bitsB = SilhouetteGrid.remapBox(faceB, dstZ, dstY).rawBitsCopy()
+            val bitsC = SilhouetteGrid.remapBox(faceC, dstX, dstZ).rawBitsCopy()
+
+            // First close any blank Y-rows between A and B so every active layer has witnesses in both
+            for (y in 0 until n) {
+                val ha = rowHasAny(bitsA, n, y)
+                val hb = rowHasAny(bitsB, n, y)
+                if (ha && !hb) bitsB[y * n + nearestRowCentroidCol(bitsB, n, y)] = true
+                else if (hb && !ha) bitsA[y * n + nearestRowCentroidCol(bitsA, n, y)] = true
+            }
+
+            // Minimal 3-way Visual Hull realizability closure: add minimal witness pixels where
+            // A(x,y) & B(z,y) & C(x,z) fails to cover a target silhouette pixel
+            repeat(3) {
+                val coverA = BooleanArray(n * n)
+                val coverB = BooleanArray(n * n)
+                val coverC = BooleanArray(n * n)
+                for (y in 0 until n) {
+                    for (z in 0 until n) {
+                        if (!bitsB[y * n + z]) continue
+                        for (x in 0 until n) {
+                            if (bitsA[y * n + x] && bitsC[z * n + x]) {
+                                coverA[y * n + x] = true
+                                coverB[y * n + z] = true
+                                coverC[z * n + x] = true
+                            }
+                        }
+                    }
+                }
+
+                var changed = false
+                // 1) Unrealized (x, y) in A -> pick nearest z in B[y] and mark (x, z) in C
+                for (y in 0 until n) {
+                    for (x in 0 until n) {
+                        if (bitsA[y * n + x] && !coverA[y * n + x]) {
+                            val bestZ = nearestActiveUInRow(bitsB, n, y, preferredU = nearestActiveVForCol(bitsC, n, x, dstZ))
+                            if (bestZ >= 0) {
+                                bitsC[bestZ * n + x] = true
+                                changed = true
+                            }
+                        }
+                    }
+                }
+                // 2) Unrealized (z, y) in B -> pick nearest x in A[y] and mark (x, z) in C
+                for (y in 0 until n) {
+                    for (z in 0 until n) {
+                        if (bitsB[y * n + z] && !coverB[y * n + z]) {
+                            val bestX = nearestActiveUInRow(bitsA, n, y, preferredU = nearestActiveUInRow(bitsC, n, z, dstX.first + (dstX.last - dstX.first) / 2))
+                            if (bestX >= 0) {
+                                bitsC[z * n + bestX] = true
+                                changed = true
+                            }
+                        }
+                    }
+                }
+                // 3) Unrealized (x, z) in C -> pick best y in dstY minimizing added pixels on A & B
+                for (z in 0 until n) {
+                    for (x in 0 until n) {
+                        if (bitsC[z * n + x] && !coverC[z * n + x]) {
+                            var bestY = dstY.first + (dstY.last - dstY.first) / 2
+                            var bestPenalty = Int.MAX_VALUE
+                            val midY = bestY
+                            for (y in dstY) {
+                                val pen = (if (bitsA[y * n + x]) 0 else 10) +
+                                    (if (bitsB[y * n + z]) 0 else 10) +
+                                    abs(y - midY)
+                                if (pen < bestPenalty) {
+                                    bestPenalty = pen
+                                    bestY = y
+                                }
+                            }
+                            if (!bitsA[bestY * n + x]) { bitsA[bestY * n + x] = true; changed = true }
+                            if (!bitsB[bestY * n + z]) { bitsB[bestY * n + z] = true; changed = true }
+                        }
+                    }
+                }
+                if (!changed) return@repeat
+            }
+
+            val alignedA = SilhouetteGrid(n, bitsA)
+            val alignedB = SilhouetteGrid(n, bitsB)
+            val alignedC = SilhouetteGrid(n, bitsC)
             return AlignedSilhouettes(alignedA, alignedB, alignedC, check(alignedA, alignedB, alignedC))
         }
+    }
+
+    private fun nearestActiveUInRow(bits: BooleanArray, n: Int, row: Int, preferredU: Int): Int {
+        val base = row * n
+        var bestU = -1
+        var bestDist = Int.MAX_VALUE
+        for (u in 0 until n) {
+            if (!bits[base + u]) continue
+            val d = abs(u - preferredU)
+            if (d < bestDist) {
+                bestDist = d
+                bestU = u
+            }
+        }
+        return bestU
+    }
+
+    private fun nearestActiveVForCol(bits: BooleanArray, n: Int, col: Int, fallbackRange: IntRange): Int {
+        var sum = 0
+        var count = 0
+        for (v in 0 until n) {
+            if (bits[v * n + col]) {
+                sum += v
+                count++
+            }
+        }
+        return if (count > 0) sum / count else (fallbackRange.first + fallbackRange.last) / 2
     }
 
     private fun rowHasAny(bits: BooleanArray, n: Int, y: Int): Boolean {

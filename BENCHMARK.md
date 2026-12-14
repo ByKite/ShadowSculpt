@@ -1,33 +1,33 @@
 # ShadowSculpt (`shadowcore`) Quantitative Benchmark Report
 
-Measured on local JVM (`Microsoft OpenJDK 21.0.8`, JUnit 4.13.2) across all 12 curated 24×24×24 sculptures (`ShadowCoreTest.t26_performanceBenchmarkWithin15MsBudget`, 3-pass JIT warm-up).
+Measured on local JVM (`Microsoft OpenJDK 21.0.8`, JUnit 4.13.2) across all 12 curated 24×24×24 sculptures (`ShadowCoreTest.t26_performanceBenchmarkWithin15MsBudget`, 3-pass JIT warm-up) under **strict 6-neighbor (face-adjacent) solid connectivity**.
 
 ## Summary Metrics
 
 | Metric | Measured Result | Target Baseline | Status |
 | :--- | :--- | :--- | :--- |
 | Curated Gallery Levels | 12 (11 Dual-Face + 1 Tri-Face GEB Trinity) | 12 | Pass |
-| Orthogonal Projection Fidelity (A / B / C) | **100.00%** (0 pixel error across all 12 levels) | 100% | Pass |
-| Single-Body 26-Connected Printability | **100.00%** (`componentCount = 1`, 0 external bridge distortion on all 12 levels; 50/50 randomized stress pairs single-body) | 100% | Pass |
-| Average Greedy Meshing Triangle Reduction | **74.6%** (up to **86.7%**) | ≥ 70% | Pass |
-| Average 24³ Solve + Carve + Bridge + Mesh Time | **2.14 ms** | < 15.0 ms | Pass (7× faster) |
-| Average 128×128 Soft-Penumbra Projection Time | **1.18 ms** per wall | < 8.0 ms | Pass |
-| Unit Test Suite | **30 / 30 PASSED** (26 `shadowcore` + 4 `ShadowSculptStore`, 0 failures) | ≥ 20 | Pass |
+| Discrete Orthogonal Projection Fidelity (A / B / C at aligned pose) | **100.00%** (0 pixel error across all 12 levels) | 100% | Pass |
+| Strict 6-Neighbor Face-Adjacent Single-Solid Rate | **100.00%** (`comp6 = 1`, zero vertex/edge-only floating specks on all 12 levels; 50/50 randomized stress pairs single-body) | 100% | Pass |
+| Average Greedy Meshing Triangle Reduction | **76.4%** (up to **86.7%**) | ≥ 70% | Pass |
+| Average 24³ Solve + 6-Connected Carve + Bridge + Mesh Time (JVM) | **0.86 ms** (emulator runtime rebuild: **2.1–26.1 ms** depending on cold/warm ART) | < 15.0 ms JVM | Pass |
+| Average 128×128 Soft-Penumbra Projection Time (JVM) | **0.69 ms** per wall | < 8.0 ms | Pass |
+| Unit Test Suite | **42 / 42 PASSED** (26 `shadowcore` + 16 `ShadowSculptStore`, 0 failures) | ≥ 20 | Pass |
 
-## Per-Level Breakdown (24³ Voxel Space)
+## Per-Level Breakdown (24³ Voxel Space, Strict 6-Connectivity)
 
-| Level ID | Active Voxels | Carved % | Components | Naive Tris | Greedy Tris | Reduction % | Solve (ms) | Mesh (ms) | 128² Proj (ms) |
+| Level ID | Active Voxels | Carved % | 6-Conn Comps | Naive Tris | Greedy Tris | Reduction % | Solve (ms) | Mesh (ms) | 128² Proj (ms) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `bird_fish` | 1,187 | 52.0% | 1 | 2,508 | 542 | 78.4% | 1.73 | 0.38 | 0.99 |
-| `kong_jian` | 937 | 52.0% | 1 | 4,028 | 1,104 | 72.6% | 1.87 | 0.54 | 1.01 |
-| `heart_bolt` | 676 | 52.1% | 1 | 1,932 | 468 | 75.8% | 1.40 | 0.34 | 1.04 |
-| `crescent_sun` | 435 | 52.1% | 1 | 1,888 | 538 | 71.5% | 0.82 | 0.37 | 1.67 |
-| `butterfly_hourglass` | 1,236 | 52.0% | 1 | 3,304 | 580 | 82.4% | 1.94 | 0.38 | 1.81 |
-| `cat_owl` | 1,099 | 52.0% | 1 | 2,344 | 482 | 79.4% | 2.08 | 0.41 | 1.27 |
-| `teapot_lantern` | 1,245 | 52.0% | 1 | 2,380 | 490 | 79.4% | 2.07 | 0.45 | 1.13 |
-| `crown_castle` | 1,447 | 52.0% | 1 | 2,992 | 398 | 86.7% | 2.27 | 0.45 | 1.42 |
-| `key_note` (Minimal) | 163 | 77.7% | 1 | 1,280 | 660 | 48.4% | 1.28 | 0.38 | 1.34 |
-| `guang_yue` | 670 | 52.0% | 1 | 2,712 | 684 | 74.8% | 1.41 | 0.57 | 1.17 |
-| `rocket_sailboat` | 994 | 52.0% | 1 | 2,368 | 508 | 78.5% | 1.55 | 0.35 | 0.68 |
-| `geb_trinity` (3-Face) | 1,393 | 52.0% | 1 | 3,568 | 1,188 | 66.7% | 2.07 | 0.51 | 0.67 |
-| **Average** | **957** | **54.2%** | **1.0** | **2,609** | **637** | **74.6%** | **1.71** | **0.43** | **1.18** |
+| `bird_fish` | 1,187 | 52.0% | 1 | 2,556 | 566 | 77.9% | 0.68 | 0.23 | 0.64 |
+| `kong_jian` | 937 | 52.0% | 1 | 4,116 | 1,036 | 74.8% | 0.70 | 0.33 | 0.88 |
+| `heart_bolt` | 676 | 52.1% | 1 | 1,932 | 458 | 76.3% | 0.57 | 0.20 | 0.70 |
+| `crescent_sun` | 435 | 52.1% | 1 | 1,908 | 526 | 72.4% | 0.35 | 0.22 | 0.67 |
+| `butterfly_hourglass` | 1,253 | 52.0% | 1 | 3,292 | 578 | 82.4% | 0.71 | 0.22 | 1.11 |
+| `cat_owl` | 1,099 | 52.0% | 1 | 2,368 | 496 | 79.1% | 0.68 | 0.21 | 0.66 |
+| `teapot_lantern` | 1,245 | 52.0% | 1 | 2,380 | 490 | 79.4% | 0.72 | 0.22 | 0.62 |
+| `crown_castle` | 1,447 | 52.0% | 1 | 2,992 | 398 | 86.7% | 0.87 | 0.20 | 0.70 |
+| `key_note` (Minimal) | 197 | 73.0% | 1 | 1,360 | 524 | 61.5% | 0.36 | 0.20 | 0.60 |
+| `guang_yue` | 670 | 52.0% | 1 | 2,888 | 814 | 71.8% | 0.50 | 0.27 | 0.63 |
+| `rocket_sailboat` | 994 | 52.0% | 1 | 2,368 | 508 | 78.5% | 0.55 | 0.22 | 0.63 |
+| `geb_trinity` (3-Face) | 1,393 | 52.0% | 1 | 3,968 | 970 | 75.6% | 0.83 | 0.29 | 0.47 |
+| **Average** | **961** | **53.8%** | **1.0** | **2,677** | **614** | **76.4%** | **0.63** | **0.23** | **0.69** |

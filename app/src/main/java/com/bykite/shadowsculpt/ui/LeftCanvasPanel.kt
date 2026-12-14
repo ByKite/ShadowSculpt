@@ -166,6 +166,51 @@ private fun PuzzleLeftContent(state: ShadowSculptUiState) {
                 accent = GalleryPalette.LunarSilver
             )
         }
+
+        if (state.justUnlockedLevelTitle != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(GalleryPalette.ChampagneGoldSoft)
+                    .border(1.dp, GalleryPalette.ChampagneGold, RoundedCornerShape(10.dp))
+                    .padding(horizontal = 9.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "✦ 影魂归位！已点亮「${state.justUnlockedLevelTitle}」",
+                    color = GalleryPalette.AlabasterText,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                GalleryActionButton(
+                    label = "下一展品 →",
+                    accent = GalleryPalette.ChampagneGold,
+                    filled = true,
+                    onClick = { ShadowSculptStore.selectNextLevel() }
+                )
+            }
+        } else if (!state.alignment.isLocked && !state.alignment.isSwapped90Locked) {
+            val yawDiff = (-state.yawDeg).roundToInt()
+            val pitchDiff = (-state.pitchDeg).roundToInt()
+            val guidance = if (state.alignment.combinedScore >= 0.80f) {
+                "✦ 逼近真影（${(state.alignment.combinedScore * 100).toInt()}%）· 继续微调可磁吸锁定"
+            } else {
+                val yawHint = if (yawDiff >= 0) "右转 ${yawDiff}°" else "左转 ${-yawDiff}°"
+                val pitchHint = if (pitchDiff >= 0) "上抬 ${pitchDiff}°" else "下压 ${-pitchDiff}°"
+                "寻影罗盘：偏航$yawHint · 俯仰$pitchHint"
+            }
+            Text(
+                text = guidance,
+                color = if (state.alignment.combinedScore >= 0.80f) GalleryPalette.ChampagneGold else GalleryPalette.MutedStoneText,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Medium
+            )
+        }
     }
 
     // Precision Angle Sliders + Quick Actions
@@ -216,13 +261,33 @@ private fun PuzzleLeftContent(state: ShadowSculptUiState) {
         }
     }
 
-    // 12-Level Gallery Catalog
-    Text(
-        text = "12 关美术馆典藏（点击展品立即切换雕塑）",
-        color = GalleryPalette.MutedStoneText,
-        fontSize = 11.sp,
-        fontWeight = FontWeight.Medium
-    )
+    // 12-Level Gallery Catalog + Exhibition / Scramble Challenge Mode Switch
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = "12 关美术馆典藏",
+            color = GalleryPalette.MutedStoneText,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            GalleryPillButton(
+                label = "观赏 0°",
+                selected = !state.puzzleChallengeMode,
+                accent = GalleryPalette.ChampagneGold,
+                onClick = { ShadowSculptStore.setPuzzleChallengeMode(false) }
+            )
+            GalleryPillButton(
+                label = "寻影挑战",
+                selected = state.puzzleChallengeMode,
+                accent = GalleryPalette.TerracottaAlert,
+                onClick = { ShadowSculptStore.setPuzzleChallengeMode(true) }
+            )
+        }
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -232,7 +297,9 @@ private fun PuzzleLeftContent(state: ShadowSculptUiState) {
                 level = level,
                 selected = level.index == state.currentLevelIndex,
                 unlocked = level.blueprint.id in state.unlockedLevelIds,
-                onClick = { ShadowSculptStore.selectLevel(level.index, startScrambled = false) }
+                onClick = {
+                    ShadowSculptStore.selectLevel(level.index, startScrambled = state.puzzleChallengeMode)
+                }
             )
         }
     }
@@ -344,7 +411,7 @@ private fun WorkshopFaceAContent(state: ShadowSculptUiState) {
 
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         GalleryPillButton(
@@ -360,18 +427,27 @@ private fun WorkshopFaceAContent(state: ShadowSculptUiState) {
             onClick = { ShadowSculptStore.setWorkshopTool(eraseMode = true) }
         )
         GalleryPillButton(
-            label = "细笔",
-            selected = state.workshopBrushRadius == 0,
+            label = if (state.workshopBrushRadius == 0) "细笔" else "中笔",
+            selected = true,
             accent = GalleryPalette.AlabasterText,
-            onClick = { ShadowSculptStore.setWorkshopTool(brushRadius = 0) }
-        )
-        GalleryPillButton(
-            label = "中笔",
-            selected = state.workshopBrushRadius == 1,
-            accent = GalleryPalette.AlabasterText,
-            onClick = { ShadowSculptStore.setWorkshopTool(brushRadius = 1) }
+            onClick = {
+                val nextRadius = if (state.workshopBrushRadius == 0) 1 else 0
+                ShadowSculptStore.setWorkshopTool(brushRadius = nextRadius)
+            }
         )
         Spacer(Modifier.weight(1f))
+        GalleryPillButton(
+            label = "撤销",
+            selected = state.canUndo,
+            accent = GalleryPalette.CeladonJade,
+            onClick = { ShadowSculptStore.undoWorkshop() }
+        )
+        GalleryPillButton(
+            label = "重做",
+            selected = state.canRedo,
+            accent = GalleryPalette.LunarSilver,
+            onClick = { ShadowSculptStore.redoWorkshop() }
+        )
         GalleryPillButton(
             label = "翻转",
             selected = false,
@@ -390,6 +466,8 @@ private fun WorkshopFaceAContent(state: ShadowSculptUiState) {
         grid = state.faceA,
         fillColor = GalleryPalette.ChampagneGold,
         conflictRowsBottomUp = conflictRows,
+        onStrokeStart = { ShadowSculptStore.beginWorkshopStroke() },
+        onStrokeEnd = { ShadowSculptStore.endWorkshopStroke() },
         onPaintCell = { col, row -> ShadowSculptStore.paintCell('A', col, row) }
     )
 

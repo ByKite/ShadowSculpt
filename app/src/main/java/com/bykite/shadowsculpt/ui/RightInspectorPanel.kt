@@ -70,7 +70,8 @@ fun RightInspectorPanel() {
             GeometryInspectorAndExportCard(
                 state = state,
                 onExportStl = { ShadowSculptStore.exportBinaryStl(context) },
-                onExportJson = { ShadowSculptStore.exportBlueprintJson(context) }
+                onExportJson = { ShadowSculptStore.exportBlueprintJson(context) },
+                onImportJson = { ShadowSculptStore.importLatestBlueprintJson(context) }
             )
         }
     }
@@ -313,6 +314,8 @@ private fun WorkshopFaceBCContent(state: ShadowSculptUiState) {
         grid = activeGrid,
         fillColor = activeColor,
         conflictRowsBottomUp = conflictRows,
+        onStrokeStart = { ShadowSculptStore.beginWorkshopStroke() },
+        onStrokeEnd = { ShadowSculptStore.endWorkshopStroke() },
         onPaintCell = { col, row -> ShadowSculptStore.paintCell(activeFaceChar, col, row) }
     )
 
@@ -329,8 +332,12 @@ private fun WorkshopFaceBCContent(state: ShadowSculptUiState) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val gapDetail = buildString {
+                append("A缺${compat.missingPixelsA}·B缺${compat.missingPixelsB}")
+                if (state.triAxisEnabled) append("·C缺${compat.missingPixelsC}")
+            }
             Text(
-                text = "行包络冲突：缺口 ${compat.totalMissingPixels} 像素",
+                text = "投影冲突（$gapDetail）",
                 color = GalleryPalette.AlabasterText,
                 fontSize = 11.sp,
                 modifier = Modifier.weight(1f)
@@ -376,7 +383,8 @@ private fun WorkshopFaceBCContent(state: ShadowSculptUiState) {
 private fun GeometryInspectorAndExportCard(
     state: ShadowSculptUiState,
     onExportStl: () -> Unit,
-    onExportJson: () -> Unit
+    onExportJson: () -> Unit,
+    onImportJson: () -> Unit
 ) {
     val m = state.solved.metrics
     Column(
@@ -410,9 +418,9 @@ private fun GeometryInspectorAndExportCard(
         // 2x2 Telemetry Grid
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             MetricTile(
-                title = "拓扑连通",
-                value = if (m.isPrintableSingleBody) "单连通 (${m.componentCount}块)" else "${m.componentCount} 分离块",
-                sub = if (m.externalBridgeVoxelCount > 0) "MST 桥接 +${m.externalBridgeVoxelCount} 体素" else "零悬空断裂",
+                title = "6邻域面连通",
+                value = if (m.isPrintableSingleBody) "单实体 (${m.componentCount}块)" else "${m.componentCount} 分离块",
+                sub = if (m.externalBridgeVoxelCount > 0) "面桥接 +${m.externalBridgeVoxelCount} 体素" else "零悬空断裂",
                 accent = if (m.isPrintableSingleBody) GalleryPalette.EmeraldValid else GalleryPalette.TerracottaAlert,
                 modifier = Modifier.weight(1f)
             )
@@ -445,10 +453,10 @@ private fun GeometryInspectorAndExportCard(
             )
         }
 
-        // Export Buttons
+        // Export & Blueprint Round-Trip Buttons
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             GalleryActionButton(
                 label = "导出 3D 打印 .STL",
@@ -458,12 +466,21 @@ private fun GeometryInspectorAndExportCard(
                 onClick = onExportStl
             )
             GalleryActionButton(
-                label = "导出 .shadow.json",
+                label = "导出蓝图",
                 accent = GalleryPalette.CeladonJade,
                 filled = false,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(if (state.mode == AppMode.WORKSHOP) 0.72f else 1f),
                 onClick = onExportJson
             )
+            if (state.mode == AppMode.WORKSHOP) {
+                GalleryActionButton(
+                    label = "载入蓝图",
+                    accent = GalleryPalette.LunarSilver,
+                    filled = false,
+                    modifier = Modifier.weight(0.72f),
+                    onClick = onImportJson
+                )
+            }
         }
 
         state.lastExportMessage?.let { msg ->

@@ -112,8 +112,8 @@ object StlExporter {
         val buf = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
         buf.position(HEADER_BYTES)
         val triCount = buf.int
-        if (triCount < 0) {
-            return StlValidationResult(false, triCount, bytes.size, "Negative triangle count")
+        if (triCount <= 0) {
+            return StlValidationResult(false, triCount, bytes.size, "Empty or invalid mesh ($triCount triangles)")
         }
         val expectedBytes = HEADER_BYTES + 4 + triCount * BYTES_PER_TRIANGLE
         if (bytes.size != expectedBytes) {

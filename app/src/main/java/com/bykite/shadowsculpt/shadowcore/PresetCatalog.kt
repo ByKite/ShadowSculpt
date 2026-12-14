@@ -259,7 +259,7 @@ object PresetCatalog {
         "........................",
         "........................",
         "........................",
-        ".........#....#.........",
+        ".........##..##.........",
         "...###....#..#....###...",
         "..######..####..######..",
         "..########.##.########..",
@@ -678,7 +678,7 @@ object PresetCatalog {
                     carvingMode = CarvingMode.SCULPTED,
                     scrambleYawDeg = 42f,
                     scramblePitchDeg = 20f,
-                    scrambleRollDeg = -14f
+                    scrambleRollDeg = 0f
                 )
             ),
             CuratedLevel(
@@ -696,7 +696,7 @@ object PresetCatalog {
                     carvingMode = CarvingMode.SCULPTED,
                     scrambleYawDeg = -48f,
                     scramblePitchDeg = 18f,
-                    scrambleRollDeg = 12f
+                    scrambleRollDeg = 0f
                 )
             ),
             CuratedLevel(
@@ -714,7 +714,7 @@ object PresetCatalog {
                     carvingMode = CarvingMode.SCULPTED,
                     scrambleYawDeg = 55f,
                     scramblePitchDeg = -22f,
-                    scrambleRollDeg = 16f
+                    scrambleRollDeg = 0f
                 )
             ),
             CuratedLevel(
@@ -732,7 +732,7 @@ object PresetCatalog {
                     carvingMode = CarvingMode.SCULPTED,
                     scrambleYawDeg = 36f,
                     scramblePitchDeg = 32f,
-                    scrambleRollDeg = -20f
+                    scrambleRollDeg = 0f
                 )
             ),
             CuratedLevel(
@@ -750,7 +750,7 @@ object PresetCatalog {
                     carvingMode = CarvingMode.SCULPTED,
                     scrambleYawDeg = -64f,
                     scramblePitchDeg = 28f,
-                    scrambleRollDeg = -18f
+                    scrambleRollDeg = 0f
                 )
             ),
             CuratedLevel(
@@ -768,7 +768,7 @@ object PresetCatalog {
                     carvingMode = CarvingMode.SCULPTED,
                     scrambleYawDeg = 68f,
                     scramblePitchDeg = -26f,
-                    scrambleRollDeg = 22f
+                    scrambleRollDeg = 0f
                 )
             ),
             CuratedLevel(
@@ -786,7 +786,7 @@ object PresetCatalog {
                     carvingMode = CarvingMode.SCULPTED,
                     scrambleYawDeg = -52f,
                     scramblePitchDeg = -30f,
-                    scrambleRollDeg = 19f
+                    scrambleRollDeg = 0f
                 )
             ),
             CuratedLevel(
@@ -804,7 +804,7 @@ object PresetCatalog {
                     carvingMode = CarvingMode.SCULPTED,
                     scrambleYawDeg = 76f,
                     scramblePitchDeg = 34f,
-                    scrambleRollDeg = -26f
+                    scrambleRollDeg = 0f
                 )
             ),
             CuratedLevel(
@@ -822,7 +822,7 @@ object PresetCatalog {
                     carvingMode = CarvingMode.MINIMAL_ILLUSION,
                     scrambleYawDeg = -72f,
                     scramblePitchDeg = 38f,
-                    scrambleRollDeg = 28f
+                    scrambleRollDeg = 0f
                 )
             ),
             CuratedLevel(
@@ -840,7 +840,7 @@ object PresetCatalog {
                     carvingMode = CarvingMode.SCULPTED,
                     scrambleYawDeg = 82f,
                     scramblePitchDeg = -34f,
-                    scrambleRollDeg = -24f
+                    scrambleRollDeg = 0f
                 )
             ),
             CuratedLevel(
@@ -858,7 +858,7 @@ object PresetCatalog {
                     carvingMode = CarvingMode.SCULPTED,
                     scrambleYawDeg = -84f,
                     scramblePitchDeg = 40f,
-                    scrambleRollDeg = -30f
+                    scrambleRollDeg = 0f
                 )
             ),
             CuratedLevel(
@@ -878,7 +878,7 @@ object PresetCatalog {
                     carvingMode = CarvingMode.SCULPTED,
                     scrambleYawDeg = 48f,
                     scramblePitchDeg = 36f,
-                    scrambleRollDeg = -28f
+                    scrambleRollDeg = 0f
                 )
             )
         )
