@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,6 +22,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +34,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.bykite.shadowsculpt.shadowcore.SilhouetteGrid
+import com.bykite.shadowsculpt.state.SurfaceFinish
 import com.bykite.shadowsculpt.shadowcore.CuratedLevel
 import com.bykite.shadowsculpt.shadowcore.PresetCatalog
 import com.bykite.shadowsculpt.state.AppMode
@@ -52,6 +56,10 @@ fun LeftCanvasPanel() {
     val totalLevels = PresetCatalog.levels.size
 
     GalleryPanelScaffold(modifier = Modifier.fillMaxSize()) {
+        if (state.duet != null) {
+            DuetPanel(state)
+            return@GalleryPanelScaffold
+        }
         Column(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -73,7 +81,7 @@ fun LeftCanvasPanel() {
                         text = if (state.mode == AppMode.PUZZLE) {
                             "第 ${state.currentLevelIndex + 1}/$totalLevels 展品 · ${state.currentLevel.blueprint.title}"
                         } else {
-                            "A 面暖金光幕画板 · 实时 Visual Hull 雕琢"
+                            "画出封闭轮廓，点「填色」生成实心剪影"
                         },
                         color = GalleryPalette.MutedStoneText,
                         fontSize = 11.sp,
@@ -436,6 +444,7 @@ private fun LevelCatalogRow(
 @Composable
 private fun WorkshopFaceAContent(state: ShadowSculptUiState) {
     val compat = state.solved.compatibility
+    var guide by remember { mutableStateOf<SilhouetteGrid?>(null) }
     val conflictRows = compat.aOnlyRows.toSet()
 
     Column(
@@ -504,6 +513,7 @@ private fun WorkshopFaceAContent(state: ShadowSculptUiState) {
         // 24x24 Interactive Canvas A (capped width so tools + local align banner + stamps fit cleanly)
         InteractiveSilhouetteCanvas(
             grid = state.faceA,
+            guide = guide, flow = state.finish == SurfaceFinish.FLOW,
             fillColor = GalleryPalette.ChampagneGold,
             conflictRowsBottomUp = conflictRows,
             mirrorX = state.workshopMirrorX,
@@ -557,6 +567,12 @@ private fun WorkshopFaceAContent(state: ShadowSculptUiState) {
                 onClick = { ShadowSculptStore.centerFace('A') }
             )
             GalleryPillButton(
+                label = "填色",
+                selected = false,
+                semanticId = "fill_a",
+                onClick = { ShadowSculptStore.fillFace('A') }
+            )
+            GalleryPillButton(
                 label = "润色",
                 selected = false,
                 accent = GalleryPalette.CeladonJade,
@@ -608,10 +624,12 @@ private fun WorkshopFaceAContent(state: ShadowSculptUiState) {
             }
         } else {
             val spillCount = state.solved.bridgePreviewDiff?.totalExtraPixels ?: 0
-            val tipText = if (spillCount > 0) {
+            val tipText = if (guide != null) {
+                "可清空画面后沿虚线描画。下方模板只换底稿，不会改动雕塑。"
+            } else if (spillCount > 0) {
                 "✦ 金框格为 6-邻域单壳桥接的额外投影（+$spillCount 像素）· 落笔实时重雕"
             } else {
-                "点选下方模板快速填充 A 面，落笔即可在中央画廊实时重雕 3D 雕塑"
+                "点模板直接套用，或先点「描摹」保留底稿再清空画面"
             }
             Text(
                 text = tipText,
@@ -621,20 +639,7 @@ private fun WorkshopFaceAContent(state: ShadowSculptUiState) {
             )
         }
 
-        LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            items(PresetCatalog.workshopStamps, key = { "A_${it.id}" }) { stamp ->
-                GalleryPillButton(
-                    label = stamp.label,
-                    selected = false,
-                    accent = GalleryPalette.ChampagneGold,
-                    semanticId = "stamp_a_${stamp.id}",
-                    onClick = { ShadowSculptStore.applyStamp('A', stamp.grid, stamp.label) }
-                )
-            }
-        }
+        StampShelf('A', state.faceA, GalleryPalette.ChampagneGold, guide) { guide = it }
         Spacer(Modifier.height(2.dp))
     }
 }

@@ -129,10 +129,10 @@ internal class GalleryProceduralMaterials(
 
                 when (preset) {
                     GalleryMaterialPreset.PLASTER -> {
-                        setRoughness(0.72f)
+                        setRoughness(0.56f)
                         setMetallic(0.02f)
-                        setNormalScale(0.42f)
-                        setEmissiveColor(Color4(0.082f, 0.076f, 0.066f, 1.0f))
+                        setNormalScale(0.60f)
+                        setEmissiveColor(Color4(0.022f, 0.024f, 0.032f, 1.0f))
                     }
                     GalleryMaterialPreset.GILDED_BRONZE -> {
                         setRoughness(0.30f)

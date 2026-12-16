@@ -20,7 +20,9 @@ data class StlValidationResult(
     val invertedNormalCount: Int = 0,
     val eulerCharacteristic: Int = 2,
     val minZMm: Float = 0f
-)
+) {
+    val canExport: Boolean get() = isValid && isWatertightManifold && shellCount == 1
+}
 
 /**
  * Pure-Kotlin Binary & ASCII STL exporter for 3D printing voxel sculptures.
@@ -33,6 +35,19 @@ object StlExporter {
 
     private const val HEADER_BYTES = 80
     private const val BYTES_PER_TRIANGLE = 50
+
+    private fun faceNormal(p: FloatArray, a: Int, b: Int, c: Int, out: FloatArray) {
+        var squared = 0f
+        for (d in 0..2) {
+            val u = (d+1)%3
+            val v = (d+2)%3
+            out[d] = (p[3*b+u]-p[3*a+u])*(p[3*c+v]-p[3*a+v]) -
+                (p[3*b+v]-p[3*a+v])*(p[3*c+u]-p[3*a+u])
+            squared += out[d]*out[d]
+        }
+        val length = sqrt(squared).coerceAtLeast(1e-12f)
+        for (d in 0..2) out[d] /= length
+    }
 
     fun toBinaryStl(
         mesh: VoxelMesh,
@@ -55,7 +70,7 @@ object StlExporter {
 
         val minY = if (mesh.isEmpty) 0f else mesh.minBounds[1]
         val pos = mesh.positions
-        val norm = mesh.normals
+        val norm = FloatArray(3)
         val idx = mesh.indices
 
         for (t in 0 until triCount) {
@@ -64,9 +79,10 @@ object StlExporter {
             val i2 = idx[t * 3 + 2]
 
             // Rotate Y-up -> Z-up: (x, y, z) -> (x, -z, y)
-            val nx = norm[i0 * 3]
-            val ny = -norm[i0 * 3 + 2]
-            val nz = norm[i0 * 3 + 1]
+            faceNormal(pos, i0, i1, i2, norm)
+            val nx = norm[0]
+            val ny = -norm[2]
+            val nz = norm[1]
             buffer.putFloat(nx)
             buffer.putFloat(ny)
             buffer.putFloat(nz)
@@ -89,7 +105,7 @@ object StlExporter {
         val safeName = solidName.replace(Regex("[^A-Za-z0-9_-]"), "_").ifBlank { "shadowsculpt" }
         val minY = if (mesh.isEmpty) 0f else mesh.minBounds[1]
         val pos = mesh.positions
-        val norm = mesh.normals
+        val norm = FloatArray(3)
         val idx = mesh.indices
         val triCount = mesh.triangleCount
 
@@ -100,9 +116,10 @@ object StlExporter {
                 val i1 = idx[t * 3 + 1]
                 val i2 = idx[t * 3 + 2]
 
-                val nx = norm[i0 * 3]
-                val ny = -norm[i0 * 3 + 2]
-                val nz = norm[i0 * 3 + 1]
+                faceNormal(pos, i0, i1, i2, norm)
+                val nx = norm[0]
+                val ny = -norm[2]
+                val nz = norm[1]
 
                 append(String.format(Locale.US, "  facet normal %.6f %.6f %.6f\n", nx, ny, nz))
                 append("    outer loop\n")

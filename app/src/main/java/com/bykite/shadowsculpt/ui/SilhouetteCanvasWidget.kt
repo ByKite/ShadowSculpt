@@ -3,8 +3,12 @@ package com.bykite.shadowsculpt.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,12 +23,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.scale
+import com.bykite.shadowsculpt.shadowcore.SplineOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.bykite.shadowsculpt.shadowcore.PresetCatalog
 import com.bykite.shadowsculpt.shadowcore.SilhouetteGrid
+import com.bykite.shadowsculpt.state.ShadowSculptStore
 import kotlin.math.floor
 
 /**
@@ -37,6 +46,8 @@ import kotlin.math.floor
 fun InteractiveSilhouetteCanvas(
     grid: SilhouetteGrid,
     fillColor: Color,
+    guide: SilhouetteGrid? = null,
+    flow: Boolean = false,
     conflictRowsBottomUp: Set<Int> = emptySet(),
     mirrorX: Boolean = false,
     brushRadius: Int = 1,
@@ -50,6 +61,16 @@ fun InteractiveSilhouetteCanvas(
     onPaintSegment: ((fromCol: Int, fromRowTopDown: Int, toCol: Int, toRowTopDown: Int) -> Unit)? = null
 ) {
     val n = grid.size
+    val contour = remember(grid, flow) {
+        if (!flow) null else Path().apply {
+            for (loop in SplineOutline(grid).loops) {
+                val p = loop.first().start
+                moveTo(p.x, n-p.y)
+                for (s in loop) cubicTo(s.c1.x, n-s.c1.y, s.c2.x, n-s.c2.y, s.end.x, n-s.end.y)
+                close()
+            }
+        }
+    }
     val latestStrokeStart by rememberUpdatedState(onStrokeStart)
     val latestStrokeEnd by rememberUpdatedState(onStrokeEnd)
     val latestPaintCell by rememberUpdatedState(onPaintCell)
@@ -68,58 +89,34 @@ fun InteractiveSilhouetteCanvas(
                 color = if (mirrorX) GalleryPalette.ChampagneGold.copy(alpha = 0.72f) else GalleryPalette.HairlineBorder,
                 shape = RoundedCornerShape(14.dp)
             )
-            .pointerInput(n) {
-                detectTapGestures { pos ->
+            .pointerInput(n, semanticId) {
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    down.consume()
                     latestStrokeStart()
-                    val col = floor(pos.x / size.width * n).toInt().coerceIn(0, n - 1)
-                    val row = floor(pos.y / size.height * n).toInt().coerceIn(0, n - 1)
-                    val seg = latestPaintSegment
-                    if (seg != null) seg(col, row, col, row) else latestPaintCell(col, row)
-                    latestStrokeEnd()
-                }
-            }
-            .pointerInput(n) {
-                var lastCol = -1
-                var lastRow = -1
-                detectDragGestures(
-                    onDragStart = { startPos ->
-                        latestStrokeStart()
-                        val col = floor(startPos.x / size.width * n).toInt().coerceIn(0, n - 1)
-                        val row = floor(startPos.y / size.height * n).toInt().coerceIn(0, n - 1)
-                        lastCol = col
-                        lastRow = row
-                        activeTouchCell = col to row
-                        val seg = latestPaintSegment
-                        if (seg != null) seg(col, row, col, row) else latestPaintCell(col, row)
-                    },
-                    onDragEnd = {
-                        lastCol = -1
-                        lastRow = -1
-                        activeTouchCell = null
-                        latestStrokeEnd()
-                    },
-                    onDragCancel = {
-                        lastCol = -1
-                        lastRow = -1
+                    try {
+                        var previous: Pair<Int, Int>? = null
+                        var change = down
+                        while (true) {
+                            val pos = change.position
+                            val col = floor(pos.x / size.width * n).toInt().coerceIn(0, n - 1)
+                            val row = floor(pos.y / size.height * n).toInt().coerceIn(0, n - 1)
+                            val cell = col to row
+                            change.consume()
+                            if (cell != previous) {
+                                activeTouchCell = cell
+                                val from = previous ?: cell
+                                latestPaintSegment?.invoke(from.first, from.second, col, row)
+                                    ?: latestPaintCell(col, row)
+                                previous = cell
+                            }
+                            if (!change.pressed) break
+                            change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                        }
+                    } finally {
                         activeTouchCell = null
                         latestStrokeEnd()
                     }
-                ) { change, _ ->
-                    change.consume()
-                    val pos = change.position
-                    val col = floor(pos.x / size.width * n).toInt().coerceIn(0, n - 1)
-                    val row = floor(pos.y / size.height * n).toInt().coerceIn(0, n - 1)
-                    activeTouchCell = col to row
-                    val prevC = if (lastCol >= 0) lastCol else col
-                    val prevR = if (lastRow >= 0) lastRow else row
-                    val seg = latestPaintSegment
-                    if (seg != null) {
-                        seg(prevC, prevR, col, row)
-                    } else {
-                        latestPaintCell(col, row)
-                    }
-                    lastCol = col
-                    lastRow = row
                 }
             }
     ) {
@@ -143,8 +140,22 @@ fun InteractiveSilhouetteCanvas(
             }
         }
 
-        // 2. Filled silhouette cells
-        for (row in 0 until n) {
+        // The tracing layer never enters the solver, undo history or STL.
+        if (guide != null) {
+            for (row in 0 until n) for (col in 0 until n) {
+                if (guide.getScreenPixel(col, row) && !grid.getScreenPixel(col, row)) {
+                    drawRect(fillColor.copy(alpha = 0.45f),
+                        topLeft = Offset((col + 0.13f) * cellW, (row + 0.13f) * cellH),
+                        size = Size(cellW * 0.74f, cellH * 0.74f),
+                        style = Stroke(width = 1.2.dp.toPx()))
+                }
+            }
+        }
+
+        // The brush still edits the source grid. Render the very curves used in surface fitting.
+        if (contour != null) {
+            scale(cellW, cellH, pivot = Offset.Zero) { drawPath(contour, fillColor) }
+        } else for (row in 0 until n) {
             for (col in 0 until n) {
                 if (grid.getScreenPixel(col, row)) {
                     drawRect(
@@ -206,7 +217,7 @@ fun InteractiveSilhouetteCanvas(
         }
 
         // 5. Subtle gallery drafting grid lines + glowing symmetry centerline when mirrorX is active
-        val gridLineColor = Color(0x26FFFFFF)
+        val gridLineColor = if (flow) Color(0x0EFFFFFF) else Color(0x26FFFFFF)
         val midLineColor = Color(0x45E8BE70)
         for (i in 1 until n) {
             val x = i * cellW
@@ -273,6 +284,34 @@ fun MiniSilhouettePreview(
                         size = Size(cell + 0.4f, cell + 0.4f)
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+fun StampShelf(face: Char, grid: SilhouetteGrid, accent: Color, guide: SilhouetteGrid?, setGuide: (SilhouetteGrid?) -> Unit) {
+    val id = face.lowercaseChar()
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        GalleryPillButton(
+            label = if (guide == null) "描摹" else "退出描摹",
+            selected = guide != null,
+            accent = accent,
+            semanticId = "trace_$id",
+            onClick = { setGuide(if (guide == null) grid.extractOutline() else null) }
+        )
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(PresetCatalog.workshopStamps, key = { "${id}_${it.id}" }) { stamp ->
+                GalleryPillButton(
+                    label = stamp.label,
+                    selected = false,
+                    accent = accent,
+                    semanticId = "stamp_${id}_${stamp.id}",
+                    onClick = {
+                        if (guide != null) setGuide(stamp.grid.extractOutline())
+                        else ShadowSculptStore.applyStamp(face, stamp.grid, stamp.label)
+                    }
+                )
             }
         }
     }

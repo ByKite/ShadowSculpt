@@ -13,6 +13,10 @@ enum class CarvingMode(val displayNameZh: String) {
     MINIMAL_ILLUSION("极简视错觉")
 }
 
+enum class RibbonPose(val label: String) {
+    RISE("舒展"), TURN("回旋"), ARCH("抱月")
+}
+
 enum class BridgePolicy {
     /** Bridge strictly inside the Visual Hull (guarantees zero shadow distortion, may keep >1 component if hull itself is disjoint). */
     STRICT_SHADOW_ONLY,
@@ -58,8 +62,22 @@ data class SolvedSculpture(
     val compatibility: CompatibilityReport,
     val carvingMode: CarvingMode,
     val metrics: SculptureMetrics,
-    val bridgePreviewDiff: BridgePreviewDiff? = null
-)
+    val bridgePreviewDiff: BridgePreviewDiff? = null,
+    val pose: RibbonPose = RibbonPose.RISE
+) {
+    // Keep the same top voxel through the whole rotation so both endpoints tell one story.
+    private val anchor by lazy { surfaceVoxels.maxByOrNull { VoxelVolume.unpackY(it) } }
+
+    fun tracePoint(rotation: Rotation3): FloatArray? {
+        val v = anchor ?: return null
+        val n = volume.size
+        val x = (VoxelVolume.unpackX(v) + 0.5f) / n - 0.5f
+        val y = (VoxelVolume.unpackY(v) + 0.5f) / n - 0.5f
+        val z = (VoxelVolume.unpackZ(v) + 0.5f) / n - 0.5f
+        val m = rotation.toMatrix3x3()
+        return FloatArray(3) { i -> m[i * 3] * x + m[i * 3 + 1] * y + m[i * 3 + 2] * z }
+    }
+}
 
 /**
  * Pure-Kotlin 24^3 Visual Hull solver with:
@@ -80,7 +98,9 @@ object VisualHullSolver {
         faceC: SilhouetteGrid? = null,
         carvingMode: CarvingMode = CarvingMode.SCULPTED,
         bridgePolicy: BridgePolicy = BridgePolicy.PRINTABLE_SINGLE_COMPONENT,
-        autoAlignIfIncompatible: Boolean = false
+        autoAlignIfIncompatible: Boolean = false,
+        followRibbon: Boolean = false,
+        pose: RibbonPose = RibbonPose.RISE
     ): SolvedSculpture {
         val solveStartNs = System.nanoTime()
 
@@ -134,7 +154,9 @@ object VisualHullSolver {
                 countA = countA,
                 countB = countB,
                 countC = countC,
-                carvingMode = carvingMode
+                carvingMode = carvingMode,
+                followRibbon = followRibbon,
+                pose = pose
             )
         }
 
@@ -246,6 +268,7 @@ object VisualHullSolver {
             compatibility = effCompat,
             carvingMode = carvingMode,
             metrics = metrics,
+            pose = pose,
             bridgePreviewDiff = RowCompatibility.bridgeDiff(projA, projB, projC, effA, effB, effC)
         )
     }
@@ -292,19 +315,81 @@ object VisualHullSolver {
         return count
     }
 
+    // Work in the occupied bounds so moving the drawing on the pad does not change its pose.
+    // Positive scores peel first. The two (or three) ray counts remain hard constraints.
+    private class Ribbon(volume: VoxelVolume, private val pose: RibbonPose) {
+        private val n = volume.size
+        private val centre = FloatArray(3)
+        private val radius = FloatArray(3)
+
+        init {
+            val low = IntArray(3) { n }
+            val high = IntArray(3)
+            for (i in volume.data.indices) if (volume.data[i]) {
+                var k = i
+                for (axis in 0..2) {
+                    low[axis] = min(low[axis], k % n)
+                    high[axis] = max(high[axis], k % n)
+                    k /= n
+                }
+            }
+            for (axis in 0..2) {
+                centre[axis] = (low[axis] + high[axis]) * 0.5f
+                radius[axis] = max(1f, (high[axis] - low[axis]) * 0.5f)
+            }
+        }
+
+        private val bend = FloatArray(n) { y -> 0.26f*sin((y-centre[2])/radius[2]*2.55f) }
+
+        fun score(x: Int, y: Int, z: Int): Int {
+            // Storage order is X, Z, Y. Turn the cross section about the vertical axis.
+            val u = (x-centre[0])/radius[0]
+            val depth = (z-centre[1])/radius[1]
+            val v = if (pose == RibbonPose.TURN) -depth else depth
+            val h = (y-centre[2])/radius[2]
+            val along = (u-v)*0.5f
+            // The counter-turn crosses the other diagonal. The arch wraps around a hollow.
+            if (pose == RibbonPose.ARCH) {
+                val arc = (u+v)*0.5f + 0.53f*along*along - 0.24f + 0.32f*h*along
+                val width = 0.22f + 0.12f*(1f-h*h) - 0.05f*h
+                return ((abs(arc-0.5f*bend[y])-width)*10000f).toInt()
+            }
+            val tilt = if (pose == RibbonPose.TURN) -0.60f*h else 0.37f*h
+            val across = (u+v)*0.5f - tilt*along - bend[y]
+            // Cut an open crescent into the upper flank, keeping a fuller counterweight
+            // below it. Taper the outer ends instead of thinning the entire sheet equally.
+            val a = (along+0.23f)/0.68f
+            val b = (h-0.05f)/0.44f
+            val cove = max(0f, 1f-a*a-b*b)
+            val focus = max(0f, 1f-1.6f*along*along-3.2f*(h+0.36f)*(h+0.36f))
+            val width = 0.24f + 0.12f*focus - 0.05f*along*along - 0.025f*h
+            val distance = max(across, -across+0.35f*cove*cove)
+            return ((distance-width)*10000f).toInt()
+        }
+    }
+
     private fun carveRedundantVoxels(
         volume: VoxelVolume,
         countA: IntArray,
         countB: IntArray,
         countC: IntArray?,
-        carvingMode: CarvingMode
+        carvingMode: CarvingMode,
+        followRibbon: Boolean,
+        pose: RibbonPose
     ) {
         val n = volume.size
         val initial = volume.voxelCount()
         val minimal = carvingMode == CarvingMode.MINIMAL_ILLUSION
         val density = initial.toFloat() / (n * n * n)
         val ratio = 0.43f + 0.15f * ((density - 0.11f) / 0.05f).coerceIn(0f, 1f)
-        val budget = if (minimal) initial else (initial * ratio).toInt()
+        val ribbon = if (followRibbon && !minimal) Ribbon(volume, pose) else null
+        val budget = when {
+            minimal -> initial
+            ribbon != null && pose == RibbonPose.TURN -> (initial * (ratio + 0.09f)).toInt()
+            ribbon != null && pose == RibbonPose.ARCH -> (initial * ratio).toInt()
+            ribbon != null -> (initial * (ratio + 0.035f)).toInt()
+            else -> (initial * ratio).toInt()
+        }
         val candidates = LongArray(initial)
         val exterior = ExteriorAir(volume)
         val half = (n - 1) * 0.5f
@@ -321,13 +406,12 @@ object VisualHullSolver {
                     if (!volume.get(x, y, z)) continue
                     if (countA[y * n + x] <= 1 || countB[y * n + z] <= 1) continue
                     if (countC != null && countC[z * n + x] <= 1) continue
-                    val score = if (minimal) {
+                    val score = if (ribbon != null) ribbon.score(x, y, z) else if (minimal) {
                         val unsupported = y > base && supportCount(volume, x, y, z) == 0
                         val distance = abs((x - z) * 0.7f - bend)
                         val radius = sqrt((x - half) * (x - half) + (z - half) * (z - half))
                         (if (unsupported) 100000 else 0) + (distance * 100 + radius * 35).toInt()
                     } else {
-                        // The surviving ribbon follows -X/+Z. Its transverse tilt reverses at mid-height.
                         val along = (x - z) * 0.5f
                         val across = (x + z) * 0.5f - half - bend - height * along * 0.38f
                         val energy = abs(across)

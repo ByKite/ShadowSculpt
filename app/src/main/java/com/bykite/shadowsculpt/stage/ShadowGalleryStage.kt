@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +46,7 @@ import com.bykite.shadowsculpt.shadowcore.SoftShadowProjector
 import com.bykite.shadowsculpt.shadowcore.VoxelMesh
 import com.bykite.shadowsculpt.shadowcore.WallDirtyTracker
 import com.bykite.shadowsculpt.state.AppMode
+import com.bykite.shadowsculpt.state.DuetStep
 import com.bykite.shadowsculpt.state.GalleryMaterialPreset
 import com.bykite.shadowsculpt.state.ShadowSculptStore
 import com.bykite.shadowsculpt.state.ShadowSculptUiState
@@ -92,7 +94,11 @@ import com.pico.spatial.ui.foundation.gesture.TargetEntity
 import com.pico.spatial.ui.foundation.gesture.detectSpatialDragGesture
 import com.pico.spatial.ui.foundation.gesture.detectSpatialScaleGesture
 import com.pico.spatial.ui.foundation.gesture.detectSpatialTapGesture
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.abs
@@ -104,14 +110,15 @@ import kotlin.math.sqrt
 private const val SHADOW_RES_FAST = 96
 private const val SHADOW_RES_HQ = 256
 private const val SCULPTURE_BASE_SIZE_M = 0.40f
-private const val WALL_CURTAIN_SIZE_M = 0.708f
-private const val WALL_FRAME_SIZE_M = 0.72f
-private const val WALL_DIST_M = 0.36f
+private const val WALL_CURTAIN_SIZE_M = 0.828f
+private const val WALL_FRAME_SIZE_M = 0.84f
+private const val WALL_DIST_M = WALL_FRAME_SIZE_M / 2f
+private const val CENTER_Y = 0.095f
 private const val FLOOR_CURTAIN_SIZE_M = 0.48f
 private const val GALLERY_PLAQUE_ID = "shadow_gallery_plaque"
 
 /**
- * Center `Form.Volumetric` Museum Light Gallery Stage (v1.1).
+ * Center `Form.Volumetric` Museum Light Gallery Stage (v2.0).
  *
  * Features:
  * - Zero-gap 90° architectural corner with IBL + warm-key / cool-fill / back-rim 3-point lighting
@@ -125,12 +132,15 @@ private const val GALLERY_PLAQUE_ID = "shadow_gallery_plaque"
  */
 @Composable
 fun ShadowGalleryStage(
-    onReopenCompanionPanels: () -> Unit
+    panelsOpen: Boolean,
+    showPanels: (Boolean) -> Unit
 ) {
     val state by ShadowSculptStore.state.collectAsState()
     val context = LocalContext.current
     val sceneHolder = remember { GallerySceneHolder() }
 
+    var more by remember { mutableStateOf(false) }
+    var restorePanels by remember { mutableStateOf(false) }
     var isScaling by remember { mutableStateOf(false) }
     var isDragging by remember { mutableStateOf(false) }
     var lastGestureEndMs by remember { mutableLongStateOf(0L) }
@@ -138,6 +148,10 @@ fun ShadowGalleryStage(
     var dragVelYaw by remember { mutableFloatStateOf(0f) }
     var dragVelPitch by remember { mutableFloatStateOf(0f) }
     var lastDragEventNs by remember { mutableLongStateOf(0L) }
+
+    LaunchedEffect(state.mode) {
+        if (state.mode == AppMode.WORKSHOP && !state.magicTourActive && !panelsOpen) showPanels(true)
+    }
 
     // Keep ShadowSoundEngine mute flag synced with store state
     LaunchedEffect(state.soundMuted) {
@@ -166,8 +180,7 @@ fun ShadowGalleryStage(
         if (!animActive) return@LaunchedEffect
         var lastNs = System.nanoTime()
         while (true) {
-            delay(28L)
-            val nowNs = System.nanoTime()
+            val nowNs = withFrameNanos { it }
             val dtSec = ((nowNs - lastNs) / 1_000_000_000.0).toFloat().coerceIn(0.005f, 0.08f)
             lastNs = nowNs
             ShadowSculptStore.stepAnimationFrame(dtSec)
@@ -187,12 +200,18 @@ fun ShadowGalleryStage(
         state.lightBEnabled,
         state.lightCEnabled,
         state.showTargetHints,
+        state.proofOpen,
+        state.printSizeMm,
+        state.lampDistanceCm,
         state.mode
     ) {
         if (isMoving) return@LaunchedEffect
         delay(110L)
         sceneHolder.syncFromState(ShadowSculptStore.state.value, interactive = false)
     }
+
+    LaunchedEffect(Unit) { ShadowSculptStore.previewWorkshopStrokes() }
+    LaunchedEffect(sceneHolder) { sceneHolder.processShadows() }
 
     DisposableEffect(Unit) {
         onDispose {
@@ -217,7 +236,7 @@ fun ShadowGalleryStage(
                             dragVelPitch = 0f
                             lastDragEventNs = System.nanoTime()
                             ShadowSculptStore.cancelMagicTour(reason = "spatial_drag")
-                            ShadowSculptStore.clearInertia()
+                            ShadowSculptStore.beginGrab()
                             Log.e(
                                 TAG_SHADOW,
                                 "INPUT_EVENT src=spatial_drag phase=start entity=${startVal.targetEntity?.getName() ?: "any"}"
@@ -237,7 +256,9 @@ fun ShadowGalleryStage(
                         onDragEnd = {
                             isDragging = false
                             lastGestureEndMs = SystemClock.uptimeMillis()
-                            ShadowSculptStore.onDragReleased(dragVelYaw, dragVelPitch)
+                            if (!isScaling) ShadowSculptStore.onDragReleased(
+                                dragVelYaw, dragVelPitch, (System.nanoTime() - lastDragEventNs) / 1_000_000L
+                            )
                             val st = ShadowSculptStore.state.value
                             Log.e(
                                 TAG_SHADOW,
@@ -264,7 +285,7 @@ fun ShadowGalleryStage(
                             isScaling = true
                             isDragging = false
                             ShadowSculptStore.cancelMagicTour(reason = "spatial_scale")
-                            ShadowSculptStore.clearInertia()
+                            ShadowSculptStore.beginGrab()
                             Log.e(TAG_SHADOW, "INPUT_EVENT src=spatial_scale phase=start")
                         },
                         onScale = { scaleValue ->
@@ -317,7 +338,7 @@ fun ShadowGalleryStage(
                         val nx = if (size.width > 0) pos.x / size.width else 0.5f
                         val ny = if (size.height > 0) pos.y / size.height else 0.5f
                         val target = when {
-                            ny in 0.25f..0.72f && nx in 0.36f..0.64f -> StageTapTarget.SCULPTURE
+                            ShadowSculptStore.state.value.sculptureOnly || (ny in 0.25f..0.72f && nx in 0.36f..0.64f) -> StageTapTarget.SCULPTURE
                             ny in 0.22f..0.68f && nx < 0.36f -> StageTapTarget.WALL_A
                             ny in 0.22f..0.68f && nx > 0.64f -> StageTapTarget.WALL_B
                             else -> StageTapTarget.SCULPTURE
@@ -336,13 +357,15 @@ fun ShadowGalleryStage(
                             dragVelPitch = 0f
                             lastDragEventNs = System.nanoTime()
                             ShadowSculptStore.cancelMagicTour(reason = "pointer_drag")
-                            ShadowSculptStore.clearInertia()
+                            ShadowSculptStore.beginGrab()
                             Log.e(TAG_SHADOW, "INPUT_EVENT src=pointer_drag phase=start")
                         },
                         onDragEnd = {
                             isDragging = false
                             lastGestureEndMs = SystemClock.uptimeMillis()
-                            ShadowSculptStore.onDragReleased(dragVelYaw, dragVelPitch)
+                            if (!isScaling) ShadowSculptStore.onDragReleased(
+                                dragVelYaw, dragVelPitch, (System.nanoTime() - lastDragEventNs) / 1_000_000L
+                            )
                             val st = ShadowSculptStore.state.value
                             Log.e(
                                 TAG_SHADOW,
@@ -364,8 +387,9 @@ fun ShadowGalleryStage(
                         val nowNs = System.nanoTime()
                         val dt = ((nowNs - lastDragEventNs) / 1e9f).coerceIn(0.008f, 0.1f)
                         lastDragEventNs = nowNs
-                        val dy = dragAmount.x * 0.24f
-                        val dp = dragAmount.y * 0.20f
+                        // Default PICO 6.3 ray sweep (about 660 x 420 px) should undo the 42° / 20° scramble.
+                        val dy = dragAmount.x * 0.064f
+                        val dp = -dragAmount.y * 0.048f
                         dragVelYaw = dragVelYaw * 0.45f + (dy / dt) * 0.55f
                         dragVelPitch = dragVelPitch * 0.45f + (dp / dt) * 0.55f
                         ShadowSculptStore.rotateByDelta(deltaYawDeg = dy, deltaPitchDeg = dp)
@@ -374,13 +398,13 @@ fun ShadowGalleryStage(
             initial = { content, attachments ->
                 try {
                     sceneHolder.buildScene(content, attachments.entity(GALLERY_PLAQUE_ID), ShadowSculptStore.state.value)
-                    Log.e(TAG_SHADOW, "SpatialView v1.1 museum gallery stage ready")
+                    Log.e(TAG_SHADOW, "SpatialView v2.0 museum gallery stage ready")
                 } catch (t: Throwable) {
                     Log.e(TAG_SHADOW, "SpatialView initial scene error: ${t.message}", t)
                 }
             },
             update = { _, _ ->
-                sceneHolder.syncFromState(state, interactive = isMoving)
+                sceneHolder.syncFromState(state, interactive = isMoving || (state.mode == AppMode.WORKSHOP && !state.proofOpen))
             },
             attachments = {
                 AttachmentPanel(id = GALLERY_PLAQUE_ID) {
@@ -403,21 +427,37 @@ fun ShadowGalleryStage(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-                    GalleryToolbarChip(
-                        label = if (state.mode == AppMode.PUZZLE) "寻影解谜" else "切至解谜",
+                    if (!state.sculptureOnly) GalleryToolbarChip(
+                        label = "选展品",
                         selected = state.mode == AppMode.PUZZLE,
                         accent = GalleryPalette.ChampagneGold,
                         semanticId = "toolbar_mode_puzzle",
-                        onClick = { ShadowSculptStore.setMode(AppMode.PUZZLE) }
+                        onClick = { ShadowSculptStore.setMode(AppMode.PUZZLE); showPanels(true) }
                     )
-                    GalleryToolbarChip(
-                        label = if (state.mode == AppMode.WORKSHOP) "造物工坊" else "切至工坊",
-                        selected = state.mode == AppMode.WORKSHOP,
+                    if (!state.sculptureOnly) GalleryToolbarChip(
+                        label = "亲手创作",
+                        selected = state.mode == AppMode.WORKSHOP && state.duet == null,
                         accent = GalleryPalette.CeladonJade,
                         semanticId = "toolbar_mode_workshop",
-                        onClick = { ShadowSculptStore.setMode(AppMode.WORKSHOP) }
+                        onClick = {
+                            if (state.mode == AppMode.WORKSHOP) {
+                                ShadowSculptStore.exitDuet()
+                                ShadowSculptStore.showProof(false)
+                                if (!panelsOpen) showPanels(true)
+                            } else ShadowSculptStore.setMode(AppMode.WORKSHOP)
+                        }
                     )
-                    GalleryToolbarChip(
+                    if (!state.sculptureOnly) GalleryToolbarChip(
+                        label = "双人双影",
+                        selected = state.duet != null,
+                        accent = GalleryPalette.ChampagneGold,
+                        semanticId = "toolbar_duet",
+                        onClick = {
+                            ShadowSculptStore.startDuet()
+                            if (state.mode == AppMode.WORKSHOP && !panelsOpen) showPanels(true)
+                        }
+                    )
+                    if (!state.sculptureOnly) GalleryToolbarChip(
                         label = if (state.magicTourActive) "停导览 ${state.magicTourStep}/5" else "15秒导览",
                         selected = state.magicTourActive,
                         accent = GalleryPalette.ChampagneGold,
@@ -425,12 +465,50 @@ fun ShadowGalleryStage(
                         semanticId = "toolbar_tour_15s",
                         onClick = { ShadowSculptStore.toggleMagicTour() }
                     )
-                    GalleryToolbarChip(
+                    if (!state.sculptureOnly) GalleryToolbarChip(
                         label = "转 90° 变影",
                         selected = state.alignment.isSwapped90Locked,
                         accent = GalleryPalette.ChampagneGold,
                         semanticId = "toolbar_morph_90",
                         onClick = { ShadowSculptStore.triggerMagicMorph90() }
+                    )
+                    GalleryToolbarChip(
+                        label = if (state.sculptureOnly) "恢复投影" else "只看雕塑",
+                        selected = state.sculptureOnly,
+                        semanticId = "toolbar_sculpture_only",
+                        onClick = {
+                            val hide = !state.sculptureOnly
+                            ShadowSculptStore.toggleSculptureOnly()
+                            if (hide) {
+                                restorePanels = panelsOpen
+                                if (panelsOpen) showPanels(false)
+                            } else {
+                                if (restorePanels && !panelsOpen) showPanels(true)
+                                restorePanels = false
+                            }
+                            more = false
+                        }
+                    )
+                    if (panelsOpen) GalleryToolbarChip(
+                        label = "收起双窗",
+                        selected = false,
+                        semanticId = "toolbar_panels",
+                        onClick = { showPanels(false); more = false }
+                    )
+                    GalleryToolbarChip(
+                        label = if (more) "收起" else if (state.sculptureOnly) "材质与旋转" else "更多",
+                        selected = more,
+                        semanticId = "toolbar_more",
+                        onClick = { more = !more }
+                    )
+                }
+                if (more) Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (!state.sculptureOnly) GalleryToolbarChip(
+                        label = if (state.showLightPaths) "隐藏光路" else "看光路",
+                        enabled = !state.proofOpen,
+                        selected = state.showLightPaths,
+                        semanticId = "toolbar_light_paths",
+                        onClick = { ShadowSculptStore.toggleLightPaths() }
                     )
                     GalleryToolbarChip(
                         label = "对准 0°",
@@ -439,15 +517,13 @@ fun ShadowGalleryStage(
                         semanticId = "toolbar_align_0",
                         onClick = { ShadowSculptStore.alignToIdentity() }
                     )
-                    GalleryToolbarChip(
+                    if (!state.sculptureOnly) GalleryToolbarChip(
                         label = "打乱寻影",
                         selected = false,
                         accent = GalleryPalette.TerracottaAlert,
                         semanticId = "toolbar_scramble",
                         onClick = { ShadowSculptStore.scrambleCurrentLevel() }
                     )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
                     GalleryToolbarChip(
                         label = if (state.autoTurntable) "停转" else "慢展自转",
                         selected = state.autoTurntable,
@@ -475,13 +551,6 @@ fun ShadowGalleryStage(
                             ShadowSculptStore.toggleSoundMuted()
                             ShadowSoundEngine.muted = ShadowSculptStore.state.value.soundMuted
                         }
-                    )
-                    GalleryToolbarChip(
-                        label = "双侧画板",
-                        selected = false,
-                        accent = GalleryPalette.AlabasterText,
-                        semanticId = "toolbar_panels",
-                        onClick = onReopenCompanionPanels
                     )
                 }
             }
@@ -527,12 +596,32 @@ private fun GalleryStagePlaque(state: ShadowSculptUiState) {
                 }
             }
 
+            state.proofOpen -> {
+                Text("双幕试光   /   灯距 ${state.lampDistanceCm} cm   ·   设计边长 ${state.printSizeMm} mm",
+                    fontSize = 14.sp, fontWeight = FontWeight.Bold, color = GalleryPalette.ChampagneGold)
+            }
+
+            state.showLightPaths && !state.solved.mesh.isEmpty -> {
+                Text(
+                    text = "拖转雕塑，追踪同一点在两面墙上的位置",
+                    color = GalleryPalette.AlabasterText,
+                    fontSize = 14.sp
+                )
+            }
+
             state.mode == AppMode.WORKSHOP -> {
                 val m = state.solved.metrics
-                val statusLabel = if (state.solved.compatibility.isCompatible) {
-                    "✦ 造物工坊 · ${m.voxelCount} 体素 · 闭水流形 0 缺陷"
-                } else {
-                    "⚠ 造物工坊 · 存在行投影冲突，点侧窗「一键对齐包络」"
+                val statusLabel = when {
+                    state.pendingInk -> "正在雕琢…"
+                    state.duet == DuetStep.GOLD -> "第一位 · 在左窗画出金影，再交给搭档"
+                    state.duet == DuetStep.JADE -> "第二位 · 在左窗画青影，右窗核对高度"
+                    state.duet == DuetStep.REVEAL -> "双人双影   /   轻点换影，右窗试光"
+                    state.faceA.isEmpty() -> "在左窗画出第一道轮廓"
+                    state.faceB.isEmpty() -> "在右窗画出第二道轮廓"
+                    !state.solved.compatibility.isCompatible -> "两面轮廓有冲突 · 点「一键对齐包络」"
+                    !m.isPrintableSingleBody -> "检查轮廓中的孤点与尖角"
+                    m.externalBridgeVoxelCount > 0 -> "已连接分离的部分 · 核对画板上的补影"
+                    else -> "双窗作画 · 拖动观察 · 右窗导出 STL"
                 }
                 Text(
                     text = statusLabel,
@@ -544,7 +633,7 @@ private fun GalleryStagePlaque(state: ShadowSculptUiState) {
 
             state.alignment.isSwapped90Locked -> {
                 Text(
-                    text = "✦ 90° 幻影变身成立 · A 幕已幻化 B 影 · ${state.currentLevel.blueprint.title}",
+                    text = "${state.currentLevel.blueprint.title}     /     影子已换位",
                     color = GalleryPalette.ChampagneGold,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold
@@ -554,7 +643,7 @@ private fun GalleryStagePlaque(state: ShadowSculptUiState) {
             state.alignment.isLocked -> {
                 val idxStr = String.format(Locale.US, "%02d", state.currentLevelIndex + 1)
                 Text(
-                    text = "✦ 光影合璧 · 展品 $idxStr ${state.currentLevel.blueprint.title} · ${state.materialPreset.labelZh}",
+                    text = "$idxStr   ${state.currentLevel.blueprint.title}     /     轻点变影，按住拖转",
                     color = GalleryPalette.ChampagneGold,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold
@@ -613,12 +702,19 @@ private class GallerySceneHolder {
     private var sculptureMeshRes: MeshResource? = null
 
     private var lockRingMat: PhysicallyBasedMaterial? = null
+    private lateinit var projectionRig: Entity
     private var lampCGroup: Entity? = null
     private var lampCArmEntity: ModelEntity? = null
     private var wallCEntity: ModelEntity? = null
     private var beamAEntity: ModelEntity? = null
     private var beamBEntity: ModelEntity? = null
     private var beamCEntity: ModelEntity? = null
+
+    private lateinit var pathA: ModelEntity
+    private lateinit var pathB: ModelEntity
+    private lateinit var markerA: ModelEntity
+    private lateinit var markerB: ModelEntity
+    private lateinit var origin: ModelEntity
 
     private var wallAMat: UnlitMaterial? = null
     private var wallBMat: UnlitMaterial? = null
@@ -629,6 +725,7 @@ private class GallerySceneHolder {
     private val wallBBuffer = DualTierWallChannel(ProjectionWall.WALL_B_CELADON, sharedScratch)
     private val wallCBuffer = DualTierWallChannel(ProjectionWall.WALL_C_LUNAR, sharedScratch)
     private val dirtyTracker = WallDirtyTracker()
+    private val shadowFrames = Channel<Pair<ShadowSculptUiState, Boolean>>(Channel.CONFLATED)
 
     private var cachedOutlineRev = -1L
     private var outlineA: SilhouetteGrid? = null
@@ -664,7 +761,7 @@ private class GallerySceneHolder {
         val envLight = trackEntity(
             Entity().apply {
                 setName("gallery_env_light")
-                components.set(EnvironmentLightingSettingsComponent(1.35f))
+                components.set(EnvironmentLightingSettingsComponent(0.86f))
             }
         )
         content.addEntity(envLight)
@@ -672,7 +769,7 @@ private class GallerySceneHolder {
         // 2. Floating top curatorial plaque (AttachmentPanel)
         if (plaque != null) {
             plaque.components.get(TransformComponent::class.java)?.apply {
-                setPosition(Vector3(0f, 0.445f, 0.19f))
+                setPosition(Vector3(0f, 0.462f, 0.19f))
                 setScaleVector(Vector3(1.55f, 1.55f, 1.55f))
             }
             content.addEntity(plaque)
@@ -704,7 +801,7 @@ private class GallerySceneHolder {
                         Vector3.ONE
                     )
                 )
-                components.set(DirectionalLightComponent(Color4(1.0f, 0.94f, 0.84f, 1.0f), 2.55f, false))
+                components.set(DirectionalLightComponent(Color4(1.0f, 0.82f, 0.58f, 1.0f), 3.65f, false))
             }
         )
         stageRoot.addChild(keyLight)
@@ -719,7 +816,7 @@ private class GallerySceneHolder {
                         Vector3.ONE
                     )
                 )
-                components.set(DirectionalLightComponent(Color4(0.58f, 0.92f, 0.88f, 1.0f), 1.05f, false))
+                components.set(DirectionalLightComponent(Color4(0.24f, 0.80f, 1.0f, 1.0f), 1.85f, false))
             }
         )
         stageRoot.addChild(fillLight)
@@ -734,7 +831,7 @@ private class GallerySceneHolder {
                         Vector3.ONE
                     )
                 )
-                components.set(PointLightComponent(Color4(1.0f, 0.89f, 0.70f, 1.0f), 2.4f, 2.8f))
+                components.set(PointLightComponent(Color4(1.0f, 0.76f, 0.42f, 1.0f), 3.4f, 2.8f))
             }
         )
         stageRoot.addChild(rimLight)
@@ -754,14 +851,18 @@ private class GallerySceneHolder {
             }
         )
         stageRoot.addChild(cornerGroup)
+        projectionRig = trackEntity(Entity().apply {
+            setName("projection_rig")
+            components.set(TransformComponent(Vector3.ZERO, Quat.identity(), Vector3.ONE))
+        })
+        cornerGroup.addChild(projectionRig)
 
         val obsidianFrameMat = createSimplePbrMaterial(0x16151A, roughness = 0.40f, metallic = 0.24f)
         val brushedBrassMat = createSimplePbrMaterial(0xC29A52, roughness = 0.28f, metallic = 0.68f)
         val ringMat = createSimplePbrMaterial(0xB8914A, roughness = 0.24f, metallic = 0.72f)
         lockRingMat = ringMat
 
-        val centerY = 0.095f
-        val plinthY = -0.255f
+        val plinthY = -0.315f
         val colliderPhysMat = trackGlobal(PhysicsMaterialResource())
         val wallColliderShape = trackGlobal(ShapeResource.createBox(Vector3(WALL_CURTAIN_SIZE_M, WALL_CURTAIN_SIZE_M, 0.024f)))
         val floorColliderShape = trackGlobal(ShapeResource.createBox(Vector3(FLOOR_CURTAIN_SIZE_M, FLOOR_CURTAIN_SIZE_M, 0.024f)))
@@ -780,24 +881,24 @@ private class GallerySceneHolder {
         val wallAEntity = trackEntity(
             ModelEntity(curtainQuadMesh, wallAMaterial).apply {
                 setName("curtain_wall_a")
-                components.set(TransformComponent(Vector3(0f, centerY, -WALL_DIST_M), Quat.identity(), Vector3.ONE))
+                components.set(TransformComponent(Vector3(0f, CENTER_Y, -WALL_DIST_M), Quat.identity(), Vector3.ONE))
                 components.set(InteractableComponent())
                 components.set(CollisionComponent(listOf(wallColliderShape), colliderPhysMat))
             }
         )
-        cornerGroup.addChild(wallAEntity)
+        projectionRig.addChild(wallAEntity)
 
-        // Frame spans [-0.36, +0.36] -> meets seam at (0.36, centerY, -0.36) with 0 mm gap
+        // Frames meet at the corner seam.
         val wallFrameMesh = trackGlobal(
             MeshResource.createBox(Vector3(WALL_FRAME_SIZE_M, WALL_FRAME_SIZE_M, 0.024f), 0.006f)
         )
         val wallAFrame = trackEntity(
             ModelEntity(wallFrameMesh, obsidianFrameMat).apply {
                 setName("frame_wall_a")
-                components.set(TransformComponent(Vector3(0f, centerY, -WALL_DIST_M - 0.015f), Quat.identity(), Vector3.ONE))
+                components.set(TransformComponent(Vector3(0f, CENTER_Y, -WALL_DIST_M - 0.015f), Quat.identity(), Vector3.ONE))
             }
         )
-        cornerGroup.addChild(wallAFrame)
+        projectionRig.addChild(wallAFrame)
 
         // Wall B (Back-Right in viewer space, at local X = +WALL_DIST_M, facing -X via Ry(-90°))
         val wallBMaterial = trackGlobal(
@@ -814,20 +915,20 @@ private class GallerySceneHolder {
         val wallBEntity = trackEntity(
             ModelEntity(curtainQuadMesh, wallBMaterial).apply {
                 setName("curtain_wall_b")
-                components.set(TransformComponent(Vector3(WALL_DIST_M, centerY, 0f), qWallB, Vector3.ONE))
+                components.set(TransformComponent(Vector3(WALL_DIST_M, CENTER_Y, 0f), qWallB, Vector3.ONE))
                 components.set(InteractableComponent())
                 components.set(CollisionComponent(listOf(wallColliderShape), colliderPhysMat))
             }
         )
-        cornerGroup.addChild(wallBEntity)
+        projectionRig.addChild(wallBEntity)
 
         val wallBFrame = trackEntity(
             ModelEntity(wallFrameMesh, obsidianFrameMat).apply {
                 setName("frame_wall_b")
-                components.set(TransformComponent(Vector3(WALL_DIST_M + 0.015f, centerY, 0f), qWallB, Vector3.ONE))
+                components.set(TransformComponent(Vector3(WALL_DIST_M + 0.015f, CENTER_Y, 0f), qWallB, Vector3.ONE))
             }
         )
-        cornerGroup.addChild(wallBFrame)
+        projectionRig.addChild(wallBFrame)
 
         // Recessed Obsidian Architectural Corner Joint (zero bright metallic center seam)
         val seamMesh = trackGlobal(MeshResource.createBox(Vector3(0.036f, WALL_FRAME_SIZE_M + 0.008f, 0.036f), 0.004f))
@@ -836,14 +937,14 @@ private class GallerySceneHolder {
                 setName("gallery_corner_seam")
                 components.set(
                     TransformComponent(
-                        Vector3(WALL_DIST_M + 0.014f, centerY, -WALL_DIST_M - 0.014f),
+                        Vector3(WALL_DIST_M + 0.014f, CENTER_Y, -WALL_DIST_M - 0.014f),
                         Quat.identity(),
                         Vector3.ONE
                     )
                 )
             }
         )
-        cornerGroup.addChild(seamColumn)
+        projectionRig.addChild(seamColumn)
 
         // 5. Nero Marquina Marble Plinth + Golden Lock Ring + Cardinal 0°/90° Brass Markers
         val plinthMesh = trackGlobal(MeshResource.createCylinder(0.040f, 0.365f))
@@ -856,7 +957,7 @@ private class GallerySceneHolder {
         cornerGroup.addChild(plinthEntity)
 
         // PICO createTorus(outerRingRadius, innerHoleRadius)
-        val lockRingMesh = trackGlobal(MeshResource.createTorus(0.378f, 0.360f))
+        val lockRingMesh = trackGlobal(MeshResource.createTorus(0.371f, 0.363f))
         val lockRingEntity = trackEntity(
             ModelEntity(lockRingMesh, ringMat).apply {
                 setName("gallery_lock_ring")
@@ -909,7 +1010,7 @@ private class GallerySceneHolder {
                 components.set(CollisionComponent(listOf(floorColliderShape), colliderPhysMat))
             }
         )
-        cornerGroup.addChild(floorEntity)
+        projectionRig.addChild(floorEntity)
         wallCEntity = floorEntity
 
         // 6. Architectural Mounted Spotlights + Stanchions + Cantilevered Arm for Overhead Lamp C
@@ -920,16 +1021,29 @@ private class GallerySceneHolder {
         val celadonLensMat = trackGlobal(UnlitMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(color4FromHex(0x9EF5EC)) })
         val lunarLensMat = trackGlobal(UnlitMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(color4FromHex(0xD2DFFC)) })
 
+        val line = trackGlobal(MeshResource.createBox(Vector3.ONE, 0f))
+        val dot = trackGlobal(MeshResource.createSphere(0.009f))
+        fun guide(mesh: MeshResource, material: UnlitMaterial) =
+            trackEntity(ModelEntity(mesh, material).apply {
+                components.set(TransformComponent(Vector3.ZERO, Quat.identity(), Vector3.ONE))
+                enabled = false
+            }).also { projectionRig.addChild(it) }
+        pathA = guide(line, amberLensMat)
+        pathB = guide(line, celadonLensMat)
+        markerA = guide(dot, amberLensMat)
+        markerB = guide(dot, celadonLensMat)
+        origin = guide(dot, lunarLensMat)
+
         val lampAPos = Vector3(0f, plinthY + 0.046f, 0.405f)
         val lampBPos = Vector3(-0.405f, plinthY + 0.046f, 0f)
-        val lampCPos = Vector3(0f, centerY + 0.375f, 0f)
+        val lampCPos = Vector3(0f, CENTER_Y + 0.375f, 0f)
 
         addSpotlightFixture(
-            parent = cornerGroup, name = "spotlight_a", pos = lampAPos,
+            parent = projectionRig, name = "spotlight_a", pos = lampAPos,
             rot = Rotation3.fromAxisAngleDeg(1f, 0f, 0f, 108f),
             bodyMesh = lampBodyMesh, bodyMat = brushedBrassMat, lensMesh = lensMesh, lensMat = amberLensMat
         )
-        cornerGroup.addChild(
+        projectionRig.addChild(
             trackEntity(
                 ModelEntity(stanchionMesh, brushedBrassMat).apply {
                     setName("stanchion_a")
@@ -939,11 +1053,11 @@ private class GallerySceneHolder {
         )
 
         addSpotlightFixture(
-            parent = cornerGroup, name = "spotlight_b", pos = lampBPos,
+            parent = projectionRig, name = "spotlight_b", pos = lampBPos,
             rot = Rotation3.fromAxisAngleDeg(0f, 0f, 1f, 108f),
             bodyMesh = lampBodyMesh, bodyMat = brushedBrassMat, lensMesh = lensMesh, lensMat = celadonLensMat
         )
-        cornerGroup.addChild(
+        projectionRig.addChild(
             trackEntity(
                 ModelEntity(stanchionMesh, brushedBrassMat).apply {
                     setName("stanchion_b")
@@ -953,7 +1067,7 @@ private class GallerySceneHolder {
         )
 
         lampCGroup = addSpotlightFixture(
-            parent = cornerGroup, name = "spotlight_c", pos = lampCPos,
+            parent = projectionRig, name = "spotlight_c", pos = lampCPos,
             rot = Rotation3.IDENTITY,
             bodyMesh = lampBodyMesh, bodyMat = brushedBrassMat, lensMesh = lensMesh, lensMat = lunarLensMat
         )
@@ -967,42 +1081,42 @@ private class GallerySceneHolder {
                 setName("spotlight_c_arm")
                 components.set(
                     TransformComponent(
-                        Vector3(WALL_DIST_M * 0.5f, centerY + 0.392f, -WALL_DIST_M * 0.5f),
+                        Vector3(WALL_DIST_M * 0.5f, CENTER_Y + 0.392f, -WALL_DIST_M * 0.5f),
                         Quat(armRot.x, armRot.y, armRot.z, armRot.w),
                         Vector3.ONE
                     )
                 )
             }
-        ).also { cornerGroup.addChild(it) }
+        ).also { projectionRig.addChild(it) }
 
         // 7. Semi-Transparent Volumetric Spotlight Cones (directed accurately from lamp lens -> wall center)
         val beamAMesh = trackGlobal(
             createBeamFrustumBetween(
                 start = Vector3(0f, plinthY + 0.055f, 0.385f),
-                end = Vector3(0f, centerY, -WALL_DIST_M + 0.02f),
+                end = Vector3(0f, CENTER_Y, -WALL_DIST_M + 0.02f),
                 rNear = 0.018f,
                 rFar = 0.255f
             )
         )
         beamAEntity = trackEntity(
             ModelEntity(beamAMesh, materialBank.beamAmberMaterial).apply { setName("beam_wall_a") }
-        ).also { cornerGroup.addChild(it) }
+        ).also { projectionRig.addChild(it) }
 
         val beamBMesh = trackGlobal(
             createBeamFrustumBetween(
                 start = Vector3(-0.385f, plinthY + 0.055f, 0f),
-                end = Vector3(WALL_DIST_M - 0.02f, centerY, 0f),
+                end = Vector3(WALL_DIST_M - 0.02f, CENTER_Y, 0f),
                 rNear = 0.018f,
                 rFar = 0.255f
             )
         )
         beamBEntity = trackEntity(
             ModelEntity(beamBMesh, materialBank.beamCeladonMaterial).apply { setName("beam_wall_b") }
-        ).also { cornerGroup.addChild(it) }
+        ).also { projectionRig.addChild(it) }
 
         val beamCMesh = trackGlobal(
             createBeamFrustumBetween(
-                start = Vector3(0f, centerY + 0.352f, 0f),
+                start = Vector3(0f, CENTER_Y + 0.352f, 0f),
                 end = Vector3(0f, plinthY + 0.032f, 0f),
                 rNear = 0.018f,
                 rFar = 0.215f
@@ -1010,7 +1124,7 @@ private class GallerySceneHolder {
         )
         beamCEntity = trackEntity(
             ModelEntity(beamCMesh, materialBank.beamLunarMaterial).apply { setName("beam_wall_c") }
-        ).also { cornerGroup.addChild(it) }
+        ).also { projectionRig.addChild(it) }
 
         // 8. Hero Sculpture with AO-baked Conformal Display Mesh + Procedural PBR Material
         val pivot = trackEntity(
@@ -1018,7 +1132,7 @@ private class GallerySceneHolder {
                 setName("sculpture_pivot")
                 components.set(
                     TransformComponent(
-                        Vector3(0f, centerY, 0f),
+                        Vector3(0f, CENTER_Y, 0f),
                         Quat.identity(),
                         Vector3(SCULPTURE_BASE_SIZE_M, SCULPTURE_BASE_SIZE_M, SCULPTURE_BASE_SIZE_M)
                     )
@@ -1108,10 +1222,12 @@ private class GallerySceneHolder {
         }
 
         // 4. Update golden Lock Ring glow, volumetric beams & Lamp C / Floor C visibility
-        val isLockedGlow = state.alignment.isLocked || state.alignment.isSwapped90Locked
+        projectionRig.enabled = !state.sculptureOnly
+        plaqueEntity?.enabled = !state.sculptureOnly
+        val isLockedGlow = !state.sculptureOnly && (state.alignment.isLocked || state.alignment.isSwapped90Locked)
         if (isLockedGlow != lastLockRingState) {
             lockRingMat?.setEmissiveColor(
-                if (isLockedGlow) Color4(0.54f, 0.40f, 0.14f, 1.0f) else Color4(0.05f, 0.04f, 0.02f, 1.0f)
+                if (isLockedGlow) Color4(0.34f, 0.19f, 0.056f, 1.0f) else Color4(0.05f, 0.04f, 0.02f, 1.0f)
             )
             materialBank.beamAmberMaterial.setOpacity(if (isLockedGlow) 0.62f else 0.44f)
             materialBank.beamCeladonMaterial.setOpacity(if (isLockedGlow) 0.58f else 0.42f)
@@ -1126,6 +1242,54 @@ private class GallerySceneHolder {
         beamBEntity?.enabled = state.lightBEnabled
         beamCEntity?.enabled = state.lightCEnabled
 
+        if (state.showLightPaths || origin.selfEnabled) {
+            val p = if (state.showLightPaths) state.solved.tracePoint(rot) else null
+            val x = (p?.get(0) ?: 0f) * sculptureWorldSize
+            val y = (p?.get(1) ?: 0f) * sculptureWorldSize
+            val z = (p?.get(2) ?: 0f) * sculptureWorldSize
+            val extent = WALL_CURTAIN_SIZE_M / 2f
+            val visible = p != null && abs(y) < extent
+            val a = visible && state.lightAEnabled && abs(x) < extent && z > -WALL_DIST_M
+            val b = visible && state.lightBEnabled && abs(z) < extent && x < WALL_DIST_M
+            origin.enabled = a || b
+            pathA.enabled = a
+            markerA.enabled = a
+            pathB.enabled = b
+            markerB.enabled = b
+            val h = CENTER_Y + y
+            fun ModelEntity.place(at: Vector3, scale: Vector3 = Vector3.ONE) {
+                components.get(TransformComponent::class.java)?.apply {
+                    setPosition(at)
+                    setScaleVector(scale)
+                }
+            }
+            val radius = sculptureWorldSize / state.solved.volume.size * 0.65f / 0.009f
+            origin.place(Vector3(x, h, z), Vector3(radius, radius, radius))
+            if (a) {
+                pathA.place(Vector3(x, h, (z - WALL_DIST_M) / 2), Vector3(0.003f, 0.003f, WALL_DIST_M + z))
+                markerA.place(Vector3(x, h, -WALL_DIST_M + 0.003f))
+            }
+            if (b) {
+                pathB.place(Vector3((x + WALL_DIST_M) / 2, h, z), Vector3(WALL_DIST_M - x, 0.003f, 0.003f))
+                markerB.place(Vector3(WALL_DIST_M - 0.003f, h, z))
+            }
+        }
+        if (!state.sculptureOnly) shadowFrames.trySend(state to interactive)
+    }
+
+    // Keep pose changes immediate. Only one worker owns the shared projection buffers.
+    suspend fun processShadows() {
+        for ((state, interactive) in shadowFrames) {
+            if (initialized) updateShadows(state, interactive)
+        }
+    }
+
+    private suspend fun updateShadows(state: ShadowSculptUiState, interactive: Boolean) {
+        val rot = state.rotation
+        val sculptureWorldSize = SCULPTURE_BASE_SIZE_M * state.sculptureScale
+        val isLockedGlow = state.alignment.isLocked || state.alignment.isSwapped90Locked
+        val showFloorC = state.lightCEnabled || state.triAxisEnabled
+
         // 5. Cache target silhouette outlines once per sculptureRevision for 3D Puzzle Ghost Overlay
         if (cachedOutlineRev != state.sculptureRevision) {
             cachedOutlineRev = state.sculptureRevision
@@ -1138,7 +1302,7 @@ private class GallerySceneHolder {
         val nowMs = SystemClock.uptimeMillis()
         if (interactive && nowMs - lastFastUploadMs < 24L) return
 
-        val showGhost = state.mode == AppMode.PUZZLE && state.showTargetHints && !isLockedGlow
+        val showGhost = !state.proofOpen && state.mode == AppMode.PUZZLE && state.showTargetHints && !isLockedGlow
         val wallALocked = state.alignment.wallAMatchA >= 0.90f || state.alignment.isSwapped90Locked
         val wallBLocked = state.alignment.wallBMatchB >= 0.90f || state.alignment.isSwapped90Locked
         val wallCLocked = (state.alignment.wallCMatchC ?: 0f) >= 0.90f
@@ -1147,13 +1311,14 @@ private class GallerySceneHolder {
         val pitchQ = (state.pitchDeg * 4f).roundToInt().toLong() and 0xFFFFL
         val rollQ = (state.rollDeg * 4f).roundToInt().toLong() and 0xFFFFL
         val scaleQ = (state.sculptureScale * 100f).roundToInt().toLong() and 0xFFFL
-        val poseKey = (state.sculptureRevision shl 44) xor (yawQ shl 28) xor (pitchQ shl 12) xor (rollQ shl 4) xor scaleQ
+        val poseKey = (yawQ shl 43) or (pitchQ shl 27) or (rollQ shl 11) or (scaleQ shl 3)
 
         val sigA = poseKey xor (if (state.lightAEnabled) 1L else 0L) xor (if (wallALocked) 2L else 0L) xor (if (showGhost) 4L else 0L)
         val sigB = poseKey xor (if (state.lightBEnabled) 1L else 0L) xor (if (wallBLocked) 2L else 0L) xor (if (showGhost) 4L else 0L)
         val sigC = poseKey xor (if (state.lightCEnabled) 1L else 0L) xor (if (wallCLocked) 2L else 0L) xor (if (showGhost) 4L else 0L)
         val sigs = longArrayOf(sigA, sigB, sigC)
-        val occHashes = longArrayOf(sigA, sigB, sigC)
+        val convergence = if (state.proofOpen) state.printSizeMm / (10f * state.lampDistanceCm) else 0f
+        val occHashes = LongArray(3) { (state.sculptureRevision shl 32) or convergence.toRawBits().toLong() }
         val activeMask = if (showFloorC) 7 else 3
 
         val dirtyMask = dirtyTracker.dirtyMask(sigs, occHashes, interactive = interactive, activeMask = activeMask)
@@ -1177,6 +1342,8 @@ private class GallerySceneHolder {
                     sampler = materialBank.clampLinearSampler,
                     gridSize = gridN,
                     surfaceVoxels = surface,
+                    surfaceMesh = if (state.proofOpen || (!interactive && state.polished)) state.printMesh else null,
+                    convergence = convergence,
                     rotation = rot,
                     curtainHalfExtent = wallHalfExtent,
                     lockedHalo = wallALocked,
@@ -1184,7 +1351,7 @@ private class GallerySceneHolder {
                     interactive = interactive,
                     targetGhostOutline = if (showGhost) outlineA else null,
                     targetGhostFill = if (!interactive && showGhost) state.faceA else null
-                )
+                ) ?: return@let
                 dirtyTracker.markRendered(ProjectionWall.WALL_A_AMBER, sigA, occHashes[0], interactive)
                 totalRenderNs += rNs; totalUploadNs += uNs; wallCount++
             }
@@ -1196,6 +1363,8 @@ private class GallerySceneHolder {
                     sampler = materialBank.clampLinearSampler,
                     gridSize = gridN,
                     surfaceVoxels = surface,
+                    surfaceMesh = if (state.proofOpen || (!interactive && state.polished)) state.printMesh else null,
+                    convergence = convergence,
                     rotation = rot,
                     curtainHalfExtent = wallHalfExtent,
                     lockedHalo = wallBLocked,
@@ -1203,7 +1372,7 @@ private class GallerySceneHolder {
                     interactive = interactive,
                     targetGhostOutline = if (showGhost) outlineB else null,
                     targetGhostFill = if (!interactive && showGhost) state.faceB else null
-                )
+                ) ?: return@let
                 dirtyTracker.markRendered(ProjectionWall.WALL_B_CELADON, sigB, occHashes[1], interactive)
                 totalRenderNs += rNs; totalUploadNs += uNs; wallCount++
             }
@@ -1215,6 +1384,8 @@ private class GallerySceneHolder {
                     sampler = materialBank.clampLinearSampler,
                     gridSize = gridN,
                     surfaceVoxels = surface,
+                    surfaceMesh = if (!interactive && state.polished) state.displayMesh else null,
+                    convergence = 0f,
                     rotation = rot,
                     curtainHalfExtent = floorHalfExtent,
                     lockedHalo = wallCLocked,
@@ -1222,7 +1393,7 @@ private class GallerySceneHolder {
                     interactive = interactive,
                     targetGhostOutline = if (showGhost) outlineC else null,
                     targetGhostFill = if (!interactive && showGhost) state.faceC else null
-                )
+                ) ?: return@let
                 dirtyTracker.markRendered(ProjectionWall.WALL_C_LUNAR, sigC, occHashes[2], interactive)
                 totalRenderNs += rNs; totalUploadNs += uNs; wallCount++
             }
@@ -1244,6 +1415,7 @@ private class GallerySceneHolder {
     }
 
     fun releaseAll() {
+        shadowFrames.close()
         runCatching { plaqueEntity?.removeFromParent() }
         plaqueEntity = null
         ownedEntities.asReversed().forEach { entity -> runCatching { entity.removeFromParent() } }
@@ -1501,11 +1673,13 @@ private class DualTierWallChannel(
     private var activeTexture: TextureResource? = null
     private var retiringTexture: TextureResource? = null
 
-    fun renderAndApply(
+    suspend fun renderAndApply(
         targetMaterial: UnlitMaterial,
         sampler: MaterialTextureSampler,
         gridSize: Int,
         surfaceVoxels: IntArray,
+        surfaceMesh: VoxelMesh?,
+        convergence: Float,
         rotation: Rotation3,
         curtainHalfExtent: Float,
         lockedHalo: Boolean,
@@ -1513,7 +1687,7 @@ private class DualTierWallChannel(
         interactive: Boolean,
         targetGhostOutline: SilhouetteGrid?,
         targetGhostFill: SilhouetteGrid?
-    ): Pair<Long, Long> {
+    ): Pair<Long, Long>? {
         val res = if (interactive) SHADOW_RES_FAST else SHADOW_RES_HQ
         val pxBuf = if (interactive) scratch.fastPixels else scratch.hqPixels
         val occBuf = if (interactive) scratch.fastOcc else scratch.hqOcc
@@ -1521,38 +1695,48 @@ private class DualTierWallChannel(
         val bmp = if (interactive) fastBitmap else hqBitmap
 
         val t0 = System.nanoTime()
-        SoftShadowProjector.renderWallShadow(
-            gridSize = gridSize,
-            surfaceVoxels = surfaceVoxels,
-            rotation = rotation,
-            wall = wall,
-            resolution = res,
-            blurPasses = if (interactive) 1 else 2,
-            lockedHalo = lockedHalo,
-            lightEnabled = lightEnabled,
-            curtainHalfExtent = curtainHalfExtent,
-            reusableArgb = pxBuf,
-            reusableOcc = occBuf,
-            reusableBlurTmp = blurBuf,
-            subpixelAa = !interactive,
-            depthGradedPenumbra = !interactive,
-            targetGhostOutline = targetGhostOutline,
-            targetGhostFill = targetGhostFill,
-            lockRimGlow = !interactive && lockedHalo
-        )
-        val t1 = System.nanoTime()
-
-        bmp.setPixels(pxBuf, 0, res, 0, 0, res, res)
-        var newTex: TextureResource? = null
+        var t1 = t0
+        var pending: TextureResource? = null
         try {
-            newTex = TextureResource.create(bmp, texOption)
-            targetMaterial.setBaseColorTextureParameter(MaterialTextureParameter(newTex, sampler, 0))
+            withContext(Dispatchers.Default) {
+                SoftShadowProjector.renderWallShadow(
+                    gridSize = gridSize,
+                    surfaceVoxels = surfaceVoxels,
+                    rotation = rotation,
+                    wall = wall,
+                    resolution = res,
+                    blurPasses = if (interactive) 1 else 2,
+                    lockedHalo = lockedHalo,
+                    lightEnabled = lightEnabled,
+                    curtainHalfExtent = curtainHalfExtent,
+                    reusableArgb = pxBuf,
+                    reusableOcc = occBuf,
+                    reusableBlurTmp = blurBuf,
+                    subpixelAa = !interactive,
+                    depthGradedPenumbra = !interactive && surfaceMesh == null,
+                    surfaceMesh = surfaceMesh,
+                    convergence = convergence,
+                    targetGhostOutline = targetGhostOutline,
+                    targetGhostFill = targetGhostFill,
+                    lockRimGlow = !interactive && lockedHalo
+                )
+                t1 = System.nanoTime()
+                bmp.setPixels(pxBuf, 0, res, 0, 0, res, res)
+                pending = TextureResource.create(bmp, texOption)
+            }
+            val texture = checkNotNull(pending)
+            targetMaterial.setBaseColorTextureParameter(MaterialTextureParameter(texture, sampler, 0))
             retiringTexture?.let { old -> if (old.valid) runCatching { old.close() } }
             retiringTexture = activeTexture
-            activeTexture = newTex
-        } catch (t: Throwable) {
-            newTex?.let { if (it.valid) runCatching { it.close() } }
-            Log.e(TAG_SHADOW, "DualTierWallChannel(${wall.name}, $res) update failed: ${t.message}", t)
+            activeTexture = texture
+            pending = null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG_SHADOW, "DualTierWallChannel(${wall.name}, $res) update failed: ${e.message}", e)
+            return null
+        } finally {
+            pending?.let { runCatching { it.close() } }
         }
         val t2 = System.nanoTime()
         return (t1 - t0) to (t2 - t1)
@@ -1563,7 +1747,6 @@ private class DualTierWallChannel(
         activeTexture?.let { if (it.valid) runCatching { it.close() } }
         retiringTexture = null
         activeTexture = null
-        if (!fastBitmap.isRecycled) fastBitmap.recycle()
-        if (!hqBitmap.isRecycled) hqBitmap.recycle()
+        // The last cancelled texture upload may still be reading its bitmap. Let GC release it.
     }
 }

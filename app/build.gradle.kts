@@ -12,8 +12,8 @@ android {
         applicationId = "com.bykite.shadowsculpt"
         minSdk = 35
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 7
+        versionName = "2.0.0"
 
         vectorDrawables { useSupportLibrary = true }
         ndk { abiFilters.add("arm64-v8a") }

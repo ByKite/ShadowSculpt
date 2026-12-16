@@ -1014,4 +1014,58 @@ class ShadowCoreTest {
         val b = argb and 0xFF
         return (r * 299 + g * 587 + b * 114) / 1000
     }
+
+    @Test
+    fun ribbonFollowsTheDrawingAndShiftsWeightBelowTheWaist() {
+        fun sample(dx: Int, dy: Int): VoxelVolume {
+            val ink = SilhouetteGrid.fromFunction(24) { x,y -> x-dx in 3..18 && y-dy in 2..19 }
+            val v = VisualHullSolver.solve(ink, ink, followRibbon = true).volume
+            assertEquals(ink, v.projectA())
+            assertEquals(ink, v.projectB())
+            return v
+        }
+        val v = sample(0,0)
+        val shifted = sample(2,3)
+        val area = IntArray(18)
+        val tilt = FloatArray(18)
+        val sx = FloatArray(18)
+        val sz = FloatArray(18)
+        var moment = 0f
+        for (y in 2..19) for (z in 3..18) for (x in 3..18) {
+            assertEquals(v.get(x,y,z), shifted.get(x+2,y+3,z+2))
+            if (!v.get(x,y,z)) continue
+            area[y-2]++
+            moment += y-10.5f
+            sx[y-2] += x-10.5f
+            sz[y-2] += z-10.5f
+            tilt[y-2] += (x-10.5f)*(x-10.5f) - (z-10.5f)*(z-10.5f)
+        }
+        // Compare centred second moments so a lateral translation cannot fake a twist.
+        for (i in area.indices) tilt[i] -= (sx[i]*sx[i]-sz[i]*sz[i])/area[i]
+        println("sections=${area.toList()} tilt=${tilt.toList()} offset=${moment/v.voxelCount()}")
+        assertTrue(moment/v.voxelCount() < -0.3f)
+        assertTrue(area[10] < minOf(area[6], area[13]))
+        assertTrue(tilt[3]*tilt[14] < 0f)
+        assertTrue(area.min() < area.max()*0.75f)
+    }
+
+    @Test
+    fun ribbonKeepsAnOpenArchAndAsymmetricSecondShadow() {
+        val arch = SilhouetteGrid.fromFunction(24) { x,y ->
+            val r2 = (x-11)*(x-11)+(y-11)*(y-11)
+            y in 3..20 && if (y <= 11) abs(x-11) in 5..9 else r2 in 25..81
+        }
+        val leaf = SilhouetteGrid.fromFunction(24) { x,y ->
+            val h = (y-11.5f)/9
+            y in 3..20 && abs(x-11.5f-3*h) <= 8*(1-h*h)+1
+        }
+        val solved = VisualHullSolver.solve(arch, leaf, followRibbon = true)
+        val mesh = PolishedSurface.build(solved, flow = true)
+        val a = PrintLight.measure(mesh, arch, false, 80, 200)
+        val b = PrintLight.measure(mesh, leaf, true, 80, 200)
+        assertEquals(0, a.mask[a.side/2*a.side+a.side/2].toInt())
+        assertTrue("arch=${a.iou} leaf=${b.iou}", minOf(a.iou,b.iou) > 0.92f)
+        val bytes = StlExporter.toBinaryStl(mesh)
+        assertTrue(StlExporter.validateBinaryStl(bytes).canExport)
+    }
 }

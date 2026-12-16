@@ -95,6 +95,37 @@ data class SilhouetteGrid(
     fun eroded4() = fromFunction(size) { u, v -> get(u, v) && surrounded(u, v) }
 
     /** Close pinholes, then open isolated specks with the same cross-shaped brush. */
+    /** Only fill pixels unreachable from the border, keeping diagonal pen strokes sealed. */
+    fun fillEnclosed(): SilhouetteGrid {
+        val outside = BooleanArray(bits.size)
+        val queue = IntArray(bits.size)
+        var head = 0
+        var tail = 0
+        fun visit(x: Int, y: Int) {
+            if (x !in 0 until size || y !in 0 until size) return
+            val i = y * size + x
+            if (bits[i] || outside[i]) return
+            outside[i] = true
+            queue[tail++] = i
+        }
+        for (i in 0 until size) {
+            visit(i, 0)
+            visit(i, size - 1)
+            visit(0, i)
+            visit(size - 1, i)
+        }
+        while (head < tail) {
+            val i = queue[head++]
+            val x = i % size
+            val y = i / size
+            visit(x - 1, y)
+            visit(x + 1, y)
+            visit(x, y - 1)
+            visit(x, y + 1)
+        }
+        return SilhouetteGrid(size, BooleanArray(bits.size) { !outside[it] })
+    }
+
     fun morphSmooth() = dilated4().eroded4().eroded4().dilated4()
 
     fun rotated90CW() = fromFunction(size) { u, v -> get(size - 1 - v, u) }

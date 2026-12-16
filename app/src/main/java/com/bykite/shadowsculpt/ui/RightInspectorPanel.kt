@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,6 +22,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,9 +41,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bykite.shadowsculpt.shadowcore.CarvingMode
-import com.bykite.shadowsculpt.shadowcore.PresetCatalog
 import com.bykite.shadowsculpt.shadowcore.SilhouetteGrid
 import com.bykite.shadowsculpt.state.AppMode
+import com.bykite.shadowsculpt.state.SurfaceFinish
+import com.bykite.shadowsculpt.state.DuetStep
 import com.bykite.shadowsculpt.state.GalleryMaterialPreset
 import com.bykite.shadowsculpt.state.ShadowSculptStore
 import com.bykite.shadowsculpt.state.ShadowSculptUiState
@@ -55,26 +61,68 @@ import java.util.Locale
 @Composable
 fun RightInspectorPanel() {
     val state by ShadowSculptStore.state.collectAsState()
-    val context = LocalContext.current
+    val context = LocalContext.current.applicationContext
+    val scope = rememberCoroutineScope()
+    var exporting by remember { mutableStateOf(false) }
+
+    fun export(write: () -> Unit) {
+        exporting = true
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) { write() }
+            } finally {
+                exporting = false
+            }
+        }
+    }
 
     GalleryPanelScaffold(modifier = Modifier.fillMaxSize()) {
+        if (state.duet == DuetStep.GOLD || state.duet == DuetStep.JADE) {
+            DuetCompanion(state)
+            return@GalleryPanelScaffold
+        }
+        val scroll = rememberScrollState()
+        androidx.compose.runtime.LaunchedEffect(state.proofOpen, state.mode) { scroll.scrollTo(0) }
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(scroll),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            if (state.mode == AppMode.WORKSHOP) {
-                WorkshopFaceBCContent(state)
-            } else {
-                PuzzleCuratorControls(state)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (state.duet == null) {
+                    GalleryActionButton(if (state.proofOpen) "返回编辑" else "打印前试光",
+                        GalleryPalette.ChampagneGold, true, semanticId = "proof_toggle", modifier = Modifier.weight(1f)) {
+                        ShadowSculptStore.showProof(!state.proofOpen)
+                    }
+                } else {
+                    Text("双影试光", color = GalleryPalette.ChampagneGold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                }
+                SurfaceFinish.entries.forEach { finish ->
+                    GalleryPillButton(finish.label, state.finish == finish,
+                        enabled = !state.pendingInk, semanticId = "surface_${finish.name.lowercase()}") {
+                        ShadowSculptStore.setSurface(finish)
+                    }
+                }
+            }
+            // Keep the B canvas stationary while a stroke temporarily breaks compatibility.
+            if (!state.triAxisEnabled && state.finish == SurfaceFinish.FLOW &&
+                state.carvingMode == CarvingMode.SCULPTED && !state.magicTourActive) EditionShelf(state)
+            when {
+                state.proofOpen || state.duet != null -> PrintProof(state)
+                state.mode == AppMode.WORKSHOP -> WorkshopFaceBCContent(state)
+                else -> PuzzleCuratorControls(state)
             }
 
             // Two-Tier Compact Museum Export Deck & Expandable Telemetry Drawer
             CompactMuseumExportCard(
                 state = state,
-                onExportStl = { ShadowSculptStore.exportBinaryStl(context) },
-                onExportJson = { ShadowSculptStore.exportBlueprintJson(context) },
+                exporting = exporting,
+                onExportStl = { export { ShadowSculptStore.exportBinaryStl(context, state, downloads = true) } },
+                onSaveArtwork = {
+                    if (state.duet == DuetStep.REVEAL) export { ShadowSculptStore.exportDuetCard(context, state) }
+                    else ShadowSculptStore.exportBlueprintJson(context)
+                },
                 onImportJson = { ShadowSculptStore.importLatestBlueprintJson(context) }
             )
         }
@@ -142,7 +190,7 @@ private fun PuzzleCuratorControls(state: ShadowSculptUiState) {
             .padding(9.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Text(text = "雕塑馆藏材质（4 套程序化 PBR 质感）", color = GalleryPalette.MutedStoneText, fontSize = 11.sp)
+        Text(text = "材质 · 转动雕塑观察高光", color = GalleryPalette.MutedStoneText, fontSize = 11.sp)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -193,7 +241,7 @@ private fun PuzzleCuratorControls(state: ShadowSculptUiState) {
             .padding(9.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Text(text = "冗余体素雕刻策略（100% 投影等价）", color = GalleryPalette.MutedStoneText, fontSize = 11.sp)
+        Text(text = "雕刻方式 · 选择美术馆雕琢与流线可比较造型", color = GalleryPalette.MutedStoneText, fontSize = 11.sp)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -319,6 +367,7 @@ private fun WorkshopFaceBCContent(state: ShadowSculptUiState) {
 
     val editingC = state.rightFaceTab == WorkshopFaceTab.FACE_C && state.triAxisEnabled
     val activeFaceChar = if (editingC) 'C' else 'B'
+    var guide by remember(activeFaceChar) { mutableStateOf<SilhouetteGrid?>(null) }
     val activeGrid = if (editingC) (state.faceC ?: SilhouetteGrid.empty(24)) else state.faceB
     val activeColor = if (editingC) GalleryPalette.LunarSilver else GalleryPalette.CeladonJade
     val conflictRows = if (editingC) emptySet() else state.solved.compatibility.bOnlyRows.toSet()
@@ -372,6 +421,7 @@ private fun WorkshopFaceBCContent(state: ShadowSculptUiState) {
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         InteractiveSilhouetteCanvas(
             grid = activeGrid,
+            guide = guide, flow = state.finish == SurfaceFinish.FLOW,
             fillColor = activeColor,
             conflictRowsBottomUp = conflictRows,
             mirrorX = state.workshopMirrorX,
@@ -403,6 +453,12 @@ private fun WorkshopFaceBCContent(state: ShadowSculptUiState) {
             selected = false,
             accent = activeColor,
             onClick = { ShadowSculptStore.centerFace(activeFaceChar) }
+        )
+        GalleryPillButton(
+            label = "填色",
+            selected = false,
+            semanticId = "fill_bc",
+            onClick = { ShadowSculptStore.fillFace(activeFaceChar) }
         )
         GalleryPillButton(
             label = "润色",
@@ -455,17 +511,7 @@ private fun WorkshopFaceBCContent(state: ShadowSculptUiState) {
     }
 
     // Stamp Shelf for Face B / C + Carving Mode Switcher
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        items(PresetCatalog.workshopStamps, key = { "${activeFaceChar}_${it.id}" }) { stamp ->
-            GalleryPillButton(
-                label = stamp.label,
-                selected = false,
-                accent = activeColor,
-                semanticId = "stamp_${activeFaceChar.lowercaseChar()}_${stamp.id}",
-                onClick = { ShadowSculptStore.applyStamp(activeFaceChar, stamp.grid, stamp.label) }
-            )
-        }
-    }
+    StampShelf(activeFaceChar, activeGrid, activeColor, guide) { guide = it }
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -486,13 +532,14 @@ private fun WorkshopFaceBCContent(state: ShadowSculptUiState) {
 @Composable
 private fun CompactMuseumExportCard(
     state: ShadowSculptUiState,
+    exporting: Boolean,
     onExportStl: () -> Unit,
-    onExportJson: () -> Unit,
+    onSaveArtwork: () -> Unit,
     onImportJson: () -> Unit
 ) {
     val m = state.solved.metrics
     val expanded = state.topologyDrawerExpanded
-    val sealOk = m.isWatertightManifold && m.componentCount == 1
+    val sealOk = !state.pendingInk && m.isPrintableSingleBody && !state.printMesh.isEmpty
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -516,7 +563,7 @@ private fun CompactMuseumExportCard(
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text(
-                    text = if (sealOk) "✦ 闭水流形 · 单壳0缺陷" else "⚠ ${m.componentCount}块 / ${m.nonManifoldEdgeCount}异边",
+                    text = if (state.pendingInk) "正在生成雕塑…" else if (sealOk) "单体 · 导出时校验闭水" else "⚠ ${m.componentCount}块 / ${m.nonManifoldEdgeCount}异边",
                     color = if (sealOk) GalleryPalette.EmeraldValid else GalleryPalette.TerracottaAlert,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
@@ -524,13 +571,7 @@ private fun CompactMuseumExportCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = String.format(
-                        Locale.US,
-                        "共形降面 -%.1f%% · %d△ · 重雕 %.1fms",
-                        m.meshReductionRatio * 100f,
-                        m.greedyTriangleCount,
-                        m.solveTimeMs + m.meshTimeMs
-                    ),
+                    text = "${state.finish.label} · ${state.printMesh.triangleCount}△ · 设计边长 ${state.printSizeMm} mm",
                     color = GalleryPalette.MutedStoneText,
                     fontSize = 11.sp,
                     maxLines = 1,
@@ -551,7 +592,8 @@ private fun CompactMuseumExportCard(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             GalleryActionButton(
-                label = "导出 3D 打印 .STL",
+                label = if (exporting) "处理中…" else "导出打印 STL",
+                enabled = sealOk && !exporting,
                 accent = GalleryPalette.ChampagneGold,
                 filled = true,
                 semanticId = "export_stl_btn",
@@ -559,14 +601,15 @@ private fun CompactMuseumExportCard(
                 onClick = onExportStl
             )
             GalleryActionButton(
-                label = "导出蓝图",
+                label = if (state.duet != null) "保存纪念卡" else "导出蓝图",
+                enabled = !exporting,
                 accent = GalleryPalette.CeladonJade,
                 filled = false,
-                semanticId = "export_json_btn",
+                semanticId = if (state.duet != null) "duet_card" else "export_json_btn",
                 modifier = Modifier.weight(if (state.mode == AppMode.WORKSHOP) 0.72f else 0.9f),
-                onClick = onExportJson
+                onClick = onSaveArtwork
             )
-            if (state.mode == AppMode.WORKSHOP) {
+            if (state.mode == AppMode.WORKSHOP && state.duet == null) {
                 GalleryActionButton(
                     label = "载入蓝图",
                     accent = GalleryPalette.LunarSilver,
@@ -580,8 +623,8 @@ private fun CompactMuseumExportCard(
 
         state.lastExportMessage?.let { msg ->
             Text(
-                text = "✓ $msg",
-                color = GalleryPalette.EmeraldValid,
+                text = msg,
+                color = if (msg.startsWith("未导出")) GalleryPalette.TerracottaAlert else GalleryPalette.AlabasterText,
                 fontSize = 11.sp,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
@@ -593,14 +636,14 @@ private fun CompactMuseumExportCard(
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     MetricTile(
-                        title = "2-流形单实体",
-                        value = if (sealOk) "单壳闭水 · 0缺陷" else "${m.componentCount}块 / ${m.nonManifoldEdgeCount}异边",
+                        title = "体素原稿 · 单实体",
+                        value = if (sealOk) "单体 · 拓扑通过" else "${m.componentCount}块 / ${m.nonManifoldEdgeCount}异边",
                         sub = if (m.externalBridgeVoxelCount > 0) "6邻域面桥接 +${m.externalBridgeVoxelCount}" else "6邻域单连通 · 0捏合边",
                         accent = if (sealOk) GalleryPalette.EmeraldValid else GalleryPalette.TerracottaAlert,
                         modifier = Modifier.weight(1f)
                     )
                     MetricTile(
-                        title = "共形 Greedy 降面",
+                        title = "原切面 · 共形降面",
                         value = String.format(Locale.US, "-%.1f%%", m.meshReductionRatio * 100f),
                         sub = "${m.greedyTriangleCount}△ / 原 ${m.naiveTriangleCount}△",
                         accent = GalleryPalette.CeladonJade,
@@ -613,7 +656,7 @@ private fun CompactMuseumExportCard(
                         m.exactMatchRatioC?.let { append(" · C ${(it * 100).toInt()}%") }
                     }
                     MetricTile(
-                        title = "正交投影保真",
+                        title = "体素原稿 · 正交投影",
                         value = fidelityStr,
                         sub = "体素 ${m.voxelCount} (雕除 ${(m.carvedRatio * 100).toInt()}%)",
                         accent = GalleryPalette.ChampagneGold,

@@ -177,7 +177,7 @@ def main() -> int:
     lines = [
         "# Independent Binary STL Topology Verification Report",
         "",
-        "Parsed directly from raw `.stl` binary files pulled from `emulator-5554` (`/storage/emulated/0/Android/data/com.bykite.shadowsculpt/files/exports/stl/`) using an independent Python half-edge verifier (`scripts/verify_exported_stls.py`).",
+        "Parsed directly from raw `.stl` binary files in the supplied directory using an independent Python half-edge verifier (`scripts/verify_exported_stls.py`).",
         "",
         f"- **Overall Verdict**: **{'PASS (100% Watertight 2-Manifold)' if all_ok else 'FAIL'}** ({sum(r['watertight_2manifold'] for r in results)}/{len(results)} files passed)",
         "- **Scope Note**: Geometry & half-edge watertight topology verified independently on exported Binary STL files; physical 3D printer slicing/printing not yet performed.",

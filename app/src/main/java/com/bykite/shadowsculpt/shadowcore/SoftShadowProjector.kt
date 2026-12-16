@@ -92,8 +92,8 @@ enum class ProjectionWall(
     WALL_A_AMBER(
         displayNameZh = "暖金光幕 · A 面",
         spotlightCenterRgb = 0xFBF0D9,
-        spotlightMidRgb = 0xC69A61,
-        wallEdgeRgb = 0x221B15,
+        spotlightMidRgb = 0xC07940,
+        wallEdgeRgb = 0x130E17,
         shadowUmbraRgb = 0x15141B
     ),
 
@@ -101,8 +101,8 @@ enum class ProjectionWall(
     WALL_B_CELADON(
         displayNameZh = "青瓷光幕 · B 面",
         spotlightCenterRgb = 0xDDF7F3,
-        spotlightMidRgb = 0x62A8A3,
-        wallEdgeRgb = 0x132225,
+        spotlightMidRgb = 0x318F95,
+        wallEdgeRgb = 0x081321,
         shadowUmbraRgb = 0x131720
     ),
 
@@ -160,7 +160,7 @@ class WallSpotlightLut private constructor(wall: ProjectionWall, n: Int) {
         for (y in 0 until n) for (x in 0 until n) {
             val dx = x * 2f / n - 1f
             val dy = y * 2f / n - 1f
-            val t = (1f - sqrt(dx * dx + dy * dy) * 0.88f).coerceIn(0f, 1f)
+            val t = (1f - sqrt(dx * dx * 0.78f + dy * dy * 1.25f) * 0.98f).coerceIn(0f, 1f)
             val beam = t * t * (3f - 2f * t)
             val rgb = if (beam >= 0.45f) {
                 mixRgb(wall.spotlightMidRgb, wall.spotlightCenterRgb, ((beam - 0.45f) * 256f / 0.55f).toInt())
@@ -278,7 +278,9 @@ object SoftShadowProjector {
         depthGradedPenumbra: Boolean = false,
         targetGhostOutline: SilhouetteGrid? = null,
         targetGhostFill: SilhouetteGrid? = null,
-        lockRimGlow: Boolean = false
+        lockRimGlow: Boolean = false,
+        surfaceMesh: VoxelMesh? = null,
+        convergence: Float = 0f
     ): ShadowImageBuffer {
         require(resolution in 1..4096)
         val totalPixels = resolution * resolution
@@ -384,7 +386,9 @@ object SoftShadowProjector {
             }
         }
 
-        for (packed in surfaceVoxels) {
+        if (surfaceMesh != null) {
+            PrintLight.raster(surfaceMesh, wall, rotation, convergence, resolution, worldToPx, occ)
+        } else for (packed in surfaceVoxels) {
             val vx = (VoxelVolume.unpackX(packed) + 0.5f) * invN - 0.5f
             val vy = (VoxelVolume.unpackY(packed) + 0.5f) * invN - 0.5f
             val vz = (VoxelVolume.unpackZ(packed) + 0.5f) * invN - 0.5f
@@ -436,7 +440,7 @@ object SoftShadowProjector {
         }
 
         val lut = WallSpotlightLut.get(wall, resolution)
-        val frameWidth = max(2, resolution / 32) + 2
+        val frameWidth = max(2, resolution / 90)
         val outlineLitInk = when (wall) {
             ProjectionWall.WALL_A_AMBER -> 0x6E3208
             ProjectionWall.WALL_B_CELADON -> 0x064D49
@@ -472,11 +476,11 @@ object SoftShadowProjector {
                 }
             }
             if (lockedHalo && lockRimGlow) {
-                rgb = mixRgb(rgb, 0xfff1bc, (raw * (1f - raw) * 800f).toInt())
+                rgb = mixRgb(rgb, outlineShadowGlow, (raw * (1f - raw) * 610f).toInt())
             }
             val edge = lut.borderDistance[i]
             if (lockedHalo && edge < frameWidth) {
-                rgb = mixRgb(rgb, 0xf8cc6c, 225 * (frameWidth - edge) / frameWidth)
+                rgb = mixRgb(rgb, wall.spotlightMidRgb, 218 * (frameWidth - edge) / frameWidth)
             } else if (edge < 2) rgb = mixRgb(rgb, 0, 90)
             pixels[i] = (0xff shl 24) or rgb
         }

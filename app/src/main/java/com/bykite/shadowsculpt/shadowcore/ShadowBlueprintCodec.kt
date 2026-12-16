@@ -20,7 +20,8 @@ data class ShadowBlueprint(
     val faceC: SilhouetteGrid? = null,
     val scrambleYawDeg: Float = 38f,
     val scramblePitchDeg: Float = 22f,
-    val scrambleRollDeg: Float = 0f
+    val scrambleRollDeg: Float = 0f,
+    val pose: RibbonPose = RibbonPose.RISE
 ) {
     val isTriAxis: Boolean get() = faceC != null
 
@@ -39,6 +40,7 @@ object ShadowBlueprintCodec {
         append("  \"subtitle\": \"").append(escape(blueprint.subtitle)).append("\",\n")
         append("  \"gridSize\": ").append(blueprint.gridSize).append(",\n")
         append("  \"carvingMode\": \"").append(blueprint.carvingMode.name).append("\",\n")
+        if (blueprint.pose != RibbonPose.RISE) append("  \"pose\": \"").append(blueprint.pose.name).append("\",\n")
         append(String.format(Locale.US, "  \"scrambleYawDeg\": %.2f,\n", blueprint.scrambleYawDeg))
         append(String.format(Locale.US, "  \"scramblePitchDeg\": %.2f,\n", blueprint.scramblePitchDeg))
         append(String.format(Locale.US, "  \"scrambleRollDeg\": %.2f,\n", blueprint.scrambleRollDeg))
@@ -56,6 +58,7 @@ object ShadowBlueprintCodec {
         val title = extractString(json, "title") ?: id
         val subtitle = extractString(json, "subtitle") ?: ""
         val gridSize = extractInt(json, "gridSize") ?: SilhouetteGrid.DEFAULT_GRID_SIZE
+        val poseName = extractString(json, "pose")
         val modeName = extractString(json, "carvingMode") ?: CarvingMode.SCULPTED.name
         val carvingMode = CarvingMode.entries.firstOrNull { it.name == modeName } ?: CarvingMode.SCULPTED
         val yaw = extractFloat(json, "scrambleYawDeg") ?: 38f
@@ -80,7 +83,8 @@ object ShadowBlueprintCodec {
             faceC = rowsC?.let { SilhouetteGrid.fromAscii(it, gridSize) },
             scrambleYawDeg = yaw,
             scramblePitchDeg = pitch,
-            scrambleRollDeg = roll
+            scrambleRollDeg = roll,
+            pose = RibbonPose.entries.firstOrNull { it.name == poseName } ?: RibbonPose.RISE
         )
     }
 

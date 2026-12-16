@@ -56,14 +56,10 @@ function Inject-Drag([string]$Source, [string]$JsonPoints, [string]$Tag) {
     Write-Host "Real $Source drag OK ($Tag)"
 }
 
-Write-Host "=== ShadowSculpt v1.1 Zero-Debug-Probe Real Spatial Input Verification ==="
-foreach ($other in @("com.bykite.mortisespace", "com.bykite.islecraft", "com.bykite.fieldlens")) {
-    & adb -s $Device shell am force-stop $other 2>$null | Out-Null
-}
+Write-Host "=== ShadowSculpt v2.0 Zero-Debug-Probe Real Spatial Input Verification ==="
+# Start with the bird/fish exhibit selected, at the default camera pose.
 adb -s $Device shell am force-stop $pkg
 Start-Sleep -Seconds 1
-adb -s $Device shell pm clear $pkg | Out-Null
-adb -s $Device logcat -c
 
 # Start clean app (NO DEBUG_PROBE broadcasts anywhere in this script!)
 adb -s $Device shell am start -n $activity | Out-Null
@@ -78,6 +74,7 @@ Capture-Shot "01_after_real_tap_morph90.png"
 
 # 2. Real UI Click '打乱寻影' + Real Controller Drag + Real Eye-Hand Drag on 3D Stage
 Write-Host "[2/6] Real UI click '打乱寻影' + controller & eye_hand spatial drags..."
+Click-UiContains "toolbar_more"
 Click-UiContains "toolbar_scramble"
 Start-Sleep -Milliseconds 1200
 Capture-Shot "02_after_real_click_scramble.png"
@@ -108,12 +105,12 @@ Start-Sleep -Milliseconds 900
 # 5. Real UI Workshop flow: Switch to Workshop -> Mirror X -> real drag paint on Canvas A -> Topology Drawer -> STL Export
 Write-Host "[5/6] Real UI Workshop flow (Mirror X + Canvas A drag + Drawer toggle + STL export)..."
 Click-UiContains "toolbar_mode_workshop"
-Start-Sleep -Milliseconds 1000
+Start-Sleep -Milliseconds 2400
 Click-UiContains "workshop_mirror_x"
 Start-Sleep -Milliseconds 500
 
-# Drag across Left Planar Canvas A (normalized viewport x in [0.22..0.28], y in [0.47..0.55])
-Inject-Drag "controller" '[{"x":0.225,"y":0.48,"atMs":0},{"x":0.245,"y":0.51,"atMs":180},{"x":0.265,"y":0.54,"atMs":360}]' "canvas_a_mirror_stroke"
+# Drag across Left Planar Canvas A (normalized viewport at default pose)
+Inject-Drag "controller" '[{"x":0.136,"y":0.47,"atMs":0},{"x":0.16,"y":0.50,"atMs":180},{"x":0.185,"y":0.52,"atMs":360}]' "canvas_a_mirror_stroke"
 Start-Sleep -Milliseconds 1000
 
 Click-UiContains "topology_drawer_toggle"
@@ -131,19 +128,21 @@ Start-Sleep -Milliseconds 400
 pico-cli emulator input mode eye_hand --format json | Out-Null
 
 # Collect and verify filtered logcat
-adb -s $Device logcat -d -v threadtime -s "ShadowSculpt:E" "AndroidRuntime:E" | Set-Content -Path $logPath -Encoding UTF8
+adb -s $Device logcat -d --pid=$(adb -s $Device shell pidof $pkg) -v threadtime -s "ShadowSculpt:E" "AndroidRuntime:E" | Set-Content -Path $logPath -Encoding UTF8
 $lines = Get-Content -LiteralPath $logPath
 
 $probeCount = (@($lines | Select-String "PROBE_STATE")).Count
 $tapEvents = (@($lines | Select-String "INPUT_EVENT src=(spatial_tap|pointer_tap)")).Count
 $dragEvents = (@($lines | Select-String "INPUT_EVENT src=(spatial_drag|pointer_drag)")).Count
+$dragSolve = $lines | Select-String 'INPUT_EVENT src=(pointer_drag|spatial_drag) phase=end' | Select-Object -First 1
+$calibrated = $null -ne $dragSolve -and $dragSolve.Line -match "locked=true"
 $morphCount = (@($lines | Select-String "Action magicMorph90")).Count
 $tourStarts = (@($lines | Select-String "TourStarted")).Count
 $tourBeats = (@($lines | Select-String "TourBeat step=")).Count
 $tourStops = (@($lines | Select-String "TourStopped")).Count
 $lockChords = (@($lines | Select-String "AUDIO_CUE cue=SHADOW_LOCK_CHORD")).Count
 $morphAudio = (@($lines | Select-String "AUDIO_CUE cue=MORPH_SWOOSH")).Count
-$paintRebuilds = (@($lines | Select-String "Rebuild reason=paint\(A,")).Count
+$paintRebuilds = (@($lines | Select-String "paint\(A,")).Count
 $stlExports = (@($lines | Select-String "ExportSTL valid=true manifold=true shells=1 openEdges=0 nonManifoldEdges=0")).Count
 $muteToggles = (@($lines | Select-String "Action soundMuted=")).Count
 $fatals = (@($lines | Select-String "FATAL EXCEPTION|AndroidRuntime|Exception:")).Count
@@ -152,12 +151,14 @@ $passed = (
     $probeCount -eq 0 -and
     $tapEvents -ge 1 -and
     $dragEvents -ge 2 -and
+    $calibrated -and
     $morphCount -ge 1 -and
     $tourStarts -ge 1 -and
     $tourBeats -ge 2 -and
     $tourStops -ge 1 -and
     $lockChords -ge 1 -and
     $morphAudio -ge 1 -and
+    $paintRebuilds -ge 1 -and
     $stlExports -ge 1 -and
     $muteToggles -ge 2 -and
     $fatals -eq 0
@@ -166,16 +167,17 @@ $status = if ($passed) { "PASS" } else { "FAIL" }
 
 $bt = '`'
 @(
-    "# ShadowSculpt v1.1 Zero-Debug-Probe Real Spatial Input Report"
+    "# ShadowSculpt v2.0 Zero-Debug-Probe Real Spatial Input Report"
     ""
     "- **Result**: **$status**"
     "- **Device**: ${bt}$Device${bt} (PICO Emulator 6.3.0; real ${bt}pico-cli interact${bt} + ${bt}pico-cli emulator input${bt} controller & eye_hand)"
     "- **Debug Probe Mutations Used**: ${bt}$probeCount${bt} (strictly 0)"
     "- **Spatial Tap Events (`INPUT_EVENT src=spatial_tap`)**: ${bt}$tapEvents${bt} (90° Magic Morph triggered: ${bt}$morphCount${bt})"
     "- **Spatial Drag Events (`INPUT_EVENT src=spatial_drag|pointer_drag`)**: ${bt}$dragEvents${bt} (controller + eye_hand)"
+    "- **First drag returned to target** $calibrated"
     "- **15s Magic Tour Lifecycle**: starts=${bt}$tourStarts${bt}, beats=${bt}$tourBeats${bt}, drag-interrupted stops=${bt}$tourStops${bt}"
     "- **Live Spatial AudioTrack Cues (`AUDIO_CUE`)**: lock_chord=${bt}$lockChords${bt}, morph_swoosh=${bt}$morphAudio${bt}, mute_toggles=${bt}$muteToggles${bt}"
-    "- **Workshop Real Canvas Drag Rebuilds (`paint(A,...)`)**: ${bt}$paintRebuilds${bt}"
+    "- **Workshop Real Canvas Ink Changes (`paint(A,...)`)**: ${bt}$paintRebuilds${bt}"
     "- **Watertight Single-Shell Binary STL Export via Real UI Button**: ${bt}$stlExports${bt}"
     "- **Fatal / Exception / ANR Count**: ${bt}$fatals${bt}"
     "- **Captures**: ${bt}00_clean_launch.png${bt}, ${bt}01_after_real_tap_morph90.png${bt}, ${bt}02_after_real_click_scramble.png${bt}, ${bt}03_after_real_controller_and_eyehand_drag.png${bt}, ${bt}04_tour_running_beat2.png${bt}, ${bt}05_workshop_mirror_drawer_stl_real_ui.png${bt}"

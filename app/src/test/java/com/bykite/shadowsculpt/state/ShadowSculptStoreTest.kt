@@ -1,5 +1,11 @@
 package com.bykite.shadowsculpt.state
 
+import com.bykite.shadowsculpt.shadowcore.SplineOutline
+import com.bykite.shadowsculpt.shadowcore.PolishedSurface
+import com.bykite.shadowsculpt.shadowcore.PrintLight
+import com.bykite.shadowsculpt.shadowcore.ProjectionWall
+import com.bykite.shadowsculpt.shadowcore.Rotation3
+import com.bykite.shadowsculpt.shadowcore.SoftShadowProjector
 import com.bykite.shadowsculpt.shadowcore.CarvingMode
 import com.bykite.shadowsculpt.shadowcore.GallerySoundCue
 import com.bykite.shadowsculpt.shadowcore.GallerySoundSink
@@ -8,6 +14,7 @@ import com.bykite.shadowsculpt.shadowcore.PresetCatalog
 import com.bykite.shadowsculpt.shadowcore.RowCompatibility
 import com.bykite.shadowsculpt.shadowcore.ShadowBlueprint
 import com.bykite.shadowsculpt.shadowcore.ShadowBlueprintCodec
+import com.bykite.shadowsculpt.shadowcore.SilhouetteGrid
 import com.bykite.shadowsculpt.shadowcore.StlExporter
 import com.bykite.shadowsculpt.shadowcore.VoxelVolume
 import org.junit.Assert.assertEquals
@@ -15,6 +22,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Before
 import org.junit.Test
 
@@ -24,6 +37,363 @@ import org.junit.Test
  * persistence cold-restart recovery, and 13-level full regression.
  */
 class ShadowSculptStoreTest {
+    @Test
+    fun duetProtectsFirstDrawingAcrossHandoffUndoRestartAndExit() = with(ShadowSculptStore) {
+        setMode(AppMode.WORKSHOP)
+        paintCell('A', 1, 1)
+        val solo = state.value.faceA
+        startDuet()
+        advanceDuet()
+        assertEquals(DuetStep.GOLD, state.value.duet)
+        val a = SilhouetteGrid.fromFunction { u, v -> u in 6..16 && v in 4..14 }
+        applyStamp('A', a, "A")
+        paintCell('B', 3, 4)
+        assertTrue(state.value.faceB.isEmpty())
+        advanceDuet()
+        assertEquals(DuetStep.JADE, state.value.duet)
+        clearFace('A')
+        applyStamp('A', solo, "other")
+        paintCell('A', 0, 0)
+        flipFaceHorizontal('A')
+        toggleTriAxisWorkshop(true)
+        undoWorkshop()
+        assertEquals(a, state.value.faceA)
+        assertFalse(state.value.triAxisEnabled)
+        applyStamp('B', a.shifted(1, 5), "B")
+        advanceDuet()
+        assertEquals(DuetStep.JADE, state.value.duet)
+        autoAlignWorkshopEnvelopes()
+        assertEquals(a, state.value.faceA)
+        assertTrue(state.value.solved.compatibility.isCompatible)
+        advanceDuet()
+        assertEquals(DuetStep.REVEAL, state.value.duet)
+        val b = state.value.faceB
+        clearFace('B')
+        assertEquals(b, state.value.faceB)
+        exitDuet()
+        assertEquals(solo, state.value.faceA)
+        startDuet()
+        assertEquals(b, state.value.faceB)
+        val disk = InMemoryShadowStorage()
+        attachStorage(disk, false)
+        setPrintSettings(120, 150)
+        attachStorage(disk)
+        assertEquals(DuetStep.REVEAL, state.value.duet)
+        assertEquals(a, state.value.faceA)
+        assertEquals(120, state.value.printSizeMm)
+        exitDuet()
+        assertEquals(solo, state.value.faceA)
+    }
+
+    @Test
+    fun lampDistanceAndPrintScaleUseActualMeshAndIncludeOverspill() = with(ShadowSculptStore) {
+        setSurface(SurfaceFinish.EXACT)
+        val st = state.value
+        val near = PrintLight.measure(st.printMesh, st.faceB, true, 80, 25)
+        val far = PrintLight.measure(st.printMesh, st.faceB, true, 80, 150)
+        assertEquals(0.811, near.iou.toDouble(), 0.006)
+        assertEquals(0.964, far.iou.toDouble(), 0.006)
+        assertTrue(near.mask.contentEquals(PrintLight.measure(st.printMesh, st.faceB, true, 160, 50).mask))
+        assertTrue(far.iou > near.iou)
+        setPrintSettings(60, 100)
+        assertEquals(60, state.value.printSizeMm)
+        val small = StlExporter.validateBinaryStl(state.value.printBytes("small"))
+        setPrintSettings(120, 100)
+        val large = StlExporter.validateBinaryStl(state.value.printBytes("large"))
+        assertEquals(8.0, large.signedVolumeMm3 / small.signedVolumeMm3, 0.001)
+    }
+
+    @Test
+    fun sculptureOnlyPreservesOrientationMeshAndDrawing() = with(ShadowSculptStore) {
+        setAngles(25f, 12f, 0f)
+        toggleLightPaths()
+        val before = state.value
+        toggleSculptureOnly()
+        assertTrue(state.value.sculptureOnly)
+        assertFalse(state.value.showLightPaths)
+        assertTrue(state.value.printMesh === before.printMesh)
+        assertEquals(before.rotation, state.value.rotation)
+        toggleSculptureOnly()
+        assertFalse(state.value.sculptureOnly)
+        assertEquals(before.faceA, state.value.faceA)
+        assertEquals(before.faceB, state.value.faceB)
+        assertTrue(state.value.lightAEnabled && state.value.lightBEnabled)
+    }
+
+    @Test
+    fun vectorContoursCloseHolesAndKeepKissingIslandsSeparate() {
+        val ring = SilhouetteGrid.fromFunction { x, y -> x in 4..13 && y in 5..15 && !(x in 6..11 && y in 8..12) }
+        val loops = SplineOutline(ring).loops
+        assertEquals(2, loops.size)
+        assertTrue(loops.all { it.first().start == it.last().end })
+        val islands = SilhouetteGrid.fromFunction { x, y -> x == y && x in 0..2 }
+        assertEquals(3, SplineOutline(islands).loops.size)
+        assertTrue(SplineOutline(SilhouetteGrid.empty()).loops.isEmpty())
+    }
+
+    @Test
+    fun polishedExhibitsRemainClosedAndKeepBothShadows() = with(ShadowSculptStore) {
+        setSurface(SurfaceFinish.POLISHED)
+        checkGallery("polished", 0.90f)
+    }
+
+    @Test
+    fun flowingSurfacesKeepClosedSculpturesAndShadows() = with(ShadowSculptStore) {
+        assertEquals(SurfaceFinish.FLOW, state.value.finish)
+        checkGallery("flow", 0.92f)
+    }
+
+    private fun checkGallery(label: String, minimum: Float) = with(ShadowSculptStore) {
+        var totalGain = 0f
+        var total = 0f
+        var worst = 1f
+        for (i in PresetCatalog.levels.indices) {
+            selectLevel(i)
+            val st = state.value
+            assertTrue(st.polished && st.printMesh === st.displayMesh)
+            val normals = st.printMesh.normals
+            for (j in normals.indices step 3) {
+                val len2 = normals[j]*normals[j] + normals[j+1]*normals[j+1] + normals[j+2]*normals[j+2]
+                assertEquals("normal $i:$j", 1f, len2, 0.0001f)
+            }
+            val bytes = st.printBytes(st.currentLevel.blueprint.id)
+            if (label == "flow") System.getenv("SHADOW_STL_TEST_DIR")?.let { dir ->
+                java.io.File(dir, "${st.currentLevel.blueprint.id}.stl").writeBytes(bytes)
+            }
+            val check = StlExporter.validateBinaryStl(bytes)
+            assertTrue("level $i $check", check.canExport && check.invertedNormalCount == 0)
+            assertEquals(0f, check.minZMm, 0.0001f)
+            val free = if (label == "flow") PolishedSurface.build(st.solved, flow = true, constrained = false) else null
+            for (b in listOf(false, true)) {
+                val target = if (b) st.faceB else st.faceA
+                val score = PrintLight.measure(st.printMesh, target, b, 80, 200).iou
+                total += score
+                println("$label level=$i wallB=$b iou=$score tris=${st.printMesh.triangleCount}")
+                if (free != null) {
+                    val near = PrintLight.measure(st.printMesh, target, b, 80, 50).iou
+                    assertTrue("50 cm, level $i, wallB=$b, IoU=$near", near > 0.79f)
+                    println("near level=$i wallB=$b iou=$near")
+                    val unconstrained = PrintLight.measure(free, target, b, 80, 200).iou
+                    totalGain += score - unconstrained
+                    println("ablation level=$i wallB=$b free=$unconstrained fitted=$score")
+                }
+                worst = minOf(worst, score)
+            }
+        }
+        assertTrue("$label projected IoU $worst", worst > minimum)
+        if (label == "flow") {
+            val mean = total / (2 * PresetCatalog.levels.size)
+            assertTrue("Dual projection mean IoU $mean", mean > 0.948f)
+        }
+        if (label == "flow") assertTrue("Constraints should improve the average over free smoothing", totalGain > 0f)
+    }
+
+
+    @Test
+    fun souvenirContainsBothOriginalsAndThePrintRecipe() = with(ShadowSculptStore) {
+        startDuet()
+        val bp = PresetCatalog.levels.first().blueprint
+        applyStamp('A', bp.faceA, "bird")
+        advanceDuet()
+        applyStamp('B', bp.faceB, "fish")
+        advanceDuet()
+        setPrintSettings(80, 150)
+        val st = state.value
+        val svg = DuetCard.svg(st)
+        val xml = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder()
+            .parse(svg.byteInputStream())
+        assertEquals("svg", xml.documentElement.nodeName)
+        assertTrue(svg.contains(DuetCard.number(st)))
+        assertTrue(svg.contains("150 cm"))
+        val paths = xml.getElementsByTagName("path")
+        val originals = xml.getElementsByTagName("metadata").item(0).textContent.split('|')
+        for ((i, face) in listOf(bp.faceA, bp.faceB).withIndex()) {
+            val path = paths.item(i+2).attributes.getNamedItem("d").nodeValue
+            assertTrue(path.contains("C") && path.endsWith("Z"))
+            val area = Regex("h([0-9]+)v1").findAll(originals[i]).sumOf { it.groupValues[1].toInt() }
+            assertEquals(face.filledCount(), area)
+        }
+        System.getenv("SHADOW_STL_TEST_DIR")?.let { dir ->
+            java.io.File(dir, "../duet.svg").writeText(svg)
+        }
+        Unit
+    }
+
+    @Test
+    fun stageAndProofUseTheSameUnblurredShadowAtIdentity() = with(ShadowSculptStore) {
+        toggleLightPaths()
+        showProof(true)
+        assertFalse(state.value.showLightPaths)
+        val st = state.value
+        for (b in listOf(false, true)) {
+            val target = if (b) st.faceB else st.faceA
+            val wall = if (b) ProjectionWall.WALL_B_CELADON else ProjectionWall.WALL_A_AMBER
+            val proof = PrintLight.measure(st.printMesh, target, b, 160, 25)
+            val occupancy = FloatArray(proof.mask.size)
+            SoftShadowProjector.renderWallShadow(
+                gridSize = 24, surfaceVoxels = st.solved.surfaceVoxels,
+                rotation = Rotation3.IDENTITY, wall = wall, resolution = proof.side,
+                curtainHalfExtent = 0.75f, blurPasses = 0, reusableOcc = occupancy,
+                surfaceMesh = st.printMesh, convergence = 160f/250f
+            )
+            assertTrue(proof.mask.indices.all { (proof.mask[it].toInt() >= 2) == (occupancy[it] > 0f) })
+        }
+        showProof(false)
+        assertFalse(state.value.proofOpen)
+    }
+
+    @Test
+    fun duetFreehandCanUndoHeightFitAndReopenBothTurns() = with(ShadowSculptStore) {
+        startDuet()
+        setWorkshopTool(brushRadius = 0)
+        beginWorkshopStroke()
+        paintStrokeSegment('A', 5, 5, 13, 9)
+        endWorkshopStroke()
+        val gold = state.value.faceA
+        advanceDuet()
+        beginWorkshopStroke()
+        paintStrokeSegment('B', 7, 2, 9, 14)
+        endWorkshopStroke()
+        val before = state.value.faceB
+        val preview = state.value.fitJade()
+        autoAlignWorkshopEnvelopes()
+        assertEquals(gold, state.value.faceA)
+        assertEquals(preview, state.value.faceB)
+        undoWorkshop()
+        assertEquals(before, state.value.faceB)
+        redoWorkshop()
+        assertTrue(state.value.canAdvanceDuet)
+        advanceDuet()
+        assertTrue(state.value.proofOpen)
+        previousTurn()
+        assertFalse(state.value.proofOpen)
+        previousTurn()
+        assertEquals(gold, state.value.faceA)
+        setMode(AppMode.PUZZLE)
+        assertNull(state.value.duet)
+        startDuet()
+        assertEquals(gold, state.value.faceA)
+        startDuet(fresh = true)
+        assertTrue(state.value.faceA.isEmpty() && state.value.faceB.isEmpty())
+    }
+
+    @Test
+    fun heldReleaseStopsMomentumButFlickStillSpins() {
+        ShadowSculptStore.alignToIdentity()
+        ShadowSculptStore.onDragReleased(90f, 40f, idleMs = 12)
+        assertFalse(ShadowSculptStore.state.value.hasActiveInertia)
+        ShadowSculptStore.setAngles(38f, 12f, 0f)
+        ShadowSculptStore.onDragReleased(140f, 40f, idleMs = 180)
+        assertFalse(ShadowSculptStore.state.value.hasActiveInertia)
+        ShadowSculptStore.onDragReleased(140f, 40f, idleMs = 12)
+        assertTrue(ShadowSculptStore.state.value.hasActiveInertia)
+        ShadowSculptStore.beginGrab()
+        assertFalse(ShadowSculptStore.state.value.hasActiveInertia)
+        ShadowSculptStore.triggerMagicMorph90()
+        ShadowSculptStore.beginGrab()
+        assertNull(ShadowSculptStore.state.value.morphTargetYawDeg)
+    }
+
+    @Test
+    fun fillRespectsOpenContoursAndIsOneUndoStep() {
+        val square = SilhouetteGrid.fromFunction(24) { x, y -> x in 5..17 && y in 4..16 }
+        val ring = square.extractOutline()
+        val open = ring.withPixel(5, 8, false)
+        assertEquals(open, open.fillEnclosed())
+        assertEquals(SilhouetteGrid.empty(), SilhouetteGrid.empty().fillEnclosed())
+        assertEquals(square, ring.fillEnclosed())
+        ShadowSculptStore.setMode(AppMode.WORKSHOP)
+        for (face in "AB") {
+            ShadowSculptStore.applyStamp(face, ring, "ring")
+            ShadowSculptStore.fillFace(face)
+        }
+        val filled = ShadowSculptStore.state.value
+        assertEquals(square, filled.faceA)
+        assertEquals(square, filled.faceB)
+        val stl = StlExporter.toBinaryStl(filled.solved.mesh)
+        assertTrue(StlExporter.validateBinaryStl(stl).canExport)
+        assertFalse(StlExporter.validateBinaryStl(stl.copyOf(90)).canExport)
+        assertFalse(StlExporter.validateBinaryStl(stl).copy(shellCount = 2).canExport)
+        ShadowSculptStore.undoWorkshop()
+        assertEquals(ring, ShadowSculptStore.state.value.faceB)
+    }
+
+    @Test
+    fun liveBrushQueuesOneFinalFitWithoutBlockingRelease() = runBlocking {
+        val store = ShadowSculptStore
+        store.setMode(AppMode.WORKSHOP)
+        store.clearFace('A')
+        val rev = store.state.value.sculptureRevision
+        val worker = launch(start = CoroutineStart.UNDISPATCHED) { store.previewWorkshopStrokes() }
+        try {
+            store.beginWorkshopStroke()
+            for (x in 4..14) store.paintCell('A', x, 12)
+            store.endWorkshopStroke()
+            assertTrue(store.state.value.pendingInk)
+            val done = withTimeout(5000) { store.state.first { !it.pendingInk } }
+            assertEquals(done.faceA, done.solved.targetA)
+            assertEquals(rev+1, done.sculptureRevision)
+            assertTrue(done.printMesh === done.displayMesh)
+        } finally {
+            worker.cancelAndJoin()
+        }
+    }
+
+    @Test
+    fun strokeShowsInkImmediatelyAndReleaseCommitsLatestShapeOnly() {
+        ShadowSculptStore.setMode(AppMode.WORKSHOP)
+        ShadowSculptStore.clearFace('A')
+        val before = ShadowSculptStore.state.value
+        ShadowSculptStore.beginWorkshopStroke()
+        for (x in 4..14) ShadowSculptStore.paintCell('A', x, 12)
+        val painting = ShadowSculptStore.state.value
+        assertTrue(painting.faceA.getScreenPixel(14, 12))
+        assertTrue(painting.pendingInk)
+        assertEquals(before.sculptureRevision, painting.sculptureRevision)
+        ShadowSculptStore.endWorkshopStroke()
+        val done = ShadowSculptStore.state.value
+        assertFalse(done.pendingInk)
+        assertEquals(done.faceA, done.solved.targetA)
+        assertEquals(before.sculptureRevision + 1, done.sculptureRevision)
+        ShadowSculptStore.undoWorkshop()
+        assertEquals(before.faceA, ShadowSculptStore.state.value.faceA)
+    }
+
+    @Test
+    fun enteringWorkshopReorientsSwappedShadowsAndTraceFollowsOneVoxel() {
+        ShadowSculptStore.setAngles(90f, 0f, 0f)
+        val start = ShadowSculptStore.state.value
+        ShadowSculptStore.setMode(AppMode.WORKSHOP)
+        val drawing = ShadowSculptStore.state.value
+        assertEquals(0f, drawing.yawDeg, 0f)
+        assertTrue(drawing.alignment.isLocked)
+        val p = checkNotNull(drawing.solved.tracePoint(drawing.rotation))
+        val rotated = checkNotNull(drawing.solved.tracePoint(start.rotation))
+        assertEquals(p[2], rotated[0], 0.00001f)
+        assertEquals(p[1], rotated[1], 0.00001f)
+        assertEquals(-p[0], rotated[2], 0.00001f)
+        val cell = p.map { ((it + 0.5f) * 24).toInt() }
+        assertTrue(drawing.solved.volume.get(cell[0], cell[1], cell[2]))
+        assertTrue(drawing.faceA.get(cell[0], cell[1]))
+        assertTrue(drawing.faceB.get(cell[2], cell[1]))
+        ShadowSculptStore.clearFace('A')
+        assertNull(ShadowSculptStore.state.value.solved.tracePoint(start.rotation))
+    }
+
+    @Test
+    fun smallOvershootWhenReleasingInsideTheSnapZoneDoesNotLaunchInertia() {
+        ShadowSculptStore.setAngles(42f, 20f, 0f)
+        ShadowSculptStore.beginGrab()
+        ShadowSculptStore.rotateByDelta(-40f, -19f)
+        ShadowSculptStore.rotateByDelta(-3.9f, -2.5f)
+        ShadowSculptStore.onDragReleased(-90f, -52f)
+        assertTrue(ShadowSculptStore.state.value.alignment.isLocked)
+        assertFalse(ShadowSculptStore.state.value.hasActiveInertia)
+        ShadowSculptStore.beginGrab()
+        ShadowSculptStore.rotateByDelta(5f, 3f)
+        ShadowSculptStore.onDragReleased(90f, 52f)
+        assertTrue(ShadowSculptStore.state.value.hasActiveInertia)
+    }
 
     @Before
     fun resetStoreBeforeEach() {

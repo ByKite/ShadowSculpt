@@ -1,7 +1,10 @@
 package com.bykite.shadowsculpt
 
 import android.util.Log
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import com.bykite.shadowsculpt.stage.ShadowGalleryStage
 import com.bykite.shadowsculpt.state.TAG_SHADOW
@@ -15,7 +18,6 @@ import com.pico.spatial.ui.foundation.dsl.SpatialAppScope
 import com.pico.spatial.ui.foundation.dsl.WindowContainer
 import com.pico.spatial.ui.foundation.dsl.WindowContainerSize
 import com.pico.spatial.ui.platform.containers.LocalSpatialNavigator
-import kotlinx.coroutines.delay
 
 const val WINDOW_STAGE_ID = "shadow_stage"
 const val WINDOW_LEFT_PANEL_ID = "shadow_left_panel"
@@ -32,22 +34,18 @@ fun mainApp(scope: SpatialAppScope) = with(scope) {
         PicoTheme {
             val navigator = LocalSpatialNavigator.current
 
-            val openCompanionPanels: () -> Unit = {
-                try {
-                    navigator.openWindowContainer(WINDOW_LEFT_PANEL_ID, WINDOW_LEFT_PANEL_ID, null)
-                    navigator.openWindowContainer(WINDOW_RIGHT_PANEL_ID, WINDOW_RIGHT_PANEL_ID, null)
-                    Log.e(TAG_SHADOW, "Opened companion planar windows: $WINDOW_LEFT_PANEL_ID, $WINDOW_RIGHT_PANEL_ID")
-                } catch (t: Throwable) {
-                    Log.e(TAG_SHADOW, "Failed opening companion panels: ${t.message}", t)
+            var panelsOpen by remember { mutableStateOf(false) }
+            ShadowGalleryStage(panelsOpen) { visible ->
+                for (id in listOf(WINDOW_LEFT_PANEL_ID, WINDOW_RIGHT_PANEL_ID)) {
+                    try {
+                        if (visible) navigator.openWindowContainer(id, id, null)
+                        else navigator.closeWindowContainer(id, id)
+                    } catch (e: Exception) {
+                        Log.e(TAG_SHADOW, "Cannot change window $id", e)
+                    }
                 }
+                panelsOpen = visible
             }
-
-            LaunchedEffect(Unit) {
-                delay(350L)
-                openCompanionPanels()
-            }
-
-            ShadowGalleryStage(onReopenCompanionPanels = openCompanionPanels)
         }
     }
 
