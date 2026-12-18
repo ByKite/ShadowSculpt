@@ -6,9 +6,9 @@
         android:name=".ShadowSculptApplication"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
-        android:icon="@mipmap/ic_spatial_launcher"
+        android:icon="@drawable/ic_spatial_launcher"
         android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_spatial_launcher"
+        android:roundIcon="@drawable/ic_spatial_launcher"
         android:supportsRtl="true"
         android:theme="@style/Theme.SpatialApp"
         tools:targetApi="35">
@@ -41,13 +41,6 @@
                 android:name="pico.spatial.windowcontainer.materialbackground"
                 android:value="0" />
         </activity>
-
-        <meta-data
-            android:name="icon.3d.list"
-            android:resource="@array/icon_3d_list" />
-        <meta-data
-            android:name="icon.sdf.list"
-            android:resource="@array/icon_sdf_list" />
     </application>
 
 </manifest>
